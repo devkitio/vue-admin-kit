@@ -7,11 +7,24 @@
 <template>
   <div flex items-center>
     <div flex gap-4 pr-4>
-      <tableOperation :tableOperationConfig="squareButton" :formItemSize="formItemSize"></tableOperation>
+      <tableOperation
+        :tableOperationConfig="squareButton"
+        :formItemSize="formItemSize"
+      ></tableOperation>
     </div>
 
-    <el-tooltip v-if="isHasSearchData" class="item" effect="dark" :content="pageData.showSearch ? '隐藏搜索' : '显示搜索'" placement="top">
-      <el-button circle :icon="pageData.showSearch ? 'ArrowUpBold' : 'ArrowDownBold'" @click="toggleSearch()" />
+    <el-tooltip
+      v-if="isHasSearchData"
+      class="item"
+      effect="dark"
+      :content="pageData.showSearch ? '隐藏搜索' : '显示搜索'"
+      placement="top"
+    >
+      <el-button
+        circle
+        :icon="pageData.showSearch ? 'ArrowUpBold' : 'ArrowDownBold'"
+        @click="toggleSearch()"
+      />
     </el-tooltip>
 
     <el-tooltip class="item" effect="dark" content="刷新" placement="top">
@@ -30,11 +43,11 @@
               :options="[
                 { name: '居左', value: 'left' },
                 { name: '居中', value: 'center' },
-                { name: '居右', value: 'right' }
+                { name: '居右', value: 'right' },
               ]"
               :props="{
                 label: 'name',
-                value: 'value'
+                value: 'value',
               }"
               size="default"
               @change="changeSegmented"
@@ -47,7 +60,14 @@
       </transition>
     </div>
 
-    <el-tooltip v-for="(item, index) in circularButton" :key="index" class="item" effect="dark" :content="item.title" placement="top">
+    <el-tooltip
+      v-for="(item, index) in circularButton"
+      :key="index"
+      class="item"
+      effect="dark"
+      :content="item.title"
+      placement="top"
+    >
       <el-button circle :icon="item.icon" @click="item.onClick(pageData)" />
     </el-tooltip>
 
@@ -56,28 +76,30 @@
 </template>
 
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref } from 'vue';
-import { pageDataType } from '../types';
-import { checkPagePermi } from '@/shared/utils/permission';
-import tableOperation from './tableOperation';
-import { useAppStore } from '@/shared/hooks/useAppConfig';
+import { onBeforeUnmount, onMounted, ref, inject, computed } from "vue";
+import { pageDataType } from "../types";
+import { checkPagePermi } from "@/shared/utils/permission";
+import tableOperation from "./tableOperation";
+import { useAppStore } from "@/shared/hooks/useAppConfig";
 
-const emits = defineEmits(['queryTable', 'setTableHeight', 'reloadColumn']);
-const pageData: pageDataType = inject('pageData');
-const tableOperationConfig = computed(() => pageData.tableOptions?.tableOperationConfig ?? []);
-const formItemSize = inject<'small' | 'default' | 'large' | ''>('formItemSize');
+const emits = defineEmits(["queryTable", "setTableHeight", "reloadColumn"]);
+const pageData: pageDataType = inject("pageData");
+const tableOperationConfig = computed(
+  () => pageData.tableOptions?.tableOperationConfig ?? []
+);
+const formItemSize = inject<"small" | "default" | "large" | "">("formItemSize");
 const alignDropdownVisible = ref(false);
 const alignWrapperRef = ref<HTMLElement | null>(null);
 const appStore = useAppStore();
 
 function toggleSearch() {
   pageData.showSearch = !pageData.showSearch;
-  emits('setTableHeight');
+  emits("setTableHeight");
 }
 
 function refresh() {
-  emits('queryTable');
-  emits('setTableHeight');
+  emits("queryTable");
+  emits("setTableHeight");
 }
 
 function toggleAlignDropdown() {
@@ -96,30 +118,39 @@ function handleDocumentClick(event: MouseEvent) {
 }
 
 onMounted(() => {
-  document.addEventListener('click', handleDocumentClick);
+  document.addEventListener("click", handleDocumentClick);
 });
 
 onBeforeUnmount(() => {
-  document.removeEventListener('click', handleDocumentClick);
+  document.removeEventListener("click", handleDocumentClick);
 });
 // 圆形按钮
 const circularButton = computed(() => {
   return tableOperationConfig.value
     .filter((item) => checkPagePermi(item.hasPermi)) // 权限过滤
-    .filter((item) => item.fixed && item.fixed == 'right') // 只显示右侧按钮
+    .filter((item) => item.fixed && item.fixed == "right") // 只显示右侧按钮
     .filter((item) => !item.type)
-    .filter((item) => (item.show ? (typeof item.show === 'function' ? item.show(pageData) : item.show) : true));
+    .filter((item) =>
+      item.show
+        ? typeof item.show === "function"
+          ? item.show(pageData)
+          : item.show
+        : true
+    );
 });
 // 方形按钮
 const squareButton = computed(() => {
   return tableOperationConfig.value
-    .filter((item) => item.fixed && item.fixed == 'right') // 只显示右侧按钮
+    .filter((item) => item.fixed && item.fixed == "right") // 只显示右侧按钮
     .filter((item) => item.type);
 });
 // 是否有搜索条件
 const isHasSearchData = computed(() => {
   if (!pageData.searchConfig) return false;
-  if ('config' in pageData.searchConfig && Array.isArray(pageData.searchConfig.config)) {
+  if (
+    "config" in pageData.searchConfig &&
+    Array.isArray(pageData.searchConfig.config)
+  ) {
     return pageData.searchConfig.config.length > 0;
   }
   return false;
@@ -127,7 +158,7 @@ const isHasSearchData = computed(() => {
 
 //切换对齐方式加载列配置 避免操作列宽度异常
 function changeSegmented(value: string) {
-  emits('reloadColumn');
+  emits("reloadColumn");
 }
 </script>
 

@@ -16,29 +16,34 @@
   >
     <template v-if="item.suffix" #suffix>
       <span v-if="!item.suffixType">{{ item.suffix }}</span>
-      <component v-else-if="item.suffixType === 'component'" :is="item.suffix" />
+      <component
+        v-else-if="item.suffixType === 'component'"
+        :is="item.suffix"
+      />
       <i v-else-if="item.suffixType === 'icon'" :class="item.suffix"></i>
     </template>
   </el-input>
 </template>
 
 <script setup lang="ts">
-const formItemSize = inject<'small' | 'default' | 'large' | ''>('formItemSize');
+import { inject } from "vue";
+
+const formItemSize = inject<"small" | "default" | "large" | "">("formItemSize");
 
 const props = defineProps({
   modelValue: {
     type: [String, Number],
-    default: ''
+    default: "",
   },
   placeholder: {
     type: String,
-    default: '请输入'
+    default: "请输入",
   },
   item: {
     type: Object,
-    default: () => ({})
-  }
+    default: () => ({}),
+  },
 });
 
-const emit = defineEmits(['update:modelValue', 'enter']);
+const emit = defineEmits(["update:modelValue", "enter"]);
 </script>

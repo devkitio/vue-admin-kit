@@ -1,5 +1,15 @@
 // 字典相关类型定义
 
+// Element Plus Tag 类型
+export type ElTagType =
+  | ""
+  | "default"
+  | "success"
+  | "info"
+  | "warning"
+  | "danger"
+  | "primary";
+
 // 基础字典数据选项
 export interface DictDataOption {
   label: string;
@@ -16,6 +26,7 @@ export interface DictLoadOptions {
   timeout?: number;
   retryCount?: number;
   silent?: boolean;
+  context?: any; // 透传上下文 pageData
 }
 
 // 字典加载结果
@@ -74,13 +85,18 @@ export interface DictTypeConstants {
 }
 
 // 导出所有类型以便重新导出
-export type { DictDataOption as IDictDataOption, DictLoadOptions as IDictLoadOptions, DictLoadResult as IDictLoadResult, DictConfig as IDictConfig };
+export type {
+  DictDataOption as IDictDataOption,
+  DictLoadOptions as IDictLoadOptions,
+  DictLoadResult as IDictLoadResult,
+  DictConfig as IDictConfig,
+};
 
 // 类型守卫函数
 export function isDictDataOption(obj: any): obj is DictDataOption {
-  return obj && typeof obj === 'object' && 'label' in obj && 'value' in obj;
+  return obj && typeof obj === "object" && "label" in obj && "value" in obj;
 }
 
 export function isDictLoadResult(obj: any): obj is DictLoadResult {
-  return obj && typeof obj === 'object' && 'success' in obj && 'data' in obj;
+  return obj && typeof obj === "object" && "success" in obj && "data" in obj;
 }

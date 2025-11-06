@@ -5,6 +5,7 @@
  * @Description: 上传卡片
 -->
 <script lang="ts" setup name="upload">
+import { ref, computed, inject, reactive, nextTick } from "vue";
 import { ElMessage, ElMessageBox } from "element-plus";
 import { defaultOssApi } from "@/shared/types/api";
 

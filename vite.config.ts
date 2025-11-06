@@ -31,6 +31,8 @@ export default defineConfig({
         "dayjs",
         "dompurify",
         "@element-plus/icons-vue",
+        "@wangeditor/editor",
+        "@wangeditor/editor-for-vue",
       ],
       output: {
         // 在 UMD 构建模式下为这些外部化的依赖提供一个全局变量
@@ -42,6 +44,8 @@ export default defineConfig({
           dayjs: "dayjs",
           dompurify: "DOMPurify",
           "@element-plus/icons-vue": "ElementPlusIconsVue",
+          "@wangeditor/editor": "WangEditor",
+          "@wangeditor/editor-for-vue": "WangEditorForVue",
         },
       },
     },

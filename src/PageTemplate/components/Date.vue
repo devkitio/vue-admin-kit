@@ -15,22 +15,24 @@
 </template>
 
 <script setup lang="ts">
-const formItemSize = inject<'small' | 'default' | 'large' | ''>('formItemSize');
+import { inject, computed } from "vue";
+
+const formItemSize = inject<"small" | "default" | "large" | "">("formItemSize");
 
 // Element Plus DatePicker 支持的类型
 type DatePickerType =
-  | 'date'
-  | 'year'
-  | 'years'
-  | 'month'
-  | 'months'
-  | 'dates'
-  | 'week'
-  | 'datetime'
-  | 'datetimerange'
-  | 'daterange'
-  | 'monthrange'
-  | 'yearrange';
+  | "date"
+  | "year"
+  | "years"
+  | "month"
+  | "months"
+  | "dates"
+  | "week"
+  | "datetime"
+  | "datetimerange"
+  | "daterange"
+  | "monthrange"
+  | "yearrange";
 
 const props = defineProps<{
   modelValue: any;
@@ -42,22 +44,30 @@ const props = defineProps<{
 }>();
 
 defineEmits<{
-  'update:modelValue': [value: any];
+  "update:modelValue": [value: any];
 }>();
 
 // 支持通过 item.dateType 或 props.dateType 指定日期类型
-const resolvedType = computed(() => (props.item?.dateType || props.dateType || 'date') as DatePickerType);
+const resolvedType = computed(
+  () => (props.item?.dateType || props.dateType || "date") as DatePickerType
+);
 
 // 根据类型选择默认 format
 const resolvedFormat = computed(() => {
   if (props.format) return props.format;
-  return resolvedType.value.includes('time') ? 'YYYY-MM-DD HH:mm:ss' : 'YYYY-MM-DD';
+  return resolvedType.value.includes("time")
+    ? "YYYY-MM-DD HH:mm:ss"
+    : "YYYY-MM-DD";
 });
 
 const resolvedValueFormat = computed(() => {
   if (props.valueFormat) return props.valueFormat;
-  return resolvedType.value.includes('time') ? 'YYYY-MM-DD HH:mm:ss' : 'YYYY-MM-DD';
+  return resolvedType.value.includes("time")
+    ? "YYYY-MM-DD HH:mm:ss"
+    : "YYYY-MM-DD";
 });
 
-const defaultPlaceholder = computed(() => (resolvedType.value.includes('range') ? '请选择日期范围' : '请选择日期'));
+const defaultPlaceholder = computed(() =>
+  resolvedType.value.includes("range") ? "请选择日期范围" : "请选择日期"
+);
 </script>

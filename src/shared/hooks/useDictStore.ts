@@ -15,6 +15,11 @@ const DICT_CONFIG = {
     defaultTTL: 4 * 60 * 60 * 1000, // 4小时
     maxSize: 150,
   },
+  request: {
+    timeout: 8000,
+    retryCount: 2,
+    maxConcurrent: 20,
+  },
 };
 
 // 字典缓存项
@@ -24,14 +29,15 @@ interface DictCacheItem {
   ttl: number;
 }
 
-// 全局字典存储
+// 全局字典存储（使用模块级变量实现单例）
 const dict = ref<Map<string, DictCacheItem>>(new Map());
 const loadingStates = ref<Map<string, boolean>>(new Map());
 const errors = ref<Map<string, string | null>>(new Map());
 const pendingRequests = ref<Map<string, Promise<DictLoadResult>>>(new Map());
 
 /**
- * 简化版字典 Store Hook
+ * 字典 Store Hook
+ * 用于替代 Pinia 的 dict store
  */
 export function useDictStore() {
   /**
@@ -58,26 +64,31 @@ export function useDictStore() {
   const setDict = (
     key: string,
     data: DictDataOption[],
-    ttl: number = DICT_CONFIG.cache.defaultTTL
-  ): void => {
-    if (!key) return;
+    ttl?: number
+  ): boolean => {
+    if (!key) return false;
 
-    dict.value.set(key, {
-      data,
-      timestamp: Date.now(),
-      ttl,
-    });
+    try {
+      dict.value.set(key, {
+        data,
+        timestamp: Date.now(),
+        ttl: ttl || DICT_CONFIG.cache.defaultTTL,
+      });
+      errors.value.set(key, null);
+      return true;
+    } catch (e) {
+      console.error("设置字典数据失败:", e);
+      return false;
+    }
   };
 
   /**
-   * 清除字典缓存
+   * 检查字典是否已缓存
    */
-  const clearDict = (key?: string): void => {
-    if (key) {
-      dict.value.delete(key);
-    } else {
-      dict.value.clear();
-    }
+  const isDictCached = (key: string): boolean => {
+    if (!key) return false;
+    const data = getDict(key);
+    return data !== null && data.length > 0;
   };
 
   /**
@@ -91,7 +102,9 @@ export function useDictStore() {
    * 设置加载状态
    */
   const setLoading = (key: string, loading: boolean): void => {
-    loadingStates.value.set(key, loading);
+    if (key) {
+      loadingStates.value.set(key, loading);
+    }
   };
 
   /**
@@ -105,33 +118,166 @@ export function useDictStore() {
    * 设置错误信息
    */
   const setError = (key: string, error: string | null): void => {
-    errors.value.set(key, error);
+    if (key) {
+      errors.value.set(key, error);
+    }
   };
 
   /**
-   * 获取待处理的请求
+   * 执行带重试的字典加载（模拟API调用）
+   * 注意：实际使用时需要注入真实的 API
    */
-  const getPendingRequest = (
-    key: string
-  ): Promise<DictLoadResult> | undefined => {
-    return pendingRequests.value.get(key);
+  const performDictLoad = async (
+    dictType: string,
+    options: DictLoadOptions
+  ): Promise<DictLoadResult> => {
+    const startTime = Date.now();
+    const maxRetries = options.retryCount || DICT_CONFIG.request.retryCount;
+
+    // 模拟加载 - 实际使用时应该调用真实API
+    // 这里返回空数组，让组件库使用者可以通过 provide/inject 注入真实实现
+    console.warn(`字典加载器：${dictType} - 需要注入实际的字典API实现`);
+
+    return {
+      success: true,
+      data: [], // 返回空数组，避免报错
+      fromCache: false,
+      loadTime: Date.now() - startTime,
+    };
   };
 
   /**
-   * 设置待处理的请求
+   * 加载单个字典
    */
-  const setPendingRequest = (
+  const loadDict = async (
     key: string,
-    request: Promise<DictLoadResult>
-  ): void => {
-    pendingRequests.value.set(key, request);
+    options: DictLoadOptions = {}
+  ): Promise<boolean> => {
+    if (!key) return false;
+
+    // 检查缓存
+    const cached = getDict(key);
+    if (cached && cached.length > 0) {
+      return true;
+    }
+
+    // 检查是否已有进行中的请求
+    const existingRequest = pendingRequests.value.get(key);
+    if (existingRequest) {
+      const result = await existingRequest;
+      return result.success;
+    }
+
+    try {
+      setLoading(key, true);
+      setError(key, null);
+
+      // 创建新请求
+      const requestPromise = performDictLoad(key, options);
+      pendingRequests.value.set(key, requestPromise);
+
+      const result = await requestPromise;
+
+      if (result.success) {
+        setDict(key, result.data);
+        return true;
+      } else {
+        setError(key, result.error || "字典加载失败");
+        return false;
+      }
+    } catch (error) {
+      const errorMessage =
+        error instanceof Error ? error.message : "字典加载异常";
+      setError(key, errorMessage);
+      return false;
+    } finally {
+      setLoading(key, false);
+      pendingRequests.value.delete(key);
+    }
   };
 
   /**
-   * 清除待处理的请求
+   * 加载多个字典
    */
-  const clearPendingRequest = (key: string): void => {
-    pendingRequests.value.delete(key);
+  const loadDicts = async (
+    keys: string[],
+    options: DictLoadOptions = {}
+  ): Promise<Map<string, boolean>> => {
+    if (!keys || keys.length === 0) {
+      return new Map();
+    }
+
+    // 并发加载所有字典
+    const loadTasks = keys.map(async (key) => {
+      const success = await loadDict(key, options);
+      return [key, success] as [string, boolean];
+    });
+
+    const results = await Promise.allSettled(loadTasks);
+    const resultMap = new Map<string, boolean>();
+
+    results.forEach((result, index) => {
+      const key = keys[index];
+      if (result.status === "fulfilled") {
+        resultMap.set(result.value[0], result.value[1]);
+      } else {
+        resultMap.set(key, false);
+        setError(key, result.reason?.message || "加载失败");
+      }
+    });
+
+    return resultMap;
+  };
+
+  /**
+   * 删除字典
+   */
+  const removeDict = (key: string): boolean => {
+    if (!key) return false;
+
+    try {
+      const removed = dict.value.delete(key);
+      loadingStates.value.delete(key);
+      errors.value.delete(key);
+      return removed;
+    } catch (e) {
+      console.error("删除字典失败:", e);
+      return false;
+    }
+  };
+
+  /**
+   * 清除所有字典
+   */
+  const cleanDict = (): void => {
+    dict.value.clear();
+    loadingStates.value.clear();
+    errors.value.clear();
+    pendingRequests.value.clear();
+  };
+
+  /**
+   * 获取字典并自动加载
+   */
+  const getDictWithLoad = async (
+    key: string,
+    options: DictLoadOptions = {}
+  ): Promise<DictDataOption[]> => {
+    if (!key) return [];
+
+    // 返回缓存数据如果可用
+    const cached = getDict(key);
+    if (cached && cached.length > 0) {
+      return cached;
+    }
+
+    // 如果不在缓存中则加载
+    const success = await loadDict(key, options);
+    if (success) {
+      return getDict(key) || [];
+    }
+
+    return [];
   };
 
   /**
@@ -146,24 +292,48 @@ export function useDictStore() {
     }
   };
 
+  /**
+   * 获取存储统计
+   */
+  const getStats = () => {
+    return {
+      totalDicts: dict.value.size,
+      loadingCount: Array.from(loadingStates.value.values()).filter(
+        (loading) => loading
+      ).length,
+      errorCount: Array.from(errors.value.values()).filter(
+        (error) => error !== null
+      ).length,
+      dictKeys: Array.from(dict.value.keys()),
+      loadingKeys: Array.from(loadingStates.value.entries())
+        .filter(([_, loading]) => loading)
+        .map(([key, _]) => key),
+      errorKeys: Array.from(errors.value.entries())
+        .filter(([_, error]) => error !== null)
+        .map(([key, _]) => key),
+    };
+  };
+
   return {
     // 状态
     dict,
     loadingStates,
     errors,
-    pendingRequests,
 
     // 方法
     getDict,
     setDict,
-    clearDict,
-    isLoading,
-    setLoading,
-    getError,
-    setError,
-    getPendingRequest,
-    setPendingRequest,
-    clearPendingRequest,
+    loadDict,
+    loadDicts,
+    removeDict,
+    cleanDict,
+    getDictWithLoad,
+    isDictCached,
     cleanExpiredCache,
+    setLoading,
+    setError,
+    isLoading,
+    getError,
+    getStats,
   };
 }

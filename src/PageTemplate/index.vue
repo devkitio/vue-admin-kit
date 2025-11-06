@@ -58,28 +58,33 @@
       @close="drawerClose"
     >
       <template #form="{ formData, formRules, isEdit }">
-        <slot name="form" :formData="formData" :formRules="formRules" :isEdit="isEdit" />
+        <slot
+          name="form"
+          :formData="formData"
+          :formRules="formRules"
+          :isEdit="isEdit"
+        />
       </template>
     </FormDialog>
   </div>
 </template>
 
 <script lang="ts" setup>
-import { ref, computed, inject } from 'vue';
-import { ElMessage } from 'element-plus';
-import type { pageDataType } from '../Table/types';
-import SearchForm from './SearchForm.vue';
-import DetailDialog from './DetailDialog.vue';
-import FormDialog from './FormDialog.vue';
-import type { ColumnConfigItem } from './types/index';
-import { useSize } from './hooks/useSize';
-import { rewriteEditTitle } from './utils/rewriteEditTitle';
-import { importFile } from './utils/importFile';
-import { downloadFile } from './utils/downloadFile';
+import { ref, computed, inject, provide, onMounted } from "vue";
+import { ElMessage } from "element-plus";
+import type { pageDataType } from "../Table/types";
+import SearchForm from "./SearchForm.vue";
+import DetailDialog from "./DetailDialog.vue";
+import FormDialog from "./FormDialog.vue";
+import type { ColumnConfigItem } from "./types/index";
+import { useSize } from "./hooks/useSize";
+import { rewriteEditTitle } from "./utils/rewriteEditTitle";
+import { importFile } from "./utils/importFile";
+import { downloadFile } from "./utils/downloadFile";
 
 // 注入表单项尺寸
 const { formItemSize } = useSize();
-provide('formItemSize', formItemSize);
+provide("formItemSize", formItemSize);
 
 const props = withDefaults(
   defineProps<{
@@ -90,7 +95,7 @@ const props = withDefaults(
   }>(),
   {
     autoIntegration: true,
-    provideName: 'pageData'
+    provideName: "pageData",
   }
 );
 
@@ -98,10 +103,12 @@ const props = withDefaults(
 const provideName = props.provideName;
 const pageData: pageDataType = inject(provideName);
 if (!pageData) {
-  throw new Error(`PageTemplate 组件未找到名为 "${provideName}" 的 pageData，请确保在父组件中通过 useState 提供了该数据。`);
+  throw new Error(
+    `PageTemplate 组件未找到名为 "${provideName}" 的 pageData，请确保在父组件中通过 useState 提供了该数据。`
+  );
 }
-provide('formItemSize', formItemSize);
-provide('pageData', pageData);
+provide("formItemSize", formItemSize);
+provide("pageData", pageData);
 /**
  * 事件定义
  * @event search 搜索事件
@@ -115,10 +122,21 @@ provide('pageData', pageData);
  * @event drawerClose 抽屉关闭事件
  * @event submitDataSuccess 提交成功事件
  */
-const emit = defineEmits(['search', 'reset', 'add', 'edit', 'detail', 'submit', 'delete', 'getDataSuccess', 'drawerClose', 'submitDataSuccess']); // 定义事件
+const emit = defineEmits([
+  "search",
+  "reset",
+  "add",
+  "edit",
+  "detail",
+  "submit",
+  "delete",
+  "getDataSuccess",
+  "drawerClose",
+  "submitDataSuccess",
+]); // 定义事件
 
 function submitDataSuccess() {
-  emit('submitDataSuccess');
+  emit("submitDataSuccess");
 }
 
 const searchFormRef = ref(); // 搜索表单ref
@@ -157,7 +175,7 @@ const formOptions = computed(() => {
 const detailVisible = ref(false);
 const dialogLoading = ref(false); //弹窗是否加载中
 const formVisible = ref(false);
-const formTitle = ref('');
+const formTitle = ref("");
 const detailData = ref<Record<string, any>>({});
 const formData = ref<Record<string, any>>({});
 const submitLoading = ref(false);
@@ -173,13 +191,17 @@ const isEdit = ref(false);
  * - 如果 defaultValue 是函数，则调用该函数并传递 ctx 作为参数以获取默认值。
  * - 支持嵌套路径，如 'a.b.c'。
  */
-function applyDefaultValues(target: Record<string, any> | undefined, config: Array<{ prop?: string; defaultValue?: any }> | undefined, ctx?: any) {
+function applyDefaultValues(
+  target: Record<string, any> | undefined,
+  config: Array<{ prop?: string; defaultValue?: any }> | undefined,
+  ctx?: any
+) {
   if (!target || !config?.length) return;
 
   // 读取嵌套路径值，如 'a.b.c'
   const getByPath = (obj: any, path: string) => {
     if (!obj) return undefined;
-    const keys = path.split('.');
+    const keys = path.split(".");
     let cur = obj;
     for (const k of keys) {
       if (cur == null) return undefined;
@@ -190,11 +212,11 @@ function applyDefaultValues(target: Record<string, any> | undefined, config: Arr
 
   // 设置嵌套路径值，如 'a.b.c'，必要时创建中间对象
   const setByPath = (obj: any, path: string, value: any) => {
-    const keys = path.split('.');
+    const keys = path.split(".");
     let cur = obj;
     for (let i = 0; i < keys.length - 1; i++) {
       const key = keys[i];
-      if (cur[key] == null || typeof cur[key] !== 'object') {
+      if (cur[key] == null || typeof cur[key] !== "object") {
         cur[key] = {};
       }
       cur = cur[key];
@@ -207,9 +229,12 @@ function applyDefaultValues(target: Record<string, any> | undefined, config: Arr
     if (!propPath) return;
     const hasDefault = item?.defaultValue !== undefined;
     const currentVal = getByPath(target, propPath);
-    const needSet = currentVal === '' || currentVal == null;
+    const needSet = currentVal === "" || currentVal == null;
     if (hasDefault && needSet) {
-      const defVal = typeof item.defaultValue === 'function' ? item.defaultValue(ctx) : item.defaultValue;
+      const defVal =
+        typeof item.defaultValue === "function"
+          ? item.defaultValue(ctx)
+          : item.defaultValue;
       setByPath(target, propPath, defVal);
     }
   });
@@ -218,19 +243,23 @@ function applyDefaultValues(target: Record<string, any> | undefined, config: Arr
 // 设置搜索参数默认值
 const setDefaultValues = () => {
   if (pageData?.params) {
-    applyDefaultValues(pageData.params, actualSearchConfig.value as any, pageData);
+    applyDefaultValues(
+      pageData.params,
+      actualSearchConfig.value as any,
+      pageData
+    );
   }
 };
 
 // 提供搜索数据成功回调 可以修改接口返回的数据
 function searchDataSuccess(res) {
-  emit('getDataSuccess', res);
+  emit("getDataSuccess", res);
 }
-provide('searchDataSuccessCallback', searchDataSuccess);
+provide("searchDataSuccessCallback", searchDataSuccess);
 
 // 搜索
 function handleSearch() {
-  emit('search');
+  emit("search");
   if (pageData?.api?.list) {
     pageData.getData(pageData.api.list, searchDataSuccess);
   }
@@ -238,7 +267,7 @@ function handleSearch() {
 
 // 重置
 function handleReset() {
-  emit('reset');
+  emit("reset");
   handleSearch();
 }
 
@@ -249,7 +278,7 @@ function handleReset() {
  */
 async function handleDetail(row: any) {
   try {
-    emit('detail', row);
+    emit("detail", row);
 
     detailData.value = {};
     detailVisible.value = true;
@@ -266,8 +295,8 @@ async function handleDetail(row: any) {
       detailData.value = { ...row };
     }
   } catch (error) {
-    console.error('获取详情失败:', error);
-    ElMessage.error('获取详情失败');
+    console.error("获取详情失败:", error);
+    ElMessage.error("获取详情失败");
     detailData.value = { ...row }; // 失败时至少显示基础数据
   } finally {
     dialogLoading.value = false;
@@ -281,14 +310,14 @@ async function handleDetail(row: any) {
  * @param row 可选的行数据，用于动态标题等场景
  */
 function handleAdd(data = {}, row?: any) {
-  formTitle.value = rewriteEditTitle(formOptions.value.addTitle, row) || '新增';
+  formTitle.value = rewriteEditTitle(formOptions.value.addTitle, row) || "新增";
   isEdit.value = false;
   formData.value = {};
   formVisible.value = true;
   // 添加默认值
   applyDefaultValues(formData.value, actualFormConfig.value as any, pageData);
   formData.value = { ...formData.value, ...data }; // 合并传入的数据
-  emit('add', formData.value);
+  emit("add", formData.value);
 }
 
 /**
@@ -299,13 +328,15 @@ function handleAdd(data = {}, row?: any) {
  */
 async function handleEdit(row: any, params = {}) {
   try {
-    formTitle.value = rewriteEditTitle(formOptions.value.editTitle, row) || '编辑';
+    formTitle.value =
+      rewriteEditTitle(formOptions.value.editTitle, row) || "编辑";
     isEdit.value = true;
     formVisible.value = true;
     dialogLoading.value = true;
 
     if (pageData?.api?.detail) {
-      const hasParams = params && typeof params === 'object' && Object.keys(params).length > 0;
+      const hasParams =
+        params && typeof params === "object" && Object.keys(params).length > 0;
       const detailParams = hasParams ? params : row.id || row;
       const res = await pageData.api.detail(detailParams);
       if (res.code === 200) {
@@ -321,10 +352,10 @@ async function handleEdit(row: any, params = {}) {
     // 添加默认值
     applyDefaultValues(formData.value, actualFormConfig.value as any, pageData);
 
-    emit('edit', formData.value);
+    emit("edit", formData.value);
   } catch (error) {
-    console.error('获取编辑数据失败:', error);
-    ElMessage.error('获取编辑数据失败');
+    console.error("获取编辑数据失败:", error);
+    ElMessage.error("获取编辑数据失败");
     formData.value = { ...row }; // 失败时至少显示基础数据
   } finally {
     dialogLoading.value = false;
@@ -332,7 +363,11 @@ async function handleEdit(row: any, params = {}) {
 }
 
 // 提交表单
-async function handleSubmit(data: any, edit: boolean, callback?: (error?: Error) => void) {
+async function handleSubmit(
+  data: any,
+  edit: boolean,
+  callback?: (error?: Error) => void
+) {
   submitLoading.value = true;
   try {
     // 等待父组件的验证完成
@@ -349,7 +384,7 @@ async function handleSubmit(data: any, edit: boolean, callback?: (error?: Error)
         // 同时调用从FormDialog传递过来的回调
         callback?.(error);
       };
-      emit('submit', data, edit, submitCallback);
+      emit("submit", data, edit, submitCallback);
     });
 
     // 只有在验证通过时才刷新数据
@@ -357,7 +392,7 @@ async function handleSubmit(data: any, edit: boolean, callback?: (error?: Error)
       await pageData.getData(pageData.api.list, searchDataSuccess);
     }
   } catch (error) {
-    console.error('提交失败:', error);
+    console.error("提交失败:", error);
   } finally {
     submitLoading.value = false;
   }
@@ -370,17 +405,27 @@ async function handleSubmit(data: any, edit: boolean, callback?: (error?: Error)
  */
 async function handleDelete(ids: any[]) {
   try {
-    emit('delete', ids);
+    emit("delete", ids);
 
     if (props.autoIntegration && pageData?.api?.delete && pageData?.api?.list) {
-      if (ids.length === 1 && typeof ids[0] === 'object' && ids[0].id) {
-        await pageData.delData(pageData.api.delete, pageData.api.list, ids[0], 'id');
+      if (ids.length === 1 && typeof ids[0] === "object" && ids[0].id) {
+        await pageData.delData(
+          pageData.api.delete,
+          pageData.api.list,
+          ids[0],
+          "id"
+        );
       } else {
-        await pageData.delData(pageData.api.delete, pageData.api.list, undefined, 'id');
+        await pageData.delData(
+          pageData.api.delete,
+          pageData.api.list,
+          undefined,
+          "id"
+        );
       }
     }
   } catch (error) {
-    console.error('删除失败:', error);
+    console.error("删除失败:", error);
   }
 }
 
@@ -395,7 +440,7 @@ export interface PageTemplateExposed {
    * 导入文件：选择 Excel → 上传 → 刷新列表；失败自动下载错误明细
    * @see import('./utils/importFile').importFile
    */
-  importFile: typeof import('./utils/importFile').importFile;
+  importFile: typeof import("./utils/importFile").importFile;
   /** 新增：打开表单抽屉并应用默认值
    * @param data 可选的初始表单数据
    * @param row 可选的行数据，用于动态标题等场景
@@ -415,7 +460,7 @@ export interface PageTemplateExposed {
    * 下载文件：调用下载接口获取 Blob 并保存到本地
    * @see import('./utils/downloadFile').downloadFile
    */
-  downloadFile: typeof import('./utils/downloadFile').downloadFile;
+  downloadFile: typeof import("./utils/downloadFile").downloadFile;
 }
 
 defineExpose<PageTemplateExposed>({
@@ -426,7 +471,7 @@ defineExpose<PageTemplateExposed>({
   handleSearch,
   handleReset,
   importFile,
-  downloadFile
+  downloadFile,
 });
 
 onMounted(() => {
@@ -438,7 +483,7 @@ onMounted(() => {
 
 // 关闭抽屉
 function drawerClose() {
-  emit('drawerClose');
+  emit("drawerClose");
 }
 </script>
 

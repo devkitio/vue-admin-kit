@@ -19,20 +19,25 @@
     remote-show-suffix
     @change="selectChange"
   >
-    <el-option v-for="option in selectOptions" :key="option.value" :label="option.label" :value="option.value" />
+    <el-option
+      v-for="option in selectOptions"
+      :key="option.value"
+      :label="option.label"
+      :value="option.value"
+    />
   </el-select>
 </template>
 
 <script setup lang="ts">
-import { ref, watchEffect } from 'vue';
-import type { SelectType, SelectComponentDictType } from '../types/index';
-import { useDictReactive } from '@/shared/utils/dict';
-import type { DictDataOption } from '@/shared/types/dict';
-import type { pageDataType } from '@/Table/types';
+import { ref, watchEffect, inject, computed, onUnmounted } from "vue";
+import type { SelectType, SelectComponentDictType } from "../types/index";
+import { useDictReactive } from "@/shared/utils/dict";
+import type { DictDataOption } from "@/shared/types/dict";
+import type { pageDataType } from "@/Table/types";
 
-const formItemSize = inject<'small' | 'default' | 'large' | ''>('formItemSize');
-const pageData: pageDataType = inject('pageData');
-const emit = defineEmits(['update:modelValue', 'getLocalData']);
+const formItemSize = inject<"small" | "default" | "large" | "">("formItemSize");
+const pageData: pageDataType = inject("pageData");
+const emit = defineEmits(["update:modelValue", "getLocalData"]);
 const loading = ref(false); // 远程搜索加载状态
 
 const props = defineProps<{
@@ -49,25 +54,25 @@ const formatterValue = computed({
       if (Array.isArray(props.modelValue)) {
         return props.modelValue;
       }
-      if (typeof props.modelValue === 'string') {
+      if (typeof props.modelValue === "string") {
         const parts = props.modelValue
-          .split(',')
+          .split(",")
           .map((v: string) => v.trim())
-          .filter((v: string) => v !== '');
+          .filter((v: string) => v !== "");
         return parts;
       }
       return [];
     }
-    return String(props.modelValue || '');
+    return String(props.modelValue || "");
   },
   set(val) {
     if (props.item.multiple) {
       const valueArray = Array.isArray(val) ? (val as string[]) : [];
-      emit('update:modelValue', valueArray.length ? valueArray.join(',') : '');
+      emit("update:modelValue", valueArray.length ? valueArray.join(",") : "");
       return;
     }
-    emit('update:modelValue', String(val || ''));
-  }
+    emit("update:modelValue", String(val || ""));
+  },
 });
 
 const selectOptions = ref<DictDataOption[]>([]);
@@ -80,7 +85,10 @@ if (props.options && props.options.length) {
   selectOptions.value = props.options;
 } else if (props.item.remote && props.item.remoteParam) {
   // 远程搜索
-} else if ('dictType' in props.item && (props.item as SelectComponentDictType).dictType) {
+} else if (
+  "dictType" in props.item &&
+  (props.item as SelectComponentDictType).dictType
+) {
   // 正常的字典数据加载
   const currentDictType = (props.item as SelectComponentDictType).dictType;
   const { dictData, loaded } = useDictReactive(currentDictType);
@@ -111,15 +119,17 @@ async function remoteMethod(query: string) {
   }
 
   if (!props.item.remote || !props.item.remoteParam) {
-    console.error('远程搜索需要配置 remote 和 remoteParam');
+    console.error("远程搜索需要配置 remote 和 remoteParam");
     return;
   }
 
   loading.value = true; // 开始加载
-  const { CUSTOM_ADAPTERS } = await import('@/utils/dictAdapters');
-  const dictType = ('dictType' in props.item ? props.item.dictType : undefined) as string | undefined;
+  const { CUSTOM_ADAPTERS } = await import("@/shared/utils/dictAdapters");
+  const dictType = (
+    "dictType" in props.item ? props.item.dictType : undefined
+  ) as string | undefined;
   if (!dictType) {
-    console.error('远程搜索需要配置 dictType');
+    console.error("远程搜索需要配置 dictType");
     loading.value = false;
     return;
   }
@@ -128,7 +138,10 @@ async function remoteMethod(query: string) {
     console.error(`未找到自定义适配器: ${dictType}`);
     return;
   }
-  const params = typeof adapter.params === 'function' ? adapter.params({ ...pageData, searchKey: query }) : {};
+  const params =
+    typeof adapter.params === "function"
+      ? adapter.params({ ...pageData, searchKey: query })
+      : {};
   const res = await adapter.api(params);
   const transformed = adapter.transform(res);
   selectOptions.value = transformed;
@@ -140,8 +153,8 @@ async function remoteMethod(query: string) {
  */
 function selectChange(value: string) {
   const dictItem = selectOptions.value.find((option) => option.value === value);
-  emit('getLocalData', (localData) => {
-    if (props.item.change && typeof props.item.change === 'function') {
+  emit("getLocalData", (localData) => {
+    if (props.item.change && typeof props.item.change === "function") {
       props.item.change({ pageData, formData: localData, value, dictItem });
     }
   });

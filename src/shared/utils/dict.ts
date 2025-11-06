@@ -5,9 +5,9 @@
  * @Description: 字典工具类
  */
 import { ref, readonly, inject } from "vue";
-import { useDictStore, type DictLoadOptions } from "@/store/modules/dict";
-import type { pageDataType } from "@/components/Table/types";
-import type { DictDataOption } from "@/types/dict";
+import { useDictStore } from "../hooks/useDictStore";
+import type { DictLoadOptions, DictDataOption } from "../types/dict";
+import type { pageDataType } from "../../Table/types";
 
 export const useDict = (
   ...args: string[]
@@ -115,7 +115,7 @@ export const useDictReactive = (...args: string[]) => {
  */
 export const getDictAsync = async (
   dictType: string,
-  options: DictLoadOptions = {},
+  options: DictLoadOptions = {}
 ): Promise<DictDataOption[]> => {
   if (!dictType) return [];
 
@@ -142,7 +142,7 @@ export const getDictAsync = async (
  */
 export const preloadDictionaries = async (
   dictTypes: string[],
-  options: DictLoadOptions = {},
+  options: DictLoadOptions = {}
 ): Promise<void> => {
   if (dictTypes.length === 0) return;
 
@@ -178,7 +178,7 @@ export const areDictsLoaded = (dictTypes: string[]): boolean => {
  * @returns 字典数据映射对象
  */
 export const getDictsSync = (
-  dictTypes: string[],
+  dictTypes: string[]
 ): Record<string, DictDataOption[]> => {
   if (!dictTypes || dictTypes.length === 0) return {};
 
@@ -200,7 +200,7 @@ export const getDictsSync = (
  */
 export const getDictLabel = (
   dictType: string,
-  value: string | number,
+  value: string | number
 ): string => {
   if (!dictType || value === undefined || value === null)
     return String(value || "");
@@ -224,7 +224,7 @@ export const getDictLabel = (
 export const getDictLabels = (
   dictType: string,
   values: string | string[] | number[],
-  separator: string = ",",
+  separator: string = ","
 ): string => {
   if (!dictType || !values) return "";
 
@@ -269,7 +269,7 @@ async function loadDictionaries(
   dictTypes: string[],
   res: any,
   dictStore: ReturnType<typeof useDictStore>,
-  _pageData?: pageDataType,
+  _pageData?: pageDataType
 ): Promise<void> {
   if (dictTypes.length === 0) return;
 
@@ -321,7 +321,7 @@ async function loadDictionaries(
   }
 }
 
-export { useDictStore } from "@/store/modules/dict";
+export { useDictStore } from "../hooks/useDictStore";
 
 // 导出类型
-export type { DictLoadOptions, DictLoadResult } from "@/store/modules/dict";
+export type { DictLoadOptions, DictLoadResult } from "../types/dict";

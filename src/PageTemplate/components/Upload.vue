@@ -5,6 +5,8 @@
  * @Description: 上传组件
 -->
 <script lang="ts" setup name="upload">
+import { ref, computed, inject, reactive } from "vue";
+import { ElMessage, ElMessageBox } from "element-plus";
 import { defaultOssApi } from "@/shared/types/api";
 import { View, Upload, InfoFilled } from "@element-plus/icons-vue";
 

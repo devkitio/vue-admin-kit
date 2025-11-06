@@ -13,41 +13,113 @@
         <div flex gap-5 pb-3>
           <div flex-1>
             <el-row :gutter="searchOptions.gutter || 40">
-              <el-col v-for="(item, index) in primarySearchItems" :key="item.prop ?? index" :span="item.span || 8">
+              <el-col
+                v-for="(item, index) in primarySearchItems"
+                :key="item.prop ?? index"
+                :span="item.span || 8"
+              >
                 <div flex w-full items-center>
-                  <div :style="{ width: formatLabelWidth(searchOptions.labelWidth || '120px') }" text-3.5>{{ item.label }}：</div>
-                  <component :is="getComponent(item.type)" v-bind="getComponentProps(item)" v-on="getComponentEvents(item)" />
+                  <div
+                    :style="{
+                      width: formatLabelWidth(
+                        searchOptions.labelWidth || '120px'
+                      ),
+                    }"
+                    text-3.5
+                  >
+                    {{ item.label }}：
+                  </div>
+                  <component
+                    :is="getComponent(item.type)"
+                    v-bind="getComponentProps(item)"
+                    v-on="getComponentEvents(item)"
+                  />
                 </div>
               </el-col>
             </el-row>
           </div>
 
           <div flex items-center id="search-form-el">
-            <el-button :size="formItemSize" type="primary" icon="Search" @click="handleSearch">搜索</el-button>
-            <el-button :size="formItemSize" icon="Refresh" @click="handleReset">重置</el-button>
-            <div flex items-center justify-center cursor-pointer ml-6 w-15 v-if="extraSearchItems.length" class="text-[#F59A23]" @click="moreSearch">
-              <span text-3.6>{{ !showMoreSearch ? '展开' : '收起' }}</span>
-              <el-icon style="margin-left: 6px" color="#F59A23" size="16" v-if="showMoreSearch">
+            <el-button
+              :size="formItemSize"
+              type="primary"
+              icon="Search"
+              @click="handleSearch"
+              >搜索</el-button
+            >
+            <el-button :size="formItemSize" icon="Refresh" @click="handleReset"
+              >重置</el-button
+            >
+            <div
+              flex
+              items-center
+              justify-center
+              cursor-pointer
+              ml-6
+              w-15
+              v-if="extraSearchItems.length"
+              class="text-[#F59A23]"
+              @click="moreSearch"
+            >
+              <span text-3.6>{{ !showMoreSearch ? "展开" : "收起" }}</span>
+              <el-icon
+                style="margin-left: 6px"
+                color="#F59A23"
+                size="16"
+                v-if="showMoreSearch"
+              >
                 <ArrowUpBold />
               </el-icon>
-              <el-icon style="margin-left: 6px" color="#F59A23" size="16" v-else>
+              <el-icon
+                style="margin-left: 6px"
+                color="#F59A23"
+                size="16"
+                v-else
+              >
                 <ArrowDownBold />
               </el-icon>
             </div>
           </div>
         </div>
-        <div flex gap-5 pb-3 mt-1 v-if="extraSearchItems.length" v-show="showMoreSearch" class="expand-content">
+        <div
+          flex
+          gap-5
+          pb-3
+          mt-1
+          v-if="extraSearchItems.length"
+          v-show="showMoreSearch"
+          class="expand-content"
+        >
           <div flex-1>
             <el-row :gutter="searchOptions.gutter || 40">
-              <el-col flex items-center v-for="(item, index) in extraSearchItems" :key="item.prop ?? index" :span="item.span || 8">
+              <el-col
+                flex
+                items-center
+                v-for="(item, index) in extraSearchItems"
+                :key="item.prop ?? index"
+                :span="item.span || 8"
+              >
                 <div flex w-full items-center>
-                  <div :style="{ width: formatLabelWidth(searchOptions.labelWidth || '120px') }" text-3.6>{{ item.label }}：</div>
-                  <component :is="getComponent(item.type)" v-bind="getComponentProps(item)" v-on="getComponentEvents(item)" />
+                  <div
+                    :style="{
+                      width: formatLabelWidth(
+                        searchOptions.labelWidth || '120px'
+                      ),
+                    }"
+                    text-3.6
+                  >
+                    {{ item.label }}：
+                  </div>
+                  <component
+                    :is="getComponent(item.type)"
+                    v-bind="getComponentProps(item)"
+                    v-on="getComponentEvents(item)"
+                  />
                 </div>
               </el-col>
             </el-row>
           </div>
-          <div :style="{ 'width': searchButtonElWidth + 'px' }"></div>
+          <div :style="{ width: searchButtonElWidth + 'px' }"></div>
         </div>
       </template>
     </slot>
@@ -56,39 +128,42 @@
 </template>
 
 <script lang="ts" setup>
-import { ref, inject, computed } from 'vue';
-import type { pageDataType } from '../Table/types';
-import type { SearchConfigItem } from './types/index';
-import { getComponent } from './utils/componentMap';
-import { ConfigOptions } from '@/shared/hooks/usePage';
-import { useAppStore } from '@/shared/hooks/useAppConfig';
+import { ref, inject, computed, nextTick, onMounted } from "vue";
+import type { pageDataType } from "../Table/types";
+import type { SearchConfigItem } from "./types/index";
+import { getComponent } from "./utils/componentMap";
+import { ConfigOptions } from "@/shared/hooks/usePage";
+import { useAppStore } from "@/shared/hooks/useAppConfig";
 
 const appStore = useAppStore();
 
 const props = defineProps<{
   searchConfig?: SearchConfigItem[];
   searchOptions: ConfigOptions;
-  formItemSize?: 'small' | 'default' | 'large' | '';
+  formItemSize?: "small" | "default" | "large" | "";
 }>();
 
-const emit = defineEmits(['search', 'reset', 'setTableHeight']);
+const emit = defineEmits(["search", "reset", "setTableHeight"]);
 const showMoreSearch = ref(false);
-const pageData: pageDataType = inject('pageData');
+const pageData: pageDataType = inject("pageData");
 const initialParams = JSON.parse(JSON.stringify(pageData?.params || {})); // 初始参数
 
 // 兼容点号路径与括号路径：如 a.b 或 a[0].b
-const normalizePath = (path: string) => path.replace(/\[(\w+)\]/g, '.$1');
+const normalizePath = (path: string) => path.replace(/\[(\w+)\]/g, ".$1");
 const getByPath = (obj: any, path?: string) => {
   if (!obj || !path) return undefined;
-  const keys = normalizePath(path).split('.').filter(Boolean);
-  return keys.reduce((prev, key) => (prev == null ? undefined : prev[key]), obj);
+  const keys = normalizePath(path).split(".").filter(Boolean);
+  return keys.reduce(
+    (prev, key) => (prev == null ? undefined : prev[key]),
+    obj
+  );
 };
 const setByPath = (obj: any, path: string, value: any) => {
-  const keys = normalizePath(path).split('.').filter(Boolean);
+  const keys = normalizePath(path).split(".").filter(Boolean);
   let cur = obj;
   for (let i = 0; i < keys.length - 1; i++) {
     const k = keys[i];
-    if (cur[k] == null || typeof cur[k] !== 'object') cur[k] = {};
+    if (cur[k] == null || typeof cur[k] !== "object") cur[k] = {};
     cur = cur[k];
   }
   cur[keys[keys.length - 1]] = value;
@@ -97,7 +172,7 @@ const setByPath = (obj: any, path: string, value: any) => {
 // 判断是否显示
 function isShowSearchItem(item: SearchConfigItem) {
   if (!item.show) return true;
-  if (typeof item.show === 'function') {
+  if (typeof item.show === "function") {
     return item.show(pageData?.params);
   }
   return !!item.show;
@@ -119,11 +194,13 @@ const primarySearchItems = computed(() => {
   });
   return array;
 });
-const extraSearchItems = computed(() => visibleSearchItems.value.slice(primarySearchItems.value.length));
+const extraSearchItems = computed(() =>
+  visibleSearchItems.value.slice(primarySearchItems.value.length)
+);
 
 // 格式化 label-width
 const formatLabelWidth = (width: string | number): string => {
-  if (typeof width === 'number') {
+  if (typeof width === "number") {
     return `${width}px`;
   }
   return width;
@@ -134,8 +211,8 @@ const getComponentProps = (item: SearchConfigItem) => {
   const baseProps = {
     modelValue: getSelectValue(item),
     placeholder: getComponentPlaceholder(item),
-    options: 'options' in item && item.options ? item.options : [],
-    item
+    options: "options" in item && item.options ? item.options : [],
+    item,
   };
 
   return baseProps;
@@ -144,11 +221,11 @@ const getComponentProps = (item: SearchConfigItem) => {
 // 获取组件事件
 const getComponentEvents = (item: SearchConfigItem) => {
   return {
-    'update:modelValue': (value: any) => {
+    "update:modelValue": (value: any) => {
       if (!pageData?.params) return;
       if (!item.prop) return;
       setByPath(pageData.params, item.prop as string, value);
-    }
+    },
   };
 };
 
@@ -158,9 +235,9 @@ const getComponentPlaceholder = (item: SearchConfigItem) => {
     return item.placeholder;
   }
   switch (item.type) {
-    case 'select':
+    case "select":
       return `请选择${item.label}`;
-    case 'date':
+    case "date":
       return `请选择${item.label}`;
     default:
       return `请输入${item.label}`;
@@ -169,15 +246,15 @@ const getComponentPlaceholder = (item: SearchConfigItem) => {
 
 // 获取表单值
 const getSelectValue = (item: SearchConfigItem) => {
-  if (!pageData?.params) return '';
-  if (!item.prop) return '';
+  if (!pageData?.params) return "";
+  if (!item.prop) return "";
   const val = getByPath(pageData.params, item.prop as string);
-  return val ?? '';
+  return val ?? "";
 };
 
 // 搜索
 const handleSearch = () => {
-  emit('search');
+  emit("search");
 };
 
 // 重置
@@ -187,11 +264,11 @@ const handleReset = () => {
       if (initialParams[key] !== undefined) {
         pageData.params[key] = initialParams[key];
       } else {
-        pageData.params[key] = '';
+        pageData.params[key] = "";
       }
     });
   }
-  emit('reset');
+  emit("reset");
 };
 
 async function moreSearch() {
@@ -203,7 +280,9 @@ async function moreSearch() {
 const searchButtonElWidth = ref(0);
 
 onMounted(async () => {
-  const searchButtonWidth = (document.getElementById('search-form-el') as HTMLElement)?.offsetWidth || 0;
+  const searchButtonWidth =
+    (document.getElementById("search-form-el") as HTMLElement)?.offsetWidth ||
+    0;
   searchButtonElWidth.value = searchButtonWidth;
 });
 </script>

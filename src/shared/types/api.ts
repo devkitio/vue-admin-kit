@@ -4,6 +4,15 @@
  */
 
 /**
+ * 通用 API 响应类型
+ */
+export interface ApiResponse<T = any> {
+  code: number;
+  msg?: string;
+  data?: T;
+}
+
+/**
  * OSS 文件上传 API
  * Upload 和 UploadCard 组件需要
  */
@@ -17,17 +26,17 @@ export interface OssUploadResult {
 export interface OssApi {
   /**
    * 上传文件到 OSS
-   * @param file 文件对象
+   * @param file 文件对象或表单数据
    * @returns Promise<OssUploadResult>
    */
-  uploadOss(file: File): Promise<OssUploadResult>;
+  uploadOss(file: File | FormData): Promise<OssUploadResult>;
 
   /**
    * 删除 OSS 文件
    * @param ossId OSS 文件 ID
-   * @returns Promise<void>
+   * @returns Promise<ApiResponse>
    */
-  delOss(ossId: string | number): Promise<void>;
+  delOss(ossId: string | number): Promise<ApiResponse>;
 }
 
 /**
@@ -42,15 +51,18 @@ export interface ComponentLibraryApis {
  * 实际使用时需要替换为真实的 API
  */
 export const defaultOssApi: OssApi = {
-  async uploadOss(file: File): Promise<OssUploadResult> {
+  async uploadOss(file: File | FormData): Promise<OssUploadResult> {
     console.warn("请提供真实的 uploadOss 实现");
+    const actualFile =
+      file instanceof FormData ? (file.get("file") as File) : file;
     return {
-      url: URL.createObjectURL(file),
-      fileName: file.name,
+      url: actualFile ? URL.createObjectURL(actualFile) : "",
+      fileName: actualFile ? actualFile.name : "unknown",
     };
   },
 
-  async delOss(ossId: string | number): Promise<void> {
+  async delOss(ossId: string | number): Promise<ApiResponse> {
     console.warn("请提供真实的 delOss 实现");
+    return { code: 200, msg: "删除成功" };
   },
 };

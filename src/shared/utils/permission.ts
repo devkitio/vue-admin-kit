@@ -1,4 +1,4 @@
-import { useUserStore } from '@/shared/hooks/useUserConfig';
+import { useUserStore } from "@/shared/hooks/useUserConfig";
 
 /**
  * 字符权限校验
@@ -7,12 +7,14 @@ import { useUserStore } from '@/shared/hooks/useUserConfig';
  */
 export const checkPermi = (value: any) => {
   if (value && value instanceof Array && value.length > 0) {
-    const permissions = useUserStore().permissions;
+    const permissions = useUserStore().permissions.value;
     const permissionDatas = value;
-    const all_permission = '*:*:*';
+    const all_permission = "*:*:*";
 
     const hasPermission = permissions.some((permission) => {
-      return all_permission === permission || permissionDatas.includes(permission);
+      return (
+        all_permission === permission || permissionDatas.includes(permission)
+      );
     });
 
     if (!hasPermission) {
@@ -20,7 +22,9 @@ export const checkPermi = (value: any) => {
     }
     return true;
   } else {
-    console.error(`need roles! Like checkPermi="['system:user:add','system:user:edit']"`);
+    console.error(
+      `need roles! Like checkPermi="['system:user:add','system:user:edit']"`
+    );
     return false;
   }
 };
@@ -32,9 +36,9 @@ export const checkPermi = (value: any) => {
  */
 export const checkRole = (value: any): boolean => {
   if (value && value instanceof Array && value.length > 0) {
-    const roles = useUserStore().roles;
+    const roles = useUserStore().roles.value;
     const permissionRoles = value;
-    const super_admin = 'admin';
+    const super_admin = "admin";
 
     const hasRole = roles.some((role) => {
       return super_admin === role || permissionRoles.includes(role);
@@ -53,7 +57,7 @@ export const checkRole = (value: any): boolean => {
 // pageTemplate组件权限校验 *:*:* 表示不进行权限控制，所有用户都显示该按钮
 export const checkPagePermi = (value: any): boolean => {
   if (value && value instanceof Array && value.length > 0) {
-    if (value[0] == '*:*:*') {
+    if (value[0] == "*:*:*") {
       return true;
     } else {
       return checkPermi(value);

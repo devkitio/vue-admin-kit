@@ -5,15 +5,25 @@
  * @Description: 单选按钮组件
 -->
 <template>
-  <el-radio-group :disabled="disabled || item?.disabled || false" v-model="localValue" :size="formItemSize || ''">
-    <el-radio-button v-for="option in options" :key="option.value" :label="option.value">
+  <el-radio-group
+    :disabled="disabled || item?.disabled || false"
+    v-model="localValue"
+    :size="formItemSize || ''"
+  >
+    <el-radio-button
+      v-for="option in options"
+      :key="option.value"
+      :label="option.value"
+    >
       {{ option.label }}
     </el-radio-button>
   </el-radio-group>
 </template>
 
 <script setup lang="ts">
-const formItemSize = inject<'small' | 'default' | 'large' | ''>('formItemSize');
+import { inject, computed } from "vue";
+
+const formItemSize = inject<"small" | "default" | "large" | "">("formItemSize");
 
 const props = defineProps<{
   modelValue: any;
@@ -26,7 +36,7 @@ const props = defineProps<{
 }>();
 
 const emit = defineEmits<{
-  'update:modelValue': [value: any];
+  "update:modelValue": [value: any];
 }>();
 
 const localValue = computed({
@@ -36,31 +46,31 @@ const localValue = computed({
     const mv = props.modelValue;
 
     const toBool = (v: any) => {
-      if (typeof v === 'boolean') return v;
-      if (v === '1' || v === 1 || v === 'true') return true;
-      if (v === '0' || v === 0 || v === 'false') return false;
+      if (typeof v === "boolean") return v;
+      if (v === "1" || v === 1 || v === "true") return true;
+      if (v === "0" || v === 0 || v === "false") return false;
       return v as boolean;
     };
 
     switch (typeof firstVal) {
-      case 'string':
+      case "string":
         return mv == null ? mv : String(mv);
-      case 'number':
-        if (mv === '' || mv == null) return mv as any;
-        if (typeof mv === 'number') return mv;
-        if (typeof mv === 'string') {
+      case "number":
+        if (mv === "" || mv == null) return mv as any;
+        if (typeof mv === "number") return mv;
+        if (typeof mv === "string") {
           const n = Number(mv);
           return Number.isNaN(n) ? (mv as any) : n;
         }
         return mv as any;
-      case 'boolean':
+      case "boolean":
         return toBool(mv) as any;
       default:
         return mv as any;
     }
   },
   set(val) {
-    emit('update:modelValue', val);
-  }
+    emit("update:modelValue", val);
+  },
 });
 </script>

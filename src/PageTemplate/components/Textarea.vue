@@ -15,7 +15,9 @@
 </template>
 
 <script setup lang="ts">
-const formItemSize = inject<'small' | 'default' | 'large' | ''>('formItemSize');
+import { inject } from "vue";
+
+const formItemSize = inject<"small" | "default" | "large" | "">("formItemSize");
 
 defineProps<{
   modelValue: any;
@@ -25,6 +27,6 @@ defineProps<{
 }>();
 
 defineEmits<{
-  'update:modelValue': [value: any];
+  "update:modelValue": [value: any];
 }>();
 </script>

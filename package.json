@@ -1,0 +1,49 @@
+{
+  "name": "@ruoyi/page-template",
+  "version": "1.0.0",
+  "description": "企业级 Vue3 页面模板和表格组件库",
+  "author": "RuoYi Team",
+  "license": "MIT",
+  "keywords": [
+    "vue",
+    "vue3",
+    "component",
+    "page-template",
+    "table",
+    "admin",
+    "element-plus",
+    "vxe-table"
+  ],
+  "main": "dist/lib/index.js",
+  "module": "dist/es/index.js",
+  "types": "dist/types/index.d.ts",
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build && npm run build:types",
+    "build:types": "vue-tsc --declaration --emitDeclarationOnly --outDir dist/types",
+    "preview": "vite preview",
+    "lint": "eslint . --ext .vue,.js,.jsx,.cjs,.mjs,.ts,.tsx,.cts,.mts --fix",
+    "format": "prettier --write src/"
+  },
+  "peerDependencies": {
+    "vue": "^3.3.0",
+    "element-plus": "^2.4.0",
+    "vxe-table": "^4.5.0"
+  },
+  "devDependencies": {
+    "@types/node": "^20.0.0",
+    "@vitejs/plugin-vue": "^4.4.0",
+    "@vitejs/plugin-vue-jsx": "^3.1.0",
+    "sass": "^1.69.0",
+    "typescript": "^5.2.0",
+    "vite": "^4.5.0",
+    "vue-tsc": "^1.8.0"
+  },
+  "dependencies": {
+    "@vueuse/core": "^10.5.0"
+  }
+}

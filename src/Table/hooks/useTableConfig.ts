@@ -1,0 +1,91 @@
+/*
+ * @Date: 2025-10-14 16:33:06
+ * @LastEditTime: 2025-11-06 16:45:00
+ * @FilePath: /ruoyi-36000Mng/src/components/Table/hooks/useTableConfig.ts
+ * @Description: 表格配置组合函数
+ */
+import { computed } from 'vue';
+import { VxeColumnPropTypes } from 'vxe-table';
+import { useOperateButtons } from './useOperateButtons';
+import type { pageDataType } from '../types';
+import type { ColumnConfigItem } from '@/PageTemplate/types/index';
+import { useAppStore } from '@/shared/hooks/useAppConfig';
+
+/**
+ * 组装表格配置与列配置（含操作列、字典列、权限与对齐等）
+ * @param pageData 页面共享数据
+ * @param checkPermission 权限检查函数
+ * @param formItemSize 表单项尺寸，影响按钮样式
+ */
+export function useTableConfig(
+  pageData: pageDataType,
+  checkPermission: (perms?: string[]) => boolean,
+  formItemSize: 'small' | 'default' | 'large' | ''
+) {
+  const { renderOperateButtons } = useOperateButtons(formItemSize);
+  const appStore = useAppStore();
+
+  // 缓存表格基础配置，避免每次重新创建整个对象
+  const baseTableOptions = computed(() => {
+    const { tableOptions } = pageData;
+    return tableOptions;
+  });
+
+  // 缓存表格列配置，避免重复计算
+  const tableColumnsConfig = computed(() => {
+    const { columns = [] } = baseTableOptions.value || {};
+
+    // 统一添加默认属性（只计算一次）
+    return (columns as ColumnConfigItem[]).map((column) => ({
+      ...column,
+      showOverflow: 'tooltip' as VxeColumnPropTypes.ShowOverflow,
+      align: appStore.tableAlign as VxeColumnPropTypes.Align
+    }));
+  });
+
+  // 缓存操作列配置
+  const operateColumnConfig = computed(() => {
+    const { operateColumns = [] } = baseTableOptions.value || {};
+
+    if (!operateColumns.length) return null;
+
+    return {
+      field: 'option',
+      title: '操作',
+      fixed: 'right' as VxeColumnPropTypes.Fixed,
+      visible: true,
+      width: 'auto' as VxeColumnPropTypes.Width,
+      showOverflow: false,
+      align: 'center' as VxeColumnPropTypes.Align,
+      slots: {
+        default: ({ row }: { row: any }) => {
+          return renderOperateButtons(operateColumns, pageData, checkPermission, row);
+        }
+      }
+    };
+  });
+
+  // 完整列配置
+  const allColumns = computed(() => {
+    return operateColumnConfig.value ? [...tableColumnsConfig.value, operateColumnConfig.value] : tableColumnsConfig.value;
+  });
+
+  //过滤是否显示
+  const finalColumns = computed(() => {
+    return allColumns.value.filter((item) => {
+      const column = item as ColumnConfigItem;
+      if (!column.show) return true;
+      if (typeof column.show === 'function') {
+        return column.show({ pageData });
+      }
+      return column.show;
+    });
+  });
+
+  return {
+    baseTableOptions,
+    tableColumnsConfig,
+    operateColumnConfig,
+    finalColumns
+  };
+}

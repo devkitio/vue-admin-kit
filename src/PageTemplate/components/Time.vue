@@ -1,0 +1,59 @@
+<template>
+  <div class="time-field-container">
+    <el-time-picker
+      :model-value="modelValue"
+      @update:model-value="$emit('update:modelValue', $event)"
+      :placeholder="placeholder"
+      :format="format"
+      :value-format="valueFormat"
+      :is-range="isRange"
+      :range-separator="rangeSeparator"
+      :start-placeholder="startPlaceholder"
+      :end-placeholder="endPlaceholder"
+      clearable
+      :size="formItemSize || ''"
+      :readonly="item?.readonly || false"
+    />
+  </div>
+</template>
+
+<script setup lang="ts">
+// Element Plus TimePicker 支持的格式
+type TimeFormat = 'HH:mm' | 'HH:mm:ss' | 'h:mm A' | 'h:mm:ss A' | string;
+
+defineProps<{
+  modelValue: any;
+  placeholder?: string;
+  format?: TimeFormat;
+  valueFormat?: TimeFormat;
+  isRange?: boolean;
+  rangeSeparator?: string;
+  startPlaceholder?: string;
+  endPlaceholder?: string;
+  item?: Record<string, any>;
+}>();
+
+defineEmits<{
+  'update:modelValue': [value: any];
+}>();
+
+const formItemSize = inject<'small' | 'default' | 'large' | ''>('formItemSize');
+</script>
+
+<style scoped>
+.time-field-container {
+  width: 100%;
+}
+
+.time-field-container :deep(.el-time-picker) {
+  width: 100% !important;
+}
+
+.time-field-container :deep(.el-input) {
+  width: 100% !important;
+}
+
+.time-field-container :deep(.el-date-editor) {
+  width: 100% !important;
+}
+</style>

@@ -43,14 +43,14 @@ export interface ComponentLibraryApis {
  */
 export const defaultOssApi: OssApi = {
   async uploadOss(file: File): Promise<OssUploadResult> {
-    console.warn('请提供真实的 uploadOss 实现');
+    console.warn("请提供真实的 uploadOss 实现");
     return {
       url: URL.createObjectURL(file),
-      fileName: file.name
+      fileName: file.name,
     };
   },
 
   async delOss(ossId: string | number): Promise<void> {
-    console.warn('请提供真实的 delOss 实现');
-  }
+    console.warn("请提供真实的 delOss 实现");
+  },
 };

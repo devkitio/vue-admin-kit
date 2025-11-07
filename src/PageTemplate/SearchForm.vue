@@ -137,11 +137,16 @@ import { useAppStore } from "@/shared/hooks/useAppConfig";
 
 const appStore = useAppStore();
 
-const props = defineProps<{
-  searchConfig?: SearchConfigItem[];
-  searchOptions: ConfigOptions;
-  formItemSize?: "small" | "default" | "large" | "";
-}>();
+const props = withDefaults(
+  defineProps<{
+    searchConfig?: SearchConfigItem[];
+    searchOptions?: ConfigOptions;
+    formItemSize?: "small" | "default" | "large" | "";
+  }>(),
+  {
+    searchOptions: () => ({}),
+  }
+);
 
 const emit = defineEmits(["search", "reset", "setTableHeight"]);
 const showMoreSearch = ref(false);

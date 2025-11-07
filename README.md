@@ -113,10 +113,10 @@ app.use(PageTemplateLib)
 app.mount('#app')
 ```
 
-### 按需引入
+### 按需引入（推荐）
 
 ```typescript
-import { PageTemplate, Table } from '@laoda/admin-kit'
+import { PageTemplate, Table, useState } from '@laoda/admin-kit'
 import '@laoda/admin-kit/dist/style.css'
 
 export default {
@@ -127,11 +127,17 @@ export default {
 }
 ```
 
+> ⚠️ **重要**：PageTemplate 组件需要配合 `useState` hook 使用。详细用法请参考 [使用文档](./使用文档.md)
+
 ---
 
 ## 📖 基础示例
 
-### PageTemplate 基础用法
+> ⚠️ **重要提示**：以下是旧版 API 示例。PageTemplate 组件现在需要配合 `useState` hook 使用。
+> 
+> **请查看 [使用文档.md](./使用文档.md) 获取最新的完整用法示例！**
+
+### PageTemplate 基础用法（旧版）
 
 ```vue
 <template>

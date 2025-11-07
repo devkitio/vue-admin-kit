@@ -8,6 +8,9 @@ export { default as FormDialog } from "./PageTemplate/FormDialog.vue";
 export { default as DetailDialog } from "./PageTemplate/DetailDialog.vue";
 export { default as DictHelper } from "./PageTemplate/DictHelper.vue";
 
+// 导出 Hooks
+export { useState } from "./PageTemplate/hooks/useState";
+
 // 导出类型
 export type * from "./PageTemplate/types";
 export type * from "./Table/types";

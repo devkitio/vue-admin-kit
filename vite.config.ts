@@ -6,6 +6,13 @@ import { resolve } from "path";
 export default defineConfig({
   plugins: [vue(), vueJsx()],
 
+  // 开发服务器配置
+  server: {
+    port: 3000,
+    open: true,
+    host: true,
+  },
+
   resolve: {
     alias: {
       "@": resolve(__dirname, "src"),

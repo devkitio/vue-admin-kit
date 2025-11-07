@@ -1,0 +1,51 @@
+# 开发文件
+src/
+tests/
+examples/
+docs/
+scripts/
+
+# 配置文件
+.gitignore
+.eslintrc*
+.prettierrc*
+tsconfig.json
+tsconfig.build.json
+vite.config.ts
+uno.config.ts
+
+# 构建文件
+node_modules/
+.DS_Store
+*.log
+*.lock
+pnpm-lock.yaml
+package-lock.json
+yarn.lock
+
+# IDE
+.vscode/
+.idea/
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+
+# Git
+.git/
+.github/
+
+# 临时文件
+*.tmp
+*.temp
+.cache/
+
+# 文档（保留 README.md 和 CHANGELOG.md）
+*.md
+!README.md
+!CHANGELOG.md
+
+# 其他
+.env*
+coverage/
+.nyc_output/

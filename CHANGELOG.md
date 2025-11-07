@@ -1,0 +1,103 @@
+# Changelog
+
+所有重要的项目更改都将记录在此文件中。
+
+格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.0.0/)，
+并遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
+
+## [Unreleased]
+
+### 计划中
+- 添加单元测试
+- 添加 E2E 测试
+- 支持主题定制
+- 支持国际化配置
+- 提供 unplugin-vue-components 配置
+
+---
+
+## [1.0.0] - 2025-11-07
+
+### ✨ 新增
+
+- 🎉 **初始版本发布**
+- ✅ **PageTemplate 组件** - 完整的页面模板组件
+  - 搜索表单 (SearchForm)
+  - 表单对话框 (FormDialog)
+  - 详情对话框 (DetailDialog)
+  - 抽屉组件 (Drawer)
+  - 30+ 子组件和表单项
+- ✅ **Table 组件** - 高级表格组件
+  - 基于 vxe-table 封装
+  - 支持虚拟滚动
+  - 支持固定列和树形数据
+- ✅ **Shared 共享模块**
+  - 字典管理系统
+  - 权限控制工具
+  - 文件上传组件
+  - 富文本编辑器
+  - DictTag 组件
+- ✅ **TypeScript 支持**
+  - 完整的类型定义
+  - 类型推导和提示
+- ✅ **配置文件**
+  - package.json
+  - tsconfig.json
+  - vite.config.ts
+  - .gitignore
+
+### 📦 构建
+
+- ✅ 支持 ES Module 格式 (114KB, gzip: 29KB)
+- ✅ 支持 UMD 格式 (80KB, gzip: 24KB)
+- ✅ 生成 CSS 样式文件 (19KB, gzip: 3.8KB)
+- ✅ 生成 Source Map
+- ✅ 正确外部化 9 个 peer dependencies
+- ✅ Tree Shaking 支持
+
+### 📚 文档
+
+- ✅ README.md - 完整的使用文档
+- ✅ 组件库规划文档.md
+- ✅ 组件功能对比.md
+- ✅ 快速参考.md
+- ✅ 架构设计图.md
+- ✅ 构建成功报告.md
+- ✅ 迁移完成报告.md
+
+### 🔧 工具
+
+- ✅ install-deps.sh - 依赖一键安装脚本
+- ✅ fix-imports.sh - 导入路径批量替换脚本
+
+### 🎯 性能
+
+- ✅ 打包体积优化 (gzip 后仅 29KB)
+- ✅ 代码分割 (dictAdapters 独立打包)
+- ✅ 91 个模块成功转换
+
+---
+
+## 版本说明
+
+### 版本格式
+
+使用语义化版本号：`主版本号.次版本号.修订号`
+
+- **主版本号**: 不兼容的 API 更改
+- **次版本号**: 向后兼容的功能新增
+- **修订号**: 向后兼容的问题修复
+
+### 版本类型标识
+
+- ✨ 新增 (Added) - 新增功能
+- 🔧 修改 (Changed) - 功能变更
+- 🗑️ 弃用 (Deprecated) - 即将移除的功能
+- ❌ 移除 (Removed) - 已移除的功能
+- 🐛 修复 (Fixed) - Bug 修复
+- 🔒 安全 (Security) - 安全相关更新
+
+---
+
+[Unreleased]: https://github.com/laoda/admin-kit/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/laoda/admin-kit/releases/tag/v1.0.0

@@ -20,6 +20,7 @@ export default defineConfig({
       entry: resolve(__dirname, "src/index.ts"),
       name: "PageTemplate",
       fileName: (format) => `page-template.${format}.js`,
+      formats: ["es", "umd"],
     },
     rollupOptions: {
       // 确保外部化处理那些你不想打包进库的依赖
@@ -47,6 +48,10 @@ export default defineConfig({
           "@wangeditor/editor": "WangEditor",
           "@wangeditor/editor-for-vue": "WangEditorForVue",
         },
+        // 使用命名导出，避免 default 导出警告
+        exports: "named",
+        // 为每个外部模块添加注释
+        banner: "/* @laoda/admin-kit v1.0.0 | MIT License */",
       },
     },
     // 输出目录
@@ -55,5 +60,20 @@ export default defineConfig({
     emptyOutDir: true,
     // 生成 sourcemap
     sourcemap: true,
+    // 压缩选项
+    minify: "terser",
+    terserOptions: {
+      compress: {
+        drop_console: false,
+        drop_debugger: true,
+      },
+    },
+    // chunk 大小警告限制
+    chunkSizeWarningLimit: 1000,
+  },
+
+  // 优化依赖预构建
+  optimizeDeps: {
+    include: ["vue", "element-plus", "vxe-table"],
   },
 });

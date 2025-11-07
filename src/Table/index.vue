@@ -83,14 +83,47 @@ import {
 import { useAppStore } from "@/shared/hooks/useAppConfig";
 
 const appStore = useAppStore();
-const pageData: pageDataType = inject("pageData");
-const searchDataSuccessCallback = inject("searchDataSuccessCallback");
+const injectedPageData: pageDataType = inject("pageData", null);
+
+// 如果没有注入 pageData，创建默认值（独立使用模式）
+const props = defineProps<{
+  columns?: any[];
+  data?: any[];
+  loading?: boolean;
+}>();
+
+const defaultPageData = computed(() => ({
+  params: { pageNum: 1, pageSize: 15 },
+  total: 0,
+  checkTableData: [],
+  showSearch: true,
+  columnsConfig: props.columns || [],
+  tableOptions: {
+    loading: props.loading || false,
+    columns: props.columns || [],
+    data: props.data || [],
+    border: true,
+    stripe: true,
+    columnConfig: { resizable: true },
+    toolbarConfig: { custom: true },
+  },
+  paginationConfig: {
+    pageSizes: [10, 15, 20, 30, 50, 100],
+    size: "default" as const,
+  },
+}));
+
+const pageData: pageDataType = injectedPageData || defaultPageData.value;
+const searchDataSuccessCallback = inject("searchDataSuccessCallback", null);
 const emit = defineEmits<{
   (event: "checkbox", records: unknown[]): void;
   (event: "getData"): void;
   (event: string, ...args: any[]): void;
 }>();
-const formItemSize = inject<"small" | "default" | "large" | "">("formItemSize");
+const formItemSize = inject<"small" | "default" | "large" | "">(
+  "formItemSize",
+  "default"
+);
 
 async function setTableHeight() {
   await appStore.setTableHeight();

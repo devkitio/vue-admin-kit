@@ -23,6 +23,21 @@
       "import": "./dist/page-template.es.js",
       "require": "./dist/page-template.umd.js"
     },
+    "./page-template": {
+      "types": "./src/PageTemplate/index.ts",
+      "import": "./src/PageTemplate/index.ts",
+      "require": "./src/PageTemplate/index.ts"
+    },
+    "./table": {
+      "types": "./src/Table/index.ts",
+      "import": "./src/Table/index.ts",
+      "require": "./src/Table/index.ts"
+    },
+    "./config": {
+      "types": "./src/PageTemplate/config.ts",
+      "import": "./src/PageTemplate/config.ts",
+      "require": "./src/PageTemplate/config.ts"
+    },
     "./dist/style.css": "./dist/style.css"
   },
   "files": [
@@ -55,7 +70,8 @@
     "clean": "rm -rf dist node_modules",
     "reinstall": "npm run clean && pnpm install",
     "prepublishOnly": "npm run build:full",
-    "test": "echo \"Error: no test specified\" && exit 0"
+    "docs:types": "node scripts/generate-type-report.cjs",
+    "test": "node tests/unit/run.cjs"
   },
   "peerDependencies": {
     "@element-plus/icons-vue": "^2.0.0",

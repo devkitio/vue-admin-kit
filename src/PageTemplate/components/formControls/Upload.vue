@@ -9,10 +9,12 @@ import { ref, computed, inject, reactive } from 'vue';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import { defaultOssApi } from '@/shared/types/api';
 import { View, Upload, InfoFilled } from '@element-plus/icons-vue';
+import { usePageTemplateConfig } from '@/PageTemplate/config';
 
+const pageTemplateConfig = usePageTemplateConfig();
 // 使用默认的 OSS API（可通过 provide 注入自定义实现）
-const uploadOss = inject('uploadOss', defaultOssApi.uploadOss);
-const delOss = inject('delOss', defaultOssApi.delOss);
+const uploadOss = inject('uploadOss', pageTemplateConfig.dependencies.oss?.uploadOss || defaultOssApi.uploadOss);
+const delOss = inject('delOss', pageTemplateConfig.dependencies.oss?.delOss || defaultOssApi.delOss);
 
 const formItemSize = inject<'small' | 'default' | 'large' | ''>('formItemSize');
 const formRef = ref();

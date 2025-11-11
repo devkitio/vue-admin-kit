@@ -1,4 +1,7 @@
 import type { App } from "vue";
+import type { PageTemplateConfig } from "./PageTemplate/config";
+import { providePageTemplateConfig, usePageTemplateConfig } from "./PageTemplate/config";
+import { preloadDictionaries } from "./shared/utils/dict";
 
 // 导出 PageTemplate 体系
 export {
@@ -45,6 +48,7 @@ export type {
   ColumnConfigItem,
 } from "./PageTemplate/types";
 export type * from "./Table/types";
+export type { PageTemplateConfig } from "./PageTemplate/config";
 
 // 全局安装函数
 import PageTemplateComponent from "./PageTemplate/index.vue";
@@ -59,3 +63,21 @@ export default {
 
 // 版本号
 export const version = "1.0.0";
+
+/**
+ * PageTemplate 全局初始化
+ * @description 可选调用，用于注入依赖与预加载字典
+ */
+export async function setupPageTemplate(options: PageTemplateConfig = {}) {
+  const merged = providePageTemplateConfig(options);
+  const { dict } = merged;
+  if (dict.preload && Array.isArray(dict.commonTypes) && dict.commonTypes.length > 0) {
+    await preloadDictionaries(dict.commonTypes, {
+      timeout: dict.timeout,
+      retryCount: dict.retryCount,
+      silent: true,
+    });
+  }
+}
+
+export { providePageTemplateConfig, usePageTemplateConfig };

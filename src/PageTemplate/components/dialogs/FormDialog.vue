@@ -98,10 +98,10 @@ import DrawerComponent from "./Drawer.vue";
 import { useUploadSync } from "../../hooks/useUploadSync";
 import {
   formatWidth,
-  getPlaceholder,
   createComponentBindings,
   createSlotContentChecker,
 } from "../../utils/formDialogHelpers";
+import { resolvePlaceholder } from "../../utils/dynamicField";
 import HorizontalFormDialog from "../../layout/FormDialog/horizontal/index.vue";
 import VerticalFormDialog from "../../layout/FormDialog/vertical/index.vue";
 
@@ -201,7 +201,7 @@ const formRules = computed(() => {
     rules[item.prop] = [];
 
     if (typeof item.required === "boolean" && item.required) {
-      const message = getPlaceholder(item);
+      const message = resolvePlaceholder(item);
       rules[item.prop].push({
         required: true,
         message,
@@ -216,7 +216,7 @@ const formRules = computed(() => {
         formData: localFormData.value,
       })
     ) {
-      const message = getPlaceholder(item);
+      const message = resolvePlaceholder(item);
       rules[item.prop].push({
         required: true,
         message,

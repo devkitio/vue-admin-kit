@@ -127,12 +127,13 @@
 </template>
 
 <script lang="ts" setup>
-import { ref, inject, computed, onMounted, nextTick } from "vue";
+import { ref, inject, computed, onMounted, nextTick, watch } from "vue";
 import type { pageDataType } from "@/Table/types";
 import type { SearchConfigItem } from "../../types/index";
 import { getComponent } from "../../utils/componentMap";
 import { ConfigOptions } from "@/shared/hooks/usePage";
 import { useAppStore } from "@/store/modules/app";
+import { createFieldAccessor, resolvePlaceholder } from "../../utils/dynamicField";
 
 const appStore = useAppStore();
 
@@ -155,26 +156,24 @@ onMounted(async () => {
   searchButtonElWidth.value = searchButtonWidth;
 });
 
-// 兼容点号路径与括号路径：如 a.b 或 a[0].b
-const normalizePath = (path: string) => path.replace(/\[(\w+)\]/g, ".$1");
-const getByPath = (obj: any, path?: string) => {
-  if (!obj || !path) return undefined;
-  const keys = normalizePath(path).split(".").filter(Boolean);
-  return keys.reduce(
-    (prev, key) => (prev == null ? undefined : prev[key]),
-    obj
+const fieldAccessor = createFieldAccessor(() => pageData?.params);
+
+if (import.meta.env.DEV) {
+  watch(
+    () => props.searchConfig,
+    (config) => {
+      config?.forEach((item, index) => {
+        if (!item.prop && item.type !== "line") {
+          console.warn(
+            `[PageTemplate][SearchForm] 第 ${index + 1} 项缺少 prop 字段，将无法实现双向绑定。`,
+            item
+          );
+        }
+      });
+    },
+    { immediate: true, deep: true }
   );
-};
-const setByPath = (obj: any, path: string, value: any) => {
-  const keys = normalizePath(path).split(".").filter(Boolean);
-  let cur = obj;
-  for (let i = 0; i < keys.length - 1; i++) {
-    const k = keys[i];
-    if (cur[k] == null || typeof cur[k] !== "object") cur[k] = {};
-    cur = cur[k];
-  }
-  cur[keys[keys.length - 1]] = value;
-};
+}
 
 // 判断是否显示
 function isShowSearchItem(item: SearchConfigItem) {
@@ -216,49 +215,21 @@ const formatLabelWidth = (width: string | number): string => {
 };
 
 // 获取组件属性
-const getComponentProps = (item: SearchConfigItem) => {
-  const baseProps = {
-    modelValue: getSelectValue(item),
-    placeholder: getComponentPlaceholder(item),
-    options: "options" in item && item.options ? item.options : [],
-    item,
-  };
-
-  return baseProps;
-};
+const getComponentProps = (item: SearchConfigItem) => ({
+  modelValue: item.prop ? fieldAccessor.get(item.prop as string) ?? "" : "",
+  placeholder: resolvePlaceholder(item),
+  options: "options" in item && item.options ? item.options : [],
+  item,
+});
 
 // 获取组件事件
 const getComponentEvents = (item: SearchConfigItem) => {
   return {
     "update:modelValue": (value: any) => {
-      if (!pageData?.params) return;
-      if (!item.prop) return;
-      setByPath(pageData.params, item.prop as string, value);
+      if (!pageData?.params || !item.prop) return;
+      fieldAccessor.set(item.prop as string, value);
     },
   };
-};
-
-// 获取组件占位符
-const getComponentPlaceholder = (item: SearchConfigItem) => {
-  if (item.placeholder) {
-    return item.placeholder;
-  }
-  switch (item.type) {
-    case "select":
-      return `请选择${item.label}`;
-    case "date":
-      return `请选择${item.label}`;
-    default:
-      return `请输入${item.label}`;
-  }
-};
-
-// 获取表单值
-const getSelectValue = (item: SearchConfigItem) => {
-  if (!pageData?.params) return "";
-  if (!item.prop) return "";
-  const val = getByPath(pageData.params, item.prop as string);
-  return val ?? "";
 };
 
 // 搜索

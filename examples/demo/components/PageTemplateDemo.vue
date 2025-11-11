@@ -1,3 +1,9 @@
+<!--
+ * @Date: 2025-11-07 09:39:39
+ * @LastEditTime: 2025-11-11 11:02:39
+ * @FilePath: /ruoyi/PageTemplate/examples/demo/components/PageTemplateDemo.vue
+ * @Description: PageTemplate 基础示例
+-->
 <template>
   <div class="demo-container">
     <h2>PageTemplate 基础示例</h2>

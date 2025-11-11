@@ -1,4 +1,5 @@
 import { useUserStore } from "@/shared/hooks/useUserConfig";
+import { usePageTemplateConfig } from "@/PageTemplate/config";
 
 /**
  * 字符权限校验
@@ -6,6 +7,10 @@ import { useUserStore } from "@/shared/hooks/useUserConfig";
  * @returns {Boolean}
  */
 export const checkPermi = (value: any) => {
+  const customChecker = usePageTemplateConfig().dependencies.permissionChecker;
+  if (customChecker) {
+    return !!customChecker(value);
+  }
   if (value && value instanceof Array && value.length > 0) {
     const permissions = useUserStore().permissions.value;
     const permissionDatas = value;

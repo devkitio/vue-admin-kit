@@ -8,12 +8,14 @@
 import { ref, computed, inject } from 'vue';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import { defaultOssApi } from '@/shared/types/api';
+import { usePageTemplateConfig } from '@/PageTemplate/config';
 
 import type { UploadUserFile } from 'element-plus';
 
+const pageTemplateConfig = usePageTemplateConfig();
 // 使用默认的 OSS API（可通过 provide 注入自定义实现）
-const uploadOss = inject('uploadOss', defaultOssApi.uploadOss);
-const delOss = inject('delOss', defaultOssApi.delOss);
+const uploadOss = inject('uploadOss', pageTemplateConfig.dependencies.oss?.uploadOss || defaultOssApi.uploadOss);
+const delOss = inject('delOss', pageTemplateConfig.dependencies.oss?.delOss || defaultOssApi.delOss);
 
 type UploadFileItem = UploadUserFile & {
   bizType?: string;

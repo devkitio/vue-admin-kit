@@ -4,19 +4,19 @@
  * @FilePath: /ruoyi-36000Mng/src/components/PageTemplate/utils/componentMap.ts
  * @Description: 组件映射
  */
-import Input from '../components/Input.vue';
-import Textarea from '../components/Textarea.vue';
-import Number from '../components/Number.vue';
-import Select from '../components/Select.vue';
-import Date from '../components/Date.vue';
-import Time from '../components/Time.vue';
-import Radio from '../components/Radio.vue';
-import UploadCard from '../components/UploadCard.vue';
-import Editor from '../components/WangeEitor.vue';
-import Line from '../components/Line.vue';
-import AddableInputGroup from '../components/AddableInputGroup.vue';
-import InputGroup from '../components/InputGroup.vue';
-import SelectChange from '../components/SelectChange.vue';
+import Input from '../components/formControls/Input.vue';
+import Textarea from '../components/formControls/Textarea.vue';
+import Number from '../components/formControls/Number.vue';
+import Select from '../components/formControls/Select.vue';
+import Date from '../components/formControls/Date.vue';
+import Time from '../components/formControls/Time.vue';
+import Radio from '../components/formControls/Radio.vue';
+import UploadCard from '../components/formControls/UploadCard.vue';
+import Editor from '../components/formControls/WangeEitor.vue';
+import Line from '../components/formControls/Line.vue';
+import AddableInputGroup from '../components/formControls/AddableInputGroup.vue';
+import InputGroup from '../components/formControls/InputGroup.vue';
+import SelectChange from '../components/formControls/SelectChange.vue';
 
 /**
  * 组件映射 - 所有表单组件类型的单一源头

@@ -1,18 +1,49 @@
 import type { App } from "vue";
 
-// 导出组件
-export { default as PageTemplate } from "./PageTemplate/index.vue";
+// 导出 PageTemplate 体系
+export {
+  PageTemplate,
+  FormDialog,
+  DetailDialog,
+  Drawer,
+  FileListDialog,
+  SearchForm,
+  AddableInputGroup,
+  Date,
+  Input,
+  InputGroup,
+  Line,
+  Number,
+  Radio,
+  SafeHtml,
+  Select,
+  SelectChange,
+  Textarea,
+  Time,
+  Upload,
+  UploadCard,
+  WangeEitor,
+  DictHelper,
+} from "./PageTemplate/index";
 export { default as Table } from "./Table/index.vue";
-export { default as SearchForm } from "./PageTemplate/SearchForm.vue";
-export { default as FormDialog } from "./PageTemplate/FormDialog.vue";
-export { default as DetailDialog } from "./PageTemplate/DetailDialog.vue";
-export { default as DictHelper } from "./PageTemplate/DictHelper.vue";
 
 // 导出 Hooks
 export { useState } from "./PageTemplate/hooks/useState";
 
 // 导出类型
-export type * from "./PageTemplate/types";
+export type {
+  SelectComponentDictType,
+  SelectType,
+  RadioComponentDictType,
+  UploadComponent,
+  SelectChange as SelectChangeConfig,
+  BaseConfigItem,
+  SearchConfigItem,
+  FormConfigItem,
+  FormDialogConfigItem,
+  PermissionConfig,
+  ColumnConfigItem,
+} from "./PageTemplate/types";
 export type * from "./Table/types";
 
 // 全局安装函数

@@ -1,7 +1,7 @@
 <!--
  * @Date: 2025-10-11 17:39:09
- * @LastEditTime: 2025-11-06 13:51:09
- * @FilePath: /ruoyi-36000Mng/src/components/PageTemplate/index.vue
+ * @LastEditTime: 2025-11-11 09:41:55
+ * @FilePath: /ruoyi/PageTemplate/src/PageTemplate/index.vue
  * @Description: 页面模板组件
 -->
 <template>
@@ -14,10 +14,11 @@
         v-if="actualSearchConfig?.length"
         :searchConfig="actualSearchConfig"
         :searchOptions="searchOptions"
-        @search="handleSearch"
-        @reset="handleReset"
         ref="searchFormRef"
         :formItemSize="formItemSize"
+        @search="handleSearch"
+        @reset="handleReset"
+        @setTableHeight="setTableHeight"
       >
         <template #search>
           <slot name="search" />
@@ -73,14 +74,15 @@
 import { ref, computed, inject, provide, onMounted } from "vue";
 import { ElMessage } from "element-plus";
 import type { pageDataType } from "../Table/types";
-import SearchForm from "./SearchForm.vue";
-import DetailDialog from "./DetailDialog.vue";
-import FormDialog from "./FormDialog.vue";
+import SearchForm from "./components/search/SearchForm.vue";
+import DetailDialog from "./components/dialogs/DetailDialog.vue";
+import FormDialog from "./components/dialogs/FormDialog.vue";
 import type { ColumnConfigItem } from "./types/index";
 import { useSize } from "./hooks/useSize";
 import { rewriteEditTitle } from "./utils/rewriteEditTitle";
 import { importFile } from "./utils/importFile";
 import { downloadFile } from "./utils/downloadFile";
+import { useTableHeightEmitter } from "./utils/useTableHeightEmitter";
 
 // 注入表单项尺寸
 const { formItemSize } = useSize();
@@ -121,6 +123,7 @@ provide("pageData", pageData);
  * @event getDataSuccess 获取数据成功事件
  * @event drawerClose 抽屉关闭事件
  * @event submitDataSuccess 提交成功事件
+ * @event setTableHeight 设置表格高度事件
  */
 const emit = defineEmits([
   "search",
@@ -133,10 +136,19 @@ const emit = defineEmits([
   "getDataSuccess",
   "drawerClose",
   "submitDataSuccess",
+  "setTableHeight",
 ]); // 定义事件
 
+const { emitSetTableHeight } = useTableHeightEmitter(emit);
+
+// 提交成功事件
 function submitDataSuccess() {
   emit("submitDataSuccess");
+}
+
+// 设置表格高度
+function setTableHeight() {
+  emitSetTableHeight();
 }
 
 const searchFormRef = ref(); // 搜索表单ref

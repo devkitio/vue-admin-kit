@@ -5,7 +5,7 @@
  * @Description: 基于字典配置的表格列渲染与过滤增强
  */
 import { computed, h, watch, ref } from "vue";
-import DictHelper from "@/PageTemplate/DictHelper.vue";
+import DictHelper from "@/PageTemplate/components/helpers/DictHelper.vue";
 import type { ColumnConfigItem } from "@/PageTemplate/types/index";
 import type { pageDataType } from "../types";
 import { preloadDictionaries, useDictReactive } from "@/shared/utils/dict";

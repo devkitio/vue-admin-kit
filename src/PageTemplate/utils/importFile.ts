@@ -29,7 +29,7 @@ import { ElLoading, ElMessage } from 'element-plus';
  * @param errorFileName 错误详情文件的基础名称（不含扩展名），默认：`导入失败详情`
  * @returns Promise<void>
  */
-export async function importFile(importApi, getData, downloadErrorFileApi, errorFileName = '导入失败详情'): Promise<void> {
+export async function importFile(importApi, getData, downloadErrorFileApi?, errorFileName = '导入失败详情'): Promise<void> {
   const file = await handleFileChangeExcel();
   if (!file) return;
   const loading = ElLoading.service({

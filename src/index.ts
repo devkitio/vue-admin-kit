@@ -49,6 +49,7 @@ export type {
 } from "./PageTemplate/types";
 export type * from "./Table/types";
 export type { PageTemplateConfig } from "./PageTemplate/config";
+export type { PageTemplateExposed } from "./PageTemplate/types/exposed";
 
 // 全局安装函数
 import PageTemplateComponent from "./PageTemplate/index.vue";

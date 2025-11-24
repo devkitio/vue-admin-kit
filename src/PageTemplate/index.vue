@@ -78,6 +78,7 @@ import SearchForm from "./components/search/SearchForm.vue";
 import DetailDialog from "./components/dialogs/DetailDialog.vue";
 import FormDialog from "./components/dialogs/FormDialog.vue";
 import type { ColumnConfigItem } from "./types/index";
+import type { PageTemplateExposed } from "./types/exposed";
 import { useSize } from "./hooks/useSize";
 import { rewriteEditTitle } from "./utils/rewriteEditTitle";
 import { importFile } from "./utils/importFile";
@@ -445,34 +446,6 @@ async function handleDelete(ids: any[]) {
 function handleDetailClose() {
   detailData.value = {};
   dialogLoading.value = false;
-}
-
-export interface PageTemplateExposed {
-  /**
-   * 导入文件：选择 Excel → 上传 → 刷新列表；失败自动下载错误明细
-   * @see import('./utils/importFile').importFile
-   */
-  importFile: typeof import("./utils/importFile").importFile;
-  /** 新增：打开表单抽屉并应用默认值
-   * @param data 可选的初始表单数据
-   * @param row 可选的行数据，用于动态标题等场景
-   */
-  handleAdd: typeof handleAdd;
-  /** 编辑：拉取详情并填充表单 */
-  handleEdit: typeof handleEdit;
-  /** 详情：打开详情弹窗，失败回退显示行数据 */
-  handleDetail: typeof handleDetail;
-  /** 删除：支持单条与批量删除并自动刷新 */
-  handleDelete: typeof handleDelete;
-  /** 搜索：触发 pageData.getData 并回调 getDataSuccess */
-  handleSearch: typeof handleSearch;
-  /** 重置：重置搜索条件并重新查询 */
-  handleReset: typeof handleReset;
-  /**
-   * 下载文件：调用下载接口获取 Blob 并保存到本地
-   * @see import('./utils/downloadFile').downloadFile
-   */
-  downloadFile: typeof import("./utils/downloadFile").downloadFile;
 }
 
 defineExpose<PageTemplateExposed>({

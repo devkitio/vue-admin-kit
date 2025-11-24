@@ -33,6 +33,7 @@
 import { computed, ref, watch, onMounted, onUnmounted } from 'vue';
 import DictTag from '@/shared/components/DictTag/index.vue';
 import { getDictAsync, useDictStore } from '@/shared/utils/dict';
+import type { DictDataOption } from '@/shared/types/dict';
 
 interface Props {
   // 字典数据

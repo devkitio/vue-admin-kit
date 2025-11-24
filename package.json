@@ -16,25 +16,25 @@
   ],
   "main": "./dist/page-template.umd.js",
   "module": "./dist/page-template.es.js",
-  "types": "./src/index.ts",
+  "types": "./dist/types/index.d.ts",
   "exports": {
     ".": {
-      "types": "./src/index.ts",
+      "types": "./dist/types/index.d.ts",
       "import": "./dist/page-template.es.js",
       "require": "./dist/page-template.umd.js"
     },
     "./page-template": {
-      "types": "./src/PageTemplate/index.ts",
+      "types": "./dist/types/PageTemplate/index.d.ts",
       "import": "./src/PageTemplate/index.ts",
       "require": "./src/PageTemplate/index.ts"
     },
     "./table": {
-      "types": "./src/Table/index.ts",
+      "types": "./dist/types/Table/index.d.ts",
       "import": "./src/Table/index.ts",
       "require": "./src/Table/index.ts"
     },
     "./config": {
-      "types": "./src/PageTemplate/config.ts",
+      "types": "./dist/types/PageTemplate/config.d.ts",
       "import": "./src/PageTemplate/config.ts",
       "require": "./src/PageTemplate/config.ts"
     },
@@ -62,7 +62,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "build:types": "vue-tsc --project tsconfig.build.json",
+    "build:types": "vue-tsc --project tsconfig.build.json && tsc-alias -p tsconfig.build.json",
     "build:full": "npm run build && npm run build:types",
     "preview": "vite preview",
     "lint": "eslint . --ext .vue,.js,.jsx,.cjs,.mjs,.ts,.tsx,.cts,.mts --fix",
@@ -99,6 +99,7 @@
     "sass-embedded": "^1.93.3",
     "terser": "^5.44.1",
     "typescript": "^5.2.0",
+    "tsc-alias": "^1.8.10",
     "vite": "^7.2.1",
     "vue": "^3.5.23",
     "vue-tsc": "^3.1.3",

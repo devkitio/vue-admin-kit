@@ -20,6 +20,8 @@
 </template>
 
 <script setup lang="ts">
+import { computed, inject } from 'vue';
+
 const formItemSize = inject<'small' | 'default' | 'large' | ''>('formItemSize');
 
 // Element Plus DatePicker 支持的类型

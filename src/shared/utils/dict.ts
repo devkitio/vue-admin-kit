@@ -8,6 +8,17 @@ import { ref, readonly, inject } from "vue";
 import { useDictStore } from "../hooks/useDictStore";
 import type { DictLoadOptions, DictDataOption } from "../types/dict";
 import type { pageDataType } from "../../Table/types";
+import { usePageTemplateConfig } from "@/PageTemplate/config";
+
+const withConfigOptions = (options: DictLoadOptions = {}) => {
+  const config = usePageTemplateConfig();
+  return {
+    timeout: options.timeout ?? config.dict.timeout ?? 5000,
+    retryCount: options.retryCount ?? config.dict.retryCount ?? 2,
+    silent: options.silent,
+    context: options.context,
+  };
+};
 
 export const useDict = (
   ...args: string[]
@@ -58,10 +69,8 @@ export const useDictReactive = (...args: string[]) => {
         ? { ...pageData, params: { ...pageData?.params } }
         : ({ params: {} } as pageDataType);
     const loadOptions: DictLoadOptions = {
-      timeout: 5000,
-      retryCount: 2,
+      ...withConfigOptions({ context: adapterContext }),
       silent: false,
-      context: adapterContext,
     };
 
     args.forEach((dictType) => {
@@ -128,7 +137,7 @@ export const getDictAsync = async (
   }
 
   // 从网络加载
-  const success = await dictStore.loadDict(dictType, options);
+  const success = await dictStore.loadDict(dictType, withConfigOptions(options));
   if (success) {
     return dictStore.getDict(dictType) || [];
   }
@@ -151,7 +160,7 @@ export const preloadDictionaries = async (
   try {
     await dictStore.loadDicts(dictTypes, {
       silent: true,
-      ...options,
+      ...withConfigOptions(options),
     });
   } catch (error) {
     console.warn("预加载字典失败:", error);

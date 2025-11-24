@@ -13,6 +13,8 @@
 </template>
 
 <script setup lang="ts">
+import { computed, inject } from 'vue';
+
 const formItemSize = inject<'small' | 'default' | 'large' | ''>('formItemSize');
 
 const props = defineProps<{

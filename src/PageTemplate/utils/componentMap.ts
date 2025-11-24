@@ -4,6 +4,7 @@
  * @FilePath: /ruoyi-36000Mng/src/components/PageTemplate/utils/componentMap.ts
  * @Description: 组件映射
  */
+import type { Component } from 'vue';
 import Input from '../components/formControls/Input.vue';
 import Textarea from '../components/formControls/Textarea.vue';
 import Number from '../components/formControls/Number.vue';
@@ -30,7 +31,26 @@ import SelectChange from '../components/formControls/SelectChange.vue';
  * - 统一维护所有可用的表单组件类型与实现
  * - 新增组件时在此处注册即可参与类型推导与渲染
  */
-export const componentMap = {
+const componentTypes = [
+  'input',
+  'textarea',
+  'number',
+  'select',
+  'date',
+  'time',
+  'radio',
+  'upload',
+  'uploadCard',
+  'editor',
+  'line',
+  'addableInputGroup',
+  'inputGroup',
+  'selectChange'
+] as const;
+
+export type ComponentType = (typeof componentTypes)[number];
+
+export const componentMap: Record<ComponentType, Component> = {
   input: Input,
   textarea: Textarea,
   number: Number,
@@ -45,7 +65,7 @@ export const componentMap = {
   addableInputGroup: AddableInputGroup,
   inputGroup: InputGroup,
   selectChange: SelectChange
-} as const;
+};
 
 /**
  * 根据类型获取对应组件
@@ -53,15 +73,13 @@ export const componentMap = {
  * @returns Vue 组件
  */
 export const getComponent = (type: string) => {
-  return componentMap[type as keyof typeof componentMap] || componentMap.input;
+  return componentMap[type as ComponentType] || componentMap.input;
 };
 
 /**
  * 组件类型（字面量联合类型）
  * - 由 componentMap 自动推导，确保新增组件后类型自动更新
  */
-export type ComponentType = keyof typeof componentMap;
-
 /**
  * 校验组件类型是否有效
  * @param type 待校验的类型字符串

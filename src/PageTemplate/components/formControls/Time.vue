@@ -24,6 +24,8 @@
 </template>
 
 <script setup lang="ts">
+import { inject } from 'vue';
+
 // Element Plus TimePicker 支持的格式
 type TimeFormat = 'HH:mm' | 'HH:mm:ss' | 'h:mm A' | 'h:mm:ss A' | string;
 

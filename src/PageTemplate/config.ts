@@ -3,11 +3,15 @@
  * @Description: PageTemplate 全局配置及依赖注入
  */
 import type { OssApi } from "@/shared/types/api";
-import type { DictLoadOptions } from "@/shared/types/dict";
+import type { DictLoadOptions, DictLoadResult } from "@/shared/types/dict";
 
 export interface PageTemplateDependencies {
   oss?: OssApi;
   permissionChecker?: (value?: string[]) => boolean;
+  dictLoader?: (
+    dictType: string,
+    options: DictLoadOptions
+  ) => Promise<DictLoadResult>;
 }
 
 export interface PageTemplateDictOptions extends DictLoadOptions {
@@ -29,14 +33,18 @@ interface InternalConfig {
   dependencies: PageTemplateDependencies;
 }
 
-const internalConfig: InternalConfig = {
+const createDefaultConfig = (): InternalConfig => ({
   dict: {
     preload: true,
     cacheTime: 24 * 60 * 60 * 1000,
+    timeout: 5000,
+    retryCount: 2,
     commonTypes: [],
   },
   dependencies: {},
-};
+});
+
+let internalConfig: InternalConfig = createDefaultConfig();
 
 const mergeConfig = (target: Record<string, any>, source?: Record<string, any>) => {
   if (!source) return;
@@ -59,5 +67,13 @@ export function providePageTemplateConfig(config: PageTemplateConfig = {}) {
 }
 
 export function usePageTemplateConfig(): InternalConfig {
+  return internalConfig;
+}
+
+export function resetPageTemplateConfig(config?: PageTemplateConfig) {
+  internalConfig = createDefaultConfig();
+  if (config) {
+    providePageTemplateConfig(config);
+  }
   return internalConfig;
 }

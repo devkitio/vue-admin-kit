@@ -6,6 +6,7 @@
  */
 // PageTemplate 组件类型定义
 import type { FormItemRule } from 'element-plus';
+import type { Ref } from 'vue';
 import { ComponentType } from '../utils/componentMap';
 import type { VxeGridProps } from 'vxe-table';
 import type { pageDataType } from '@/Table/types';

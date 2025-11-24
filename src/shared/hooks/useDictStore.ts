@@ -8,6 +8,7 @@ import type {
   DictLoadOptions,
   DictLoadResult,
 } from "../types/dict";
+import { usePageTemplateConfig } from "@/PageTemplate/config";
 
 // 字典配置
 const DICT_CONFIG = {
@@ -34,6 +35,7 @@ const dict = ref<Map<string, DictCacheItem>>(new Map());
 const loadingStates = ref<Map<string, boolean>>(new Map());
 const errors = ref<Map<string, string | null>>(new Map());
 const pendingRequests = ref<Map<string, Promise<DictLoadResult>>>(new Map());
+const warnedDictLoaders = new Set<string>();
 
 /**
  * 字典 Store Hook
@@ -61,6 +63,11 @@ export function useDictStore() {
   /**
    * 设置字典数据
    */
+  const getCacheTTL = () => {
+    const config = usePageTemplateConfig();
+    return config.dict.cacheTime ?? DICT_CONFIG.cache.defaultTTL;
+  };
+
   const setDict = (
     key: string,
     data: DictDataOption[],
@@ -72,7 +79,7 @@ export function useDictStore() {
       dict.value.set(key, {
         data,
         timestamp: Date.now(),
-        ttl: ttl || DICT_CONFIG.cache.defaultTTL,
+        ttl: ttl || getCacheTTL(),
       });
       errors.value.set(key, null);
       return true;
@@ -132,15 +139,39 @@ export function useDictStore() {
     options: DictLoadOptions
   ): Promise<DictLoadResult> => {
     const startTime = Date.now();
-    const maxRetries = options.retryCount || DICT_CONFIG.request.retryCount;
+    const pageTemplateConfig = usePageTemplateConfig();
+    const customLoader = pageTemplateConfig.dependencies.dictLoader;
+
+    if (typeof customLoader === "function") {
+      try {
+        const result = await customLoader(dictType, {
+          timeout: pageTemplateConfig.dict.timeout ?? options.timeout,
+          retryCount: pageTemplateConfig.dict.retryCount ?? options.retryCount,
+          ...options,
+        });
+        return result;
+      } catch (error) {
+        const message =
+          error instanceof Error ? error.message : String(error ?? "未知错误");
+        return {
+          success: false,
+          data: [],
+          error: message,
+          fromCache: false,
+          loadTime: Date.now() - startTime,
+        };
+      }
+    }
 
     // 模拟加载 - 实际使用时应该调用真实API
-    // 这里返回空数组，让组件库使用者可以通过 provide/inject 注入真实实现
-    console.warn(`字典加载器：${dictType} - 需要注入实际的字典API实现`);
+    if (!warnedDictLoaders.has(dictType)) {
+      console.warn(`字典加载器：${dictType} - 需要注入实际的字典API实现`);
+      warnedDictLoaders.add(dictType);
+    }
 
     return {
       success: true,
-      data: [], // 返回空数组，避免报错
+      data: [],
       fromCache: false,
       loadTime: Date.now() - startTime,
     };

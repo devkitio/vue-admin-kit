@@ -80,4 +80,4 @@ export async function setupPageTemplate(options: PageTemplateConfig = {}) {
   }
 }
 
-export { providePageTemplateConfig, usePageTemplateConfig };
+export { providePageTemplateConfig, usePageTemplateConfig, resetPageTemplateConfig } from "./PageTemplate/config";

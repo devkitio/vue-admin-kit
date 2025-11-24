@@ -5,11 +5,13 @@
  * @Description: 带搜索框的下拉选择组件
 -->
 <script lang="ts" setup name="SelectChange">
-const emit = defineEmits(['update:modelValue', 'getLocalData']);
+import { inject, onMounted, ref } from 'vue';
 import type { SelectChange, SelectComponentDictType } from '../../types/index';
 import type { pageDataType } from '@/Table/types';
 import type { DictDataOption } from '@/shared/types/dict';
 import { ElMessage } from 'element-plus';
+
+const emit = defineEmits(['update:modelValue', 'getLocalData']);
 
 const pageData: pageDataType = inject('pageData');
 const formItemSize = inject<'small' | 'default' | 'large' | ''>('formItemSize');

@@ -26,14 +26,14 @@
 
     <PageTemplate
       ref="pageTemplateRef"
-      @getDataSuccess="handleGetDataSuccess"
+      :loading="pageData.loading"
+      :table-data="pageData.tableOptions?.data"
+      @get-data-success="handleGetDataSuccess"
       @add="handleAdd"
       @edit="handleEdit"
       @detail="handleDetail"
       @delete="handleDelete"
-      @submitDataSuccess="handleSubmitSuccess"
-      :loading="pageData.loading"
-      :table-data="pageData.tableOptions?.data"
+      @submit-data-success="handleSubmitSuccess"
     >
       <template #table>
         <Table
@@ -82,11 +82,11 @@
 
       <template #detail="{ detailData }">
         <el-descriptions
+          v-if="detailData?.id"
           :column="2"
           border
           size="small"
           class="mt-2"
-          v-if="detailData?.id"
         >
           <el-descriptions-item label="客户名称">
             {{ detailData.name }}

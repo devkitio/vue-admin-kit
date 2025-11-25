@@ -5,7 +5,7 @@
  * @Description: 表格配置组合函数
  */
 import { computed, type ComputedRef } from "vue";
-import { VxeColumnPropTypes, type VxeGridPropTypes } from "vxe-table";
+import { VxeColumnPropTypes } from "vxe-table";
 import { useOperateButtons } from "./useOperateButtons";
 import type { pageDataType } from "../types";
 import type { ColumnConfigItem } from "@/PageTemplate/types/index";

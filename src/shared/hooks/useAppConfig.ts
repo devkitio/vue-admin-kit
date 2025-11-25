@@ -2,7 +2,7 @@
  * 简化版的应用配置 Hook
  * 用于替代原项目的 useAppStore
  */
-import { ref, computed } from "vue";
+import { ref } from "vue";
 import { useStorage } from "@vueuse/core";
 
 export function useAppConfig() {

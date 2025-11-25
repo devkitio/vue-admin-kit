@@ -1,6 +1,6 @@
 import type { App } from "vue";
 import type { PageTemplateConfig } from "./PageTemplate/config";
-import { providePageTemplateConfig, usePageTemplateConfig } from "./PageTemplate/config";
+import { providePageTemplateConfig } from "./PageTemplate/config";
 import { preloadDictionaries } from "./shared/utils/dict";
 
 // 导出 PageTemplate 体系
@@ -72,7 +72,11 @@ export const version = "1.0.0";
 export async function setupPageTemplate(options: PageTemplateConfig = {}) {
   const merged = providePageTemplateConfig(options);
   const { dict } = merged;
-  if (dict.preload && Array.isArray(dict.commonTypes) && dict.commonTypes.length > 0) {
+  if (
+    dict.preload &&
+    Array.isArray(dict.commonTypes) &&
+    dict.commonTypes.length > 0
+  ) {
     await preloadDictionaries(dict.commonTypes, {
       timeout: dict.timeout,
       retryCount: dict.retryCount,
@@ -81,4 +85,8 @@ export async function setupPageTemplate(options: PageTemplateConfig = {}) {
   }
 }
 
-export { providePageTemplateConfig, usePageTemplateConfig, resetPageTemplateConfig } from "./PageTemplate/config";
+export {
+  providePageTemplateConfig,
+  usePageTemplateConfig,
+  resetPageTemplateConfig,
+} from "./PageTemplate/config";

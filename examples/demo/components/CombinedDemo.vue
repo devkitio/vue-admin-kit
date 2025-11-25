@@ -23,7 +23,7 @@
       <div class="table-area">
         <PageTemplate
           ref="combinedTemplateRef"
-          @getDataSuccess="handleGetDataSuccess"
+          @get-data-success="handleGetDataSuccess"
         >
           <template #table>
             <Table />
@@ -67,7 +67,7 @@
     <!-- 隐藏实例，仅用于复用 PageTemplate 的 FormDialog -->
     <PageTemplate
       ref="followTemplateRef"
-      provideName="followDrawer"
+      provide-name="followDrawer"
       :auto-integration="false"
       class="hidden-template"
     />

@@ -5,7 +5,7 @@
  * @Description: 搜索表单组件
 -->
 <template>
-  <div class="search-form" v-show="pageData.showSearch">
+  <div v-show="pageData.showSearch" class="search-form">
     <!-- <el-card shadow="hover"> -->
     <slot name="search">
       <!-- 数据驱动搜索 -->
@@ -39,7 +39,7 @@
             </el-row>
           </div>
 
-          <div flex items-center id="search-form-el">
+          <div id="search-form-el" flex items-center>
             <el-button
               :size="formItemSize"
               type="primary"
@@ -51,30 +51,30 @@
               >重置</el-button
             >
             <div
+              v-if="extraSearchItems.length"
               flex
               items-center
               justify-center
               cursor-pointer
               ml-6
               w-15
-              v-if="extraSearchItems.length"
               class="text-[#F59A23]"
               @click="moreSearch"
             >
               <span text-3.6>{{ !showMoreSearch ? "展开" : "收起" }}</span>
               <el-icon
+                v-if="showMoreSearch"
                 style="margin-left: 6px"
                 color="#F59A23"
                 size="16"
-                v-if="showMoreSearch"
               >
                 <ArrowUpBold />
               </el-icon>
               <el-icon
+                v-else
                 style="margin-left: 6px"
                 color="#F59A23"
                 size="16"
-                v-else
               >
                 <ArrowDownBold />
               </el-icon>
@@ -82,20 +82,20 @@
           </div>
         </div>
         <div
+          v-if="extraSearchItems.length"
+          v-show="showMoreSearch"
           flex
           gap-5
           mt-1
-          v-if="extraSearchItems.length"
-          v-show="showMoreSearch"
           class="expand-content"
         >
           <div flex-1>
             <el-row :gutter="searchOptions.gutter || 40">
               <el-col
-                flex
-                items-center
                 v-for="(item, index) in extraSearchItems"
                 :key="item.prop ?? index"
+                flex
+                items-center
                 :span="item.span || 8"
               >
                 <div flex w-full items-center pb-3>
@@ -199,7 +199,7 @@ const visibleSearchItems = computed(() => {
 const primarySearchItems = computed(() => {
   const array = [];
   let cont = 0;
-  visibleSearchItems.value.forEach((item, index) => {
+  visibleSearchItems.value.forEach((item) => {
     if (cont < 24) {
       cont += item.span || 8;
       array.push(item);

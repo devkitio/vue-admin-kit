@@ -7,17 +7,17 @@
 <template>
   <DrawerComponent
     v-model="visible"
-    :handleClose="handleClose"
+    :handle-close="handleClose"
     :title="title"
-    :formOptions="formOptions"
+    :form-options="formOptions"
   >
-    <div v-loading="loading" v-if="loading" h-full></div>
+    <div v-if="loading" v-loading="loading" h-full></div>
     <div v-else element-loading-text="加载中..." style="min-height: 500px">
       <slot
         name="form"
-        :formData="localFormData"
-        :formRules="formRules"
-        :isEdit="isEdit"
+        :form-data="localFormData"
+        :form-rules="formRules"
+        :is-edit="isEdit"
       >
         <!-- 数据驱动表单 -->
         <template v-if="resolvedFormConfig.length">
@@ -34,31 +34,31 @@
             <!-- 竖向排列 -->
             <template v-if="formOptions.direction === 'vertical'">
               <VerticalFormDialog
-                :resolvedFormConfig="resolvedFormConfig"
-                :labelWidth="formatWidth(formOptions.labelWidth || '120px')"
-                :labelPosition="formOptions.labelPosition"
+                :resolved-form-config="resolvedFormConfig"
+                :label-width="formatWidth(formOptions.labelWidth || '120px')"
+                :label-position="formOptions.labelPosition"
                 :columns="formOptions.columns || 1"
-                :getComponent="getComponent"
-                :getComponentProps="getComponentProps"
-                :getComponentEvents="getComponentEvents"
-                :handleGetLocalData="handleGetLocalData"
-                :registerUploadRef="registerUploadRef"
-                :clearUploadRefs="clearUploadRefs"
+                :get-component="getComponent"
+                :get-component-props="getComponentProps"
+                :get-component-events="getComponentEvents"
+                :handle-get-local-data="handleGetLocalData"
+                :register-upload-ref="registerUploadRef"
+                :clear-upload-refs="clearUploadRefs"
               />
             </template>
 
             <!-- 默认横向排列 -->
             <template v-else>
               <HorizontalFormDialog
-                :resolvedFormConfig="resolvedFormConfig"
-                :labelWidth="formatWidth(formOptions.labelWidth || '120px')"
-                :labelPosition="formOptions.labelPosition"
-                :getComponent="getComponent"
-                :getComponentProps="getComponentProps"
-                :getComponentEvents="getComponentEvents"
-                :handleGetLocalData="handleGetLocalData"
-                :registerUploadRef="registerUploadRef"
-                :clearUploadRefs="clearUploadRefs"
+                :resolved-form-config="resolvedFormConfig"
+                :label-width="formatWidth(formOptions.labelWidth || '120px')"
+                :label-position="formOptions.labelPosition"
+                :get-component="getComponent"
+                :get-component-props="getComponentProps"
+                :get-component-events="getComponentEvents"
+                :handle-get-local-data="handleGetLocalData"
+                :register-upload-ref="registerUploadRef"
+                :clear-upload-refs="clearUploadRefs"
               />
             </template>
             <!-- 竖向排列 -->
@@ -66,7 +66,7 @@
         </template>
       </slot>
     </div>
-    <template #footer v-if="!loading">
+    <template v-if="!loading" #footer>
       <div
         style="text-align: right; padding: 16px; border-top: 1px solid #e4e7ed"
       >
@@ -75,9 +75,9 @@
         >
         <el-button
           type="primary"
-          @click="handleSubmit"
           :loading="submitLoading"
           :size="formItemSize"
+          @click="handleSubmit"
         >
           {{ isEdit ? "更新" : "新增" }}
         </el-button>

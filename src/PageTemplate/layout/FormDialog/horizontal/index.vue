@@ -57,10 +57,10 @@ const internalRegisterUploadRef = (el: any | null) => {
         <component
           :is="getComponent(item.type)"
           v-bind="getComponentProps(item)"
-          v-on="getComponentEvents(item)"
+          :ref="internalRegisterUploadRef"
           :label-width="labelWidth"
           :label-position="labelPosition"
-          :ref="internalRegisterUploadRef"
+          v-on="getComponentEvents(item)"
         />
       </template>
 
@@ -70,10 +70,10 @@ const internalRegisterUploadRef = (el: any | null) => {
           <component
             :is="getComponent(item.type)"
             v-bind="getComponentProps(item)"
-            v-on="getComponentEvents(item)"
             :label-width="labelWidth"
             :label-position="labelPosition"
-            @getLocalData="handleGetLocalData"
+            v-on="getComponentEvents(item)"
+            @get-local-data="handleGetLocalData"
           />
         </el-col>
       </template>
@@ -84,9 +84,9 @@ const internalRegisterUploadRef = (el: any | null) => {
           <component
             :is="getComponent(item.type)"
             v-bind="getComponentProps(item)"
-            v-on="getComponentEvents(item)"
             :label-width="labelWidth"
             :label-position="labelPosition"
+            v-on="getComponentEvents(item)"
           />
         </el-col>
       </template>
@@ -99,7 +99,7 @@ const internalRegisterUploadRef = (el: any | null) => {
               :is="getComponent(item.type)"
               v-bind="getComponentProps(item)"
               v-on="getComponentEvents(item)"
-              @getLocalData="handleGetLocalData"
+              @get-local-data="handleGetLocalData"
             />
           </el-form-item>
         </el-col>

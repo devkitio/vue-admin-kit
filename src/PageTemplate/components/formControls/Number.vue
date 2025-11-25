@@ -7,7 +7,6 @@
 <template>
   <el-input-number
     :model-value="Number(modelValue)"
-    @update:model-value="$emit('update:modelValue', $event)"
     :placeholder="placeholder"
     :min="item.min"
     :max="item.max"
@@ -20,6 +19,7 @@
     controls-position="right"
     align="left"
     :controls="false"
+    @update:model-value="$emit('update:modelValue', $event)"
   >
     <template #suffix>
       <span>{{ item.suffix }}</span>

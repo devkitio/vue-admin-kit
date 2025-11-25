@@ -7,7 +7,7 @@
 <template>
   <div flex items-center justify-between>
     <div :style="item.style" class="text-3.8 pb-6 font-bold">{{ item.label }}</div>
-    <el-button v-if="item.btnTitle" @click="btnClick" size="default" type="primary">
+    <el-button v-if="item.btnTitle" size="default" type="primary" @click="btnClick">
       {{ item.btnTitle }}
     </el-button>
   </div>

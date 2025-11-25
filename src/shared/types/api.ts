@@ -61,7 +61,7 @@ export const defaultOssApi: OssApi = {
     };
   },
 
-  async delOss(ossId: string | number): Promise<ApiResponse> {
+  async delOss(_ossId: string | number): Promise<ApiResponse> {
     console.warn("请提供真实的 delOss 实现");
     return { code: 200, msg: "删除成功" };
   },

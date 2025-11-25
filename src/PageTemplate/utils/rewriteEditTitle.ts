@@ -19,7 +19,7 @@ export interface RewriteOptions {
 
 // 规整 key：去掉 row.value./row. 前缀与首尾空白
 function normalizeKey(raw: string): string {
-  let k = raw.trim();
+  const k = raw.trim();
   if (k.startsWith('row.value.')) return k.slice('row.value.'.length);
   if (k.startsWith('row.')) return k.slice('row.'.length);
   return k;

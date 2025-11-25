@@ -7,18 +7,18 @@
 <template>
   <el-input
     :model-value="modelValue"
-    @update:model-value="$emit('update:modelValue', $event)"
     :placeholder="placeholder"
     clearable
-    @keyup.enter="$emit('enter')"
     :size="formItemSize || ''"
     :readonly="item.readonly || false"
+    @update:model-value="$emit('update:modelValue', $event)"
+    @keyup.enter="$emit('enter')"
   >
     <template v-if="item.suffix" #suffix>
       <span v-if="!item.suffixType">{{ item.suffix }}</span>
       <component
-        v-else-if="item.suffixType === 'component'"
         :is="item.suffix"
+        v-else-if="item.suffixType === 'component'"
       />
       <i v-else-if="item.suffixType === 'icon'" :class="item.suffix"></i>
     </template>
@@ -30,7 +30,7 @@ import { inject } from "vue";
 
 const formItemSize = inject<"small" | "default" | "large" | "">("formItemSize");
 
-const props = defineProps({
+defineProps({
   modelValue: {
     type: [String, Number],
     default: "",
@@ -45,5 +45,5 @@ const props = defineProps({
   },
 });
 
-const emit = defineEmits(["update:modelValue", "enter"]);
+defineEmits(["update:modelValue", "enter"]);
 </script>

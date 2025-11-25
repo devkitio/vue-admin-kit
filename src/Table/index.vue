@@ -12,7 +12,7 @@
     <template
       v-for="(slotFn, slotName) in slots"
       :key="slotName"
-      v-slot:[slotName]="slotProps"
+      #[slotName]="slotProps"
     >
       <slot :name="slotName" v-bind="slotProps"></slot>
     </template>
@@ -20,12 +20,12 @@
     <template #toolbarButtons>
       <div mb-2 flex gap-4>
         <tableOperation
-          :tableOperationConfig="
+          :table-operation-config="
             tableOperationConfig.filter(
               (item) => item.fixed && item.fixed == 'left'
             )
           "
-          :formItemSize="formItemSize"
+          :form-item-size="formItemSize"
         ></tableOperation>
       </div>
     </template>
@@ -34,8 +34,8 @@
       <div mb-2>
         <RightTableToolbar
           @query-table="getData()"
-          @setTableHeight="setTableHeight"
-          @reloadColumn="reloadColumn"
+          @set-table-height="setTableHeight"
+          @reload-column="reloadColumn"
         />
       </div>
     </template>
@@ -60,15 +60,7 @@
 </template>
 
 <script setup lang="ts">
-import {
-  computed,
-  ref,
-  useSlots,
-  inject,
-  onMounted,
-  useAttrs,
-  type Ref,
-} from "vue";
+import { computed, ref, useSlots, inject, onMounted, useAttrs } from "vue";
 import { useUserStore } from "@/shared/hooks/useUserConfig";
 import RightTableToolbar from "./components/RightTableToolbar.vue";
 import type { pageDataType } from "./types";

@@ -5,17 +5,23 @@
  * @Description: 上传卡片
 -->
 <script lang="ts" setup name="upload">
-import { ref, computed, inject } from 'vue';
-import { ElMessage, ElMessageBox } from 'element-plus';
-import { defaultOssApi } from '@/shared/types/api';
-import { usePageTemplateConfig } from '@/PageTemplate/config';
+import { ref, computed, inject } from "vue";
+import { ElMessage, ElMessageBox } from "element-plus";
+import { defaultOssApi } from "@/shared/types/api";
+import { usePageTemplateConfig } from "@/PageTemplate/config";
 
-import type { UploadUserFile } from 'element-plus';
+import type { UploadUserFile } from "element-plus";
 
 const pageTemplateConfig = usePageTemplateConfig();
 // 使用默认的 OSS API（可通过 provide 注入自定义实现）
-const uploadOss = inject('uploadOss', pageTemplateConfig.dependencies.oss?.uploadOss || defaultOssApi.uploadOss);
-const delOss = inject('delOss', pageTemplateConfig.dependencies.oss?.delOss || defaultOssApi.delOss);
+const uploadOss = inject(
+  "uploadOss",
+  pageTemplateConfig.dependencies.oss?.uploadOss || defaultOssApi.uploadOss
+);
+const delOss = inject(
+  "delOss",
+  pageTemplateConfig.dependencies.oss?.delOss || defaultOssApi.delOss
+);
 
 type UploadFileItem = UploadUserFile & {
   bizType?: string;
@@ -30,7 +36,10 @@ type UploadTask = () => Promise<any>;
 const IMAGE_SIZE_LIMIT_MB = 10;
 
 // 确保目标对象中存在指定业务类型的文件数组
-function ensureBizTypeList(target: Record<string, UploadFileItem[]>, bizType: string) {
+function ensureBizTypeList(
+  target: Record<string, UploadFileItem[]>,
+  bizType: string
+) {
   if (!target[bizType]) {
     target[bizType] = [];
   }
@@ -49,7 +58,7 @@ function calcUidFromSeed(seed: string) {
 
 // 生成文件 uid，优先沿用已有数据
 function resolveFileUid(file: UploadFileItem, bizType: string, index: number) {
-  if (typeof file.uid === 'number' && !Number.isNaN(file.uid)) {
+  if (typeof file.uid === "number" && !Number.isNaN(file.uid)) {
     return file.uid;
   }
   if (file.ossId) {
@@ -65,19 +74,23 @@ function resolveFileUid(file: UploadFileItem, bizType: string, index: number) {
 }
 
 // 规范化文件标识，补全必要字段后返回浅拷贝
-function normalizeFileForStore(file: UploadFileItem, bizType: string, index: number) {
+function normalizeFileForStore(
+  file: UploadFileItem,
+  bizType: string,
+  index: number
+) {
   const normalizedUid = resolveFileUid(file, bizType, index);
-  const normalizedName = file.originalName || file.name || '未命名文件';
+  const normalizedName = file.originalName || file.name || "未命名文件";
 
   return {
     ...file,
     bizType,
     uid: normalizedUid,
-    name: normalizedName
+    name: normalizedName,
   };
 }
 
-const updatedFormDataFun = inject('updatedFormDataFun', () => {});
+const updatedFormDataFun = inject("updatedFormDataFun", () => {});
 const formRef = ref(); // 表单ref
 const uploadRef = ref<Record<string, any>>({}); // 上传组件ref
 // 记录或移除具体业务类型对应的上传实例
@@ -88,14 +101,16 @@ function setUploadRef(el, bizType) {
     delete uploadRef.value[bizType];
   }
 }
-const formItemSize = inject<'small' | 'default' | 'large' | ''>('formItemSize');
+const formItemSize = inject<"small" | "default" | "large" | "">("formItemSize");
 const localFormData = ref<Record<string, UploadFileItem[]>>({});
 // 根据配置动态拼装表单校验规则
 const formRules = computed(() => {
   const rules = {};
   props.item.uploadConfigList.forEach((item) => {
     if (item.required) {
-      rules[item.bizType] = [{ required: true, message: `请上传${item.label}`, trigger: 'blur' }];
+      rules[item.bizType] = [
+        { required: true, message: `请上传${item.label}`, trigger: "blur" },
+      ];
     }
   });
   return rules;
@@ -106,17 +121,17 @@ const props = withDefaults(
     labelWidth: string;
     modelValue?: Record<string, any>;
     item: any;
-    labelPosition?: 'top' | 'left' | 'right';
+    labelPosition?: "top" | "left" | "right";
   }>(),
   {
-    modelValue: () => ({})
+    modelValue: () => ({}),
   }
 );
 
 // 浏览器端压缩图片后返回新的 Blob
 function compressUpload(image, file) {
-  const canvas = document.createElement('canvas');
-  const ctx = canvas.getContext('2d');
+  const canvas = document.createElement("canvas");
+  const ctx = canvas.getContext("2d");
   const { width, height } = image;
   const scale = 1; // 目前保留原始尺寸，逻辑保持一致
   canvas.width = width * scale;
@@ -128,7 +143,7 @@ function compressUpload(image, file) {
   ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
 
   // 进行压缩
-  const compressData = canvas.toDataURL(file.type || 'image/jpeg', 7);
+  const compressData = canvas.toDataURL(file.type || "image/jpeg", 7);
 
   // 压缩后调用方法进行base64转Blob
   return dataURItoBlob(compressData);
@@ -136,8 +151,8 @@ function compressUpload(image, file) {
 
 // base64 转 Blob 对象
 function dataURItoBlob(dataURI) {
-  const byteString = atob(dataURI.split(',')[1]);
-  const mimeString = dataURI.split(',')[0].split(':')[1].split(';')[0];
+  const byteString = atob(dataURI.split(",")[1]);
+  const mimeString = dataURI.split(",")[0].split(":")[1].split(";")[0];
   const ia = new Uint8Array(byteString.length);
   for (let i = 0; i < byteString.length; i++) {
     ia[i] = byteString.charCodeAt(i);
@@ -146,17 +161,17 @@ function dataURItoBlob(dataURI) {
 }
 
 // 上传前校验与可选图片压缩
-function beforeUpload(item) {
+function beforeUpload(config) {
   return (file): Promise<File> | boolean => {
     const fileType = file.type;
     // 图片类型
-    if (fileType.startsWith('image/')) {
+    if (fileType.startsWith("image/")) {
       const isLt10M = file.size / 1024 / 1024 < IMAGE_SIZE_LIMIT_MB;
       if (!isLt10M) {
-        ElMessage.error('上传图片大小不能超过 10MB!');
+        ElMessage.error("上传图片大小不能超过 10MB!");
         return false;
       }
-      if (!item.compress) return true;
+      if (!config.compress) return true;
       return new Promise<File>((resolve, reject) => {
         const originalUid = (file as any).uid;
         const image = new Image();
@@ -167,19 +182,19 @@ function beforeUpload(item) {
             URL.revokeObjectURL(image.src);
             const compressedFile = new File([compressedBlob], file.name, {
               type: file.type,
-              lastModified: file.lastModified
+              lastModified: file.lastModified,
             });
             (compressedFile as any).uid = originalUid;
             resolve(compressedFile);
           } catch (error) {
-            console.error('压缩失败:', error);
+            console.error("压缩失败:", error);
             reject(error);
           }
         };
         image.onerror = () => {
           URL.revokeObjectURL(image.src);
-          ElMessage.error('图片加载失败，无法压缩!');
-          reject(new Error('图片加载失败'));
+          ElMessage.error("图片加载失败，无法压缩!");
+          reject(new Error("图片加载失败"));
         };
       });
     }
@@ -188,32 +203,35 @@ function beforeUpload(item) {
 }
 
 // 自定义上传逻辑：调用后端 OSS 接口并维护本地状态
-function customUpload(item) {
-  return async ({ file, onProgress, onSuccess, onError }) => {
+function customUpload(config) {
+  return async ({ file, onProgress: _onProgress, onSuccess, onError }) => {
     try {
       const formData = new FormData();
 
-      formData.append('files', file);
-      formData.append('bizType', item.bizType); // 业务类型
+      formData.append("files", file);
+      formData.append("bizType", config.bizType); // 业务类型
 
       // 如果有额外的data参数，也添加到FormData中
-      if (item.data) {
-        Object.keys(item.data).forEach((key) => {
-          formData.append(key, item.data[key]);
+      if (config.data) {
+        Object.keys(config.data).forEach((key) => {
+          formData.append(key, config.data[key]);
         });
       }
       const response = await uploadOss(formData);
       onSuccess(response, file);
-      const bizFileList = ensureBizTypeList(localFormData.value, item.bizType);
+      const bizFileList = ensureBizTypeList(
+        localFormData.value,
+        config.bizType
+      );
       bizFileList.push({
         name: file.name,
         url: response.data[0].url,
         uid: file.uid,
-        status: 'success',
-        ...response.data[0]
+        status: "success",
+        ...response.data[0],
       });
     } catch (error) {
-      console.error('上传失败:', error);
+      console.error("上传失败:", error);
       onError(error, file);
       ElMessage.error(`上传失败: ${error}`);
     }
@@ -223,18 +241,23 @@ function customUpload(item) {
 // 表单验证：收集待上传文件并返回校验结果
 async function validate() {
   try {
-    console.log('localFormData', localFormData.value);
+    console.log("localFormData", localFormData.value);
     await formRef.value.validate();
 
     // 验证通过，开始生成上传文件任务列表 等待开始上传文件
     const uploadRequestArray: UploadTask[] = [];
     Object.keys(localFormData.value).forEach((bizType) => {
-      if (localFormData.value[bizType].length > 0 && localFormData.value[bizType].filter((item) => !item.ossId).length) {
+      if (
+        localFormData.value[bizType].length > 0 &&
+        localFormData.value[bizType].filter((item) => !item.ossId).length
+      ) {
         const formData = new FormData();
-        formData.append('bizType', bizType);
-        const filesToUpload = localFormData.value[bizType].filter((item) => !item.ossId);
+        formData.append("bizType", bizType);
+        const filesToUpload = localFormData.value[bizType].filter(
+          (item) => !item.ossId
+        );
 
-        console.log('filesToUpload', filesToUpload);
+        console.log("filesToUpload", filesToUpload);
 
         if (filesToUpload.length === 0) {
           return;
@@ -245,7 +268,7 @@ async function validate() {
         uploadRequestArray.push(() =>
           uploadOss(formData).then((response) => ({
             bizType,
-            response
+            response,
           }))
         );
       }
@@ -255,8 +278,8 @@ async function validate() {
 
     return true;
   } catch (error) {
-    console.error('上传表单验证失败:', error);
-    if (error && typeof error === 'object') {
+    console.error("上传表单验证失败:", error);
+    if (error && typeof error === "object") {
       const errArray = [];
       for (const key in error) {
         if (Array.isArray(error[key]) && error[key].length > 0) {
@@ -266,7 +289,7 @@ async function validate() {
         }
       }
       if (errArray.length > 0) {
-        ElMessage.warning(errArray.join(', '));
+        ElMessage.warning(errArray.join(", "));
       }
     }
     return false;
@@ -281,7 +304,9 @@ async function startUploadTask() {
     return;
   }
   try {
-    const uploadResponses = await Promise.all(uploadTaskList.map((task) => task()));
+    const uploadResponses = await Promise.all(
+      uploadTaskList.map((task) => task())
+    );
     uploadResponses.forEach(({ bizType, response }) => {
       const bizFileList = ensureBizTypeList(localFormData.value, bizType);
       const persistedFiles = bizFileList.filter((file) => file.ossId);
@@ -293,22 +318,39 @@ async function startUploadTask() {
           ...(pendingFile || {}),
           ...(file as UploadFileItem),
           bizType,
-          name: file?.name ?? pendingFile?.name ?? pendingFile?.originalName ?? file?.originalName,
-          originalName: file?.originalName ?? pendingFile?.originalName ?? pendingFile?.name ?? file?.name
+          name:
+            file?.name ??
+            pendingFile?.name ??
+            pendingFile?.originalName ??
+            file?.originalName,
+          originalName:
+            file?.originalName ??
+            pendingFile?.originalName ??
+            pendingFile?.name ??
+            file?.name,
         };
-        return normalizeFileForStore(mergedFile, bizType, persistedFiles.length + index);
+        return normalizeFileForStore(
+          mergedFile,
+          bizType,
+          persistedFiles.length + index
+        );
       });
 
-      bizFileList.splice(0, bizFileList.length, ...persistedFiles, ...normalizedNewFiles);
+      bizFileList.splice(
+        0,
+        bizFileList.length,
+        ...persistedFiles,
+        ...normalizedNewFiles
+      );
     });
     // pendingUploads.value = {};
   } catch (error) {
-    console.error('上传文件失败:', error);
-    ElMessage.error('上传文件失败，请重试');
+    console.error("上传文件失败:", error);
+    ElMessage.error("上传文件失败，请重试");
   } finally {
     // 清空待上传任务列表
     uploadTaskList = [];
-    console.log('上传文件任务完成', localFormData.value);
+    console.log("上传文件任务完成", localFormData.value);
   }
 }
 
@@ -325,7 +367,13 @@ function setFileList(fileList) {
     // 先保留现有数据结构
     Object.keys(localFormData.value).forEach((key) => {
       const originList = localFormData.value[key] || [];
-      newFormData[key] = originList.map((originFile, originIndex) => normalizeFileForStore(originFile, originFile.bizType || key, originIndex));
+      newFormData[key] = originList.map((originFile, originIndex) =>
+        normalizeFileForStore(
+          originFile,
+          originFile.bizType || key,
+          originIndex
+        )
+      );
     });
 
     fileList.forEach((file, index) => {
@@ -351,29 +399,31 @@ function setFileList(fileList) {
 }
 
 // 下载文件：在当前业务类型中定位 URL
-function handleDownload(file, index, item) {
-  const url = localFormData.value[item.bizType]?.find((item) => item.uid === file.uid)?.url;
+function handleDownload(file, config) {
+  const url = localFormData.value[config.bizType]?.find(
+    (entry) => entry.uid === file.uid
+  )?.url;
   if (url) {
-    window.open(url, '_blank');
+    window.open(url, "_blank");
   } else {
-    ElMessage.error('文件URL不存在，无法下载');
+    ElMessage.error("文件URL不存在，无法下载");
   }
 }
 // 移除文件：同步组件状态与 OSS 删除
-async function handleRemove(file, index, item) {
-  const confim = await ElMessageBox.confirm('确定要删除该文件吗？', '提示', {
-    confirmButtonText: '确定',
-    cancelButtonText: '取消',
-    type: 'warning'
+async function handleRemove(file, config) {
+  const confim = await ElMessageBox.confirm("确定要删除该文件吗？", "提示", {
+    confirmButtonText: "确定",
+    cancelButtonText: "取消",
+    type: "warning",
   }).catch(() => false);
   if (!confim) {
     return;
   }
 
-  const uploadInstance = uploadRef.value[item.bizType];
+  const uploadInstance = uploadRef.value[config.bizType];
   if (!uploadInstance) {
-    console.error(`未找到bizType上传组件 ${item.bizType}`);
-    ElMessage.error('上传组件未找到');
+    console.error(`未找到bizType上传组件 ${config.bizType}`);
+    ElMessage.error("上传组件未找到");
     return;
   }
 
@@ -381,9 +431,11 @@ async function handleRemove(file, index, item) {
     uploadInstance.handleRemove(file);
 
     // 同步移除本地表单数据
-    const bizFileList = localFormData.value[item.bizType];
+    const bizFileList = localFormData.value[config.bizType];
     if (Array.isArray(bizFileList)) {
-      const targetIndex = bizFileList.findIndex((bizFile) => bizFile.uid === file.uid);
+      const targetIndex = bizFileList.findIndex(
+        (bizFile) => bizFile.uid === file.uid
+      );
       if (targetIndex !== -1) {
         bizFileList.splice(targetIndex, 1);
       }
@@ -393,22 +445,22 @@ async function handleRemove(file, index, item) {
     if (file.ossId) {
       const res = await delOss(file.ossId);
       if (res.code === 200) {
-        ElMessage.success('删除成功');
+        ElMessage.success("删除成功");
         // 删除成功后保存一次更改 避免直接退出后数据未保存
         await updatedFormDataFun();
       } else {
-        ElMessage.error('删除失败');
+        ElMessage.error("删除失败");
       }
     }
   } catch (error) {
-    console.error('删除文件失败:', error);
-    ElMessage.error('删除文件失败');
+    console.error("删除文件失败:", error);
+    ElMessage.error("删除文件失败");
   }
 }
 
 // 删除文件前的处理（保留原逻辑，默认允许）
-function beforeRemove(item) {
-  return async (file, fileList) => {
+function beforeRemove(_config) {
+  return async (_file, _fileList) => {
     // // 如果文件还在上传中，不允许删除
     // if (file.status === 'uploading') {
     //   ElMessage.warning('文件正在上传中，请稍后再试');
@@ -433,8 +485,8 @@ function beforeRemove(item) {
 }
 
 // 上传列表发生变化时更新本地缓存
-function onChange(file, fileList, item) {
-  localFormData.value[item.bizType] = fileList;
+function onChange(file, fileList, config) {
+  localFormData.value[config.bizType] = fileList;
 }
 
 defineExpose({
@@ -451,7 +503,7 @@ defineExpose({
   // 设置文件列表
   setFileList,
   // 开始上传任务
-  startUploadTask
+  startUploadTask,
 });
 </script>
 
@@ -467,42 +519,63 @@ defineExpose({
     :size="formItemSize"
   >
     <el-row :gutter="40">
-      <template v-for="(item, index) in props.item.uploadConfigList" :key="index">
-        <el-col :span="item.span || 12">
-          <el-form-item :label="item.label" :prop="item.bizType" :required="item.required">
+      <template
+        v-for="(config, configIndex) in props.item.uploadConfigList"
+        :key="configIndex"
+      >
+        <el-col :span="config.span || 12">
+          <el-form-item
+            :label="config.label"
+            :prop="config.bizType"
+            :required="config.required"
+          >
             <el-upload
-              :ref="(el) => setUploadRef(el, item.bizType)"
+              :ref="(el) => setUploadRef(el, config.bizType)"
               class="w-full"
               drag
-              :multiple="item.multiple || true"
-              :data="item.data"
-              :accept="item.accept"
-              :onPreview="item.onPreview"
-              :onRemove="item.onRemove"
-              :onSuccess="item.onSuccess"
-              :onError="item.onError"
-              :onProgress="item.onProgress"
-              :onChange="(file, fileList) => onChange(file, fileList, item)"
-              :onExceed="item.onExceed"
-              :beforeUpload="beforeUpload(item)"
-              :beforeRemove="beforeRemove(item)"
-              :file-list="localFormData[item.bizType]"
-              :autoUpload="false"
-              :disabled="item.disabled"
-              :limit="item.limit"
-              :list-type="item.listType || 'text'"
-              :http-request="customUpload(item)"
+              :multiple="config.multiple || true"
+              :data="config.data"
+              :accept="config.accept"
+              :on-preview="config.onPreview"
+              :on-remove="config.onRemove"
+              :on-success="config.onSuccess"
+              :on-error="config.onError"
+              :on-progress="config.onProgress"
+              :on-change="(file, fileList) => onChange(file, fileList, config)"
+              :on-exceed="config.onExceed"
+              :before-upload="beforeUpload(config)"
+              :before-remove="beforeRemove(config)"
+              :file-list="localFormData[config.bizType]"
+              :auto-upload="false"
+              :disabled="config.disabled"
+              :limit="config.limit"
+              :list-type="config.listType || 'text'"
+              :http-request="customUpload(config)"
             >
               <el-icon class="el-icon--upload"><upload-filled /></el-icon>
-              <div class="el-upload__text">将文件拖放到此处或<em>点击上传</em></div>
-              <div class="el-upload__tip">支持上传{{ item.accept }}文件</div>
+              <div class="el-upload__text">
+                将文件拖放到此处或<em>点击上传</em>
+              </div>
+              <div class="el-upload__tip">支持上传{{ config.accept }}文件</div>
 
-              <template #file="{ file, index }">
+              <template #file="{ file }">
                 <div class="flex items-center justify-between w-full px-2">
                   <div>{{ file.name }}</div>
                   <div>
-                    <el-button size="small" type="primary" link @click="handleDownload(file, index, item)">下载</el-button>
-                    <el-button size="small" type="danger" link @click="handleRemove(file, index, item)">移除</el-button>
+                    <el-button
+                      size="small"
+                      type="primary"
+                      link
+                      @click="handleDownload(file, config)"
+                      >下载</el-button
+                    >
+                    <el-button
+                      size="small"
+                      type="danger"
+                      link
+                      @click="handleRemove(file, config)"
+                      >移除</el-button
+                    >
                   </div>
                 </div>
               </template>

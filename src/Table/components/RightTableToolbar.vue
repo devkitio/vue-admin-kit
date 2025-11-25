@@ -8,8 +8,8 @@
   <div flex items-center>
     <div flex gap-4 pr-4>
       <tableOperation
-        :tableOperationConfig="squareButton"
-        :formItemSize="formItemSize"
+        :table-operation-config="squareButton"
+        :form-item-size="formItemSize"
       ></tableOperation>
     </div>
 
@@ -31,7 +31,7 @@
       <el-button circle icon="Refresh" @click="refresh()" />
     </el-tooltip>
 
-    <div class="align-wrapper mx-2" ref="alignWrapperRef">
+    <div ref="alignWrapperRef" class="align-wrapper mx-2">
       <el-tooltip class="item" effect="dark" content="对齐方式" placement="top">
         <el-button circle icon="Operation" @click="toggleAlignDropdown" />
       </el-tooltip>
@@ -106,10 +106,6 @@ function toggleAlignDropdown() {
   alignDropdownVisible.value = !alignDropdownVisible.value;
 }
 
-function confirmAlign() {
-  alignDropdownVisible.value = false;
-}
-
 function handleDocumentClick(event: MouseEvent) {
   if (!alignDropdownVisible.value) return;
   const target = event.target as Node;
@@ -157,7 +153,7 @@ const isHasSearchData = computed(() => {
 });
 
 //切换对齐方式加载列配置 避免操作列宽度异常
-function changeSegmented(value: string) {
+function changeSegmented(_value: string) {
   emits("reloadColumn");
 }
 </script>

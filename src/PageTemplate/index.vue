@@ -12,13 +12,13 @@
       <!-- 搜索区域 -->
       <SearchForm
         v-if="actualSearchConfig?.length"
-        :searchConfig="actualSearchConfig"
-        :searchOptions="searchOptions"
         ref="searchFormRef"
-        :formItemSize="formItemSize"
+        :search-config="actualSearchConfig"
+        :search-options="searchOptions"
+        :form-item-size="formItemSize"
         @search="handleSearch"
         @reset="handleReset"
-        @setTableHeight="setTableHeight"
+        @set-table-height="setTableHeight"
       >
         <template #search>
           <slot name="search" />
@@ -31,39 +31,41 @@
     <!-- 详情弹窗 -->
     <DetailDialog
       v-model="detailVisible"
-      :detailData="detailData"
-      :formConfig="actualFormConfig"
+      :detail-data="detailData"
+      :form-config="actualFormConfig"
       :loading="dialogLoading"
+      :form-options="formOptions"
       @close="handleDetailClose"
-      :formOptions="formOptions"
     >
-      <template #detail="{ detailData }">
-        <slot name="detail" :detailData="detailData" />
+      <template #detail="{ detailData: detailSlotData }">
+        <slot name="detail" :detail-data="detailSlotData" />
       </template>
     </DetailDialog>
 
     <!-- 表单弹窗 -->
     <FormDialog
-      v-model="formVisible"
-      :title="formTitle"
-      v-model:formData="formData"
-      :formConfig="actualFormConfig"
-      :formOptions="formOptions"
-      :isEdit="isEdit"
-      v-model:submitLoading="submitLoading"
       ref="formDialogRef"
+      v-model="formVisible"
+      v-model:form-data="formData"
+      v-model:submit-loading="submitLoading"
+      :title="formTitle"
+      :form-config="actualFormConfig"
+      :form-options="formOptions"
+      :is-edit="isEdit"
       :loading="dialogLoading"
-      :formItemSize="formItemSize"
+      :form-item-size="formItemSize"
       @submit="handleSubmit"
-      @submitDataSuccess="submitDataSuccess"
+      @submit-data-success="submitDataSuccess"
       @close="drawerClose"
     >
-      <template #form="{ formData, formRules, isEdit }">
+      <template
+        #form="{ formData: formSlotData, formRules, isEdit: isEditSlot }"
+      >
         <slot
           name="form"
-          :formData="formData"
-          :formRules="formRules"
-          :isEdit="isEdit"
+          :form-data="formSlotData"
+          :form-rules="formRules"
+          :is-edit="isEditSlot"
         />
       </template>
     </FormDialog>

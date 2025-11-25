@@ -54,12 +54,50 @@ export function useTableConfig(
 
     if (!operateColumns.length) return null;
 
+    const filteredColumns = operateColumns
+      .filter((item: any) => checkPermission(item.hasPermi))
+      .filter((item: any) =>
+        item.show
+          ? typeof item.show === "function"
+            ? item.show(pageData)
+            : item.show
+          : true
+      );
+
+    // 根据操作列数量和标题长度动态设置宽度
+    let width = 0;
+    const wordWidth = 20; // 每个字的平均宽度估算
+    const lineWidth = 20; // 每个操作按钮间隔宽度估算
+
+    if (filteredColumns.length >= 3) {
+      const titleLength = filteredColumns
+        .slice(0, 2)
+        .reduce(
+          (total: number, col: any) =>
+            total + (col.title ? col.title.length : 0),
+          0
+        );
+      // 前两个标题 + 更多 连个字
+      width =
+        titleLength * wordWidth +
+        2 * wordWidth +
+        (filteredColumns.length - 1) * lineWidth;
+    } else {
+      // 小于等于两个操作列 计算所有标题长度 + 间隔宽度
+      const titleLength = filteredColumns.reduce(
+        (total: number, col: any) => total + (col.title ? col.title.length : 0),
+        0
+      );
+      width =
+        titleLength * wordWidth + (filteredColumns.length - 1) * lineWidth;
+    }
+
     return {
       field: "option",
       title: "操作",
       fixed: "right" as VxeColumnPropTypes.Fixed,
       visible: true,
-      width: "auto" as VxeColumnPropTypes.Width,
+      width: width,
       showOverflow: false,
       align: "center" as VxeColumnPropTypes.Align,
       slots: {

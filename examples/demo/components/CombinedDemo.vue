@@ -83,7 +83,7 @@ import {
   defineSearchConfig,
   defineFormConfig,
 } from "@/PageTemplate/hooks/useState";
-import { createCustomerStore } from "./mock/useMockCustomerApi.ts";
+import { api } from "../mock";
 
 const combinedTemplateRef = ref<PageTemplateExposed>();
 const followTemplateRef = ref<PageTemplateExposed>();
@@ -98,8 +98,6 @@ const statusTag: Record<string, string> = {
   processing: "primary",
   done: "success",
 };
-
-const { api } = createCustomerStore();
 
 const { data, getData, autoIntegrateOperations } = useState({
   api,

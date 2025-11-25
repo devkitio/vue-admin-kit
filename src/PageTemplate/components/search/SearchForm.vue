@@ -1,6 +1,6 @@
 <!--
  * @Date: 2025-10-23 13:25:30
- * @LastEditTime: 2025-11-11 09:44:32
+ * @LastEditTime: 2025-11-25 14:49:00
  * @FilePath: /ruoyi/PageTemplate/src/PageTemplate/components/search/SearchForm.vue
  * @Description: 搜索表单组件
 -->
@@ -133,7 +133,10 @@ import type { SearchConfigItem } from "../../types/index";
 import { getComponent } from "../../utils/componentMap";
 import { ConfigOptions } from "@/shared/hooks/usePage";
 import { useAppStore } from "@/store/modules/app";
-import { createFieldAccessor, resolvePlaceholder } from "../../utils/dynamicField";
+import {
+  createFieldAccessor,
+  resolvePlaceholder,
+} from "../../utils/dynamicField";
 
 const appStore = useAppStore();
 
@@ -165,7 +168,9 @@ if (import.meta.env.DEV) {
       config?.forEach((item, index) => {
         if (!item.prop && item.type !== "line") {
           console.warn(
-            `[PageTemplate][SearchForm] 第 ${index + 1} 项缺少 prop 字段，将无法实现双向绑定。`,
+            `[PageTemplate][SearchForm] 第 ${
+              index + 1
+            } 项缺少 prop 字段，将无法实现双向绑定。`,
             item
           );
         }

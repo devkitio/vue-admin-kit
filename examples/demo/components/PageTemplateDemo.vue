@@ -32,9 +32,52 @@
       @detail="handleDetail"
       @delete="handleDelete"
       @submitDataSuccess="handleSubmitSuccess"
+      :loading="pageData.loading"
+      :table-data="pageData.tableOptions?.data"
     >
       <template #table>
-        <Table />
+        <Table
+          :loading="pageData.tableOptions?.loading"
+          :data="pageData.tableOptions?.data"
+          :form-item-size="pageData.tableOptions?.size"
+        />
+      </template>
+
+      <template #header>
+        <div class="toolbar" flex items-center gap-3>
+          <el-menu
+            :default-active="pageData.params.status"
+            mode="horizontal"
+            class="el-menu-demo"
+            @select="handleStatusSelect"
+          >
+            <el-menu-item index=""> 全部 </el-menu-item>
+            <el-menu-item index="new"> 新线索 </el-menu-item>
+            <el-menu-item index="processing"> 跟进中 </el-menu-item>
+            <el-menu-item index="done"> 已成交 </el-menu-item>
+          </el-menu>
+
+          <el-dropdown placement="bottom-start">
+            <el-button type="primary" plain>
+              批量操作
+              <el-icon class="ml-1"><ArrowDown /></el-icon>
+            </el-button>
+            <template #dropdown>
+              <el-dropdown-menu>
+                <el-dropdown-item @click="handleBatchImport">
+                  批量导入客户
+                </el-dropdown-item>
+                <el-dropdown-item @click="handleDownloadTemplate">
+                  下载导入模板
+                </el-dropdown-item>
+              </el-dropdown-menu>
+            </template>
+          </el-dropdown>
+
+          <el-button type="primary" @click="handleAddCustomer">
+            新增客户
+          </el-button>
+        </div>
       </template>
 
       <template #detail="{ detailData }">
@@ -77,144 +120,29 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from "vue";
-import { ElMessage } from "element-plus";
-import {
-  useState,
-  defineSearchConfig,
-  defineFormConfig,
-} from "@/PageTemplate/hooks/useState";
+import { computed, ref, onMounted } from "vue";
+import { ElMessage, ElMessageBox } from "element-plus";
+import { useState } from "@/PageTemplate/hooks/useState";
 import type { PageTemplateExposed } from "@/PageTemplate/types/exposed";
-import { createCustomerStore } from "./mock/useMockCustomerApi.ts";
+import {
+  api,
+  searchConfig,
+  formConfig,
+  columnsConfig,
+  permissions,
+  records,
+} from "./config/index";
+import type { CustomerRecord } from "../mock";
 
 const pageTemplateRef = ref<PageTemplateExposed>();
 const latestAction = ref("尚未操作，点击“新增”试试吧～");
-
-const { api } = createCustomerStore();
+const pageData = computed(() => data);
 
 const { data, getData, autoIntegrateOperations } = useState({
   api,
-  searchConfig: defineSearchConfig(
-    [
-      {
-        prop: "name",
-        label: "客户/公司",
-        type: "input",
-        placeholder: "输入客户名称",
-      },
-      {
-        prop: "status",
-        label: "跟进状态",
-        type: "select",
-        options: [
-          { label: "全部", value: "" },
-          { label: "新线索", value: "new" },
-          { label: "跟进中", value: "processing" },
-          { label: "已成交", value: "done" },
-        ],
-      },
-      {
-        prop: "level",
-        label: "优先级",
-        type: "select",
-        options: [
-          { label: "全部", value: "" },
-          { label: "A级", value: "A" },
-          { label: "B级", value: "B" },
-          { label: "C级", value: "C" },
-        ],
-      },
-    ],
-    {
-      gutter: 12,
-      labelWidth: 90,
-    }
-  ),
-  formConfig: defineFormConfig(
-    [
-      {
-        prop: "name",
-        label: "客户名称",
-        type: "input",
-        required: true,
-        span: 12,
-      },
-      {
-        prop: "company",
-        label: "公司名称",
-        type: "input",
-        span: 12,
-        required: true,
-      },
-      {
-        prop: "industry",
-        label: "行业",
-        type: "select",
-        options: [
-          { label: "制造业", value: "制造业" },
-          { label: "信息技术", value: "信息技术" },
-          { label: "物流运输", value: "物流运输" },
-          { label: "其他", value: "其他" },
-        ],
-        span: 12,
-        required: true,
-      },
-      {
-        prop: "status",
-        label: "跟进状态",
-        type: "select",
-        options: [
-          { label: "新线索", value: "new" },
-          { label: "跟进中", value: "processing" },
-          { label: "已成交", value: "done" },
-        ],
-        span: 12,
-        required: true,
-        defaultValue: "new",
-      },
-      {
-        prop: "contacts",
-        label: "联系人",
-        type: "input",
-        required: true,
-        span: 12,
-      },
-      {
-        prop: "phone",
-        label: "联系电话",
-        type: "input",
-        required: true,
-        span: 12,
-        rules: [
-          {
-            pattern: /^1[3-9]\d{9}$/,
-            message: "请输入 11 位手机号",
-            trigger: "blur",
-          },
-        ],
-      },
-      {
-        prop: "remark",
-        label: "跟进备注",
-        type: "textarea",
-        span: 24,
-      },
-    ],
-    {
-      labelWidth: 110,
-      drawerWidth: "580px",
-    }
-  ),
-  columnsConfig: [
-    { type: "checkbox", width: 48 },
-    { field: "name", title: "客户名称", minWidth: 160 },
-    { field: "company", title: "所属公司", minWidth: 160 },
-    { field: "contacts", title: "联系人", width: 120 },
-    { field: "phone", title: "联系电话", width: 150 },
-    { field: "status", title: "状态", width: 110 },
-    { field: "level", title: "优先级", width: 100 },
-    { field: "updateTime", title: "最近更新时间", minWidth: 180 },
-  ],
+  searchConfig,
+  formConfig,
+  columnsConfig,
   tableOptions: {
     tableOperationConfig: [
       {
@@ -228,8 +156,7 @@ const { data, getData, autoIntegrateOperations } = useState({
         icon: "Download",
         type: "primary",
         fixed: "right",
-        onClick: () =>
-          ElMessage.success("已模拟导出，实际项目中调用后端接口即可"),
+        onClick: handleExport,
       },
     ],
     operateColumns: [
@@ -252,14 +179,25 @@ const { data, getData, autoIntegrateOperations } = useState({
     status: "",
     level: "",
   },
+  logger: {
+    info: (message: string, payload?: unknown) =>
+      console.info("[PageTemplateDemo]", message, payload ?? ""),
+    warn: (message: string, payload?: unknown) =>
+      console.warn("[PageTemplateDemo]", message, payload ?? ""),
+    error: (message: string, payload?: unknown) =>
+      console.error("[PageTemplateDemo]", message, payload ?? ""),
+  },
+  requestHandlers: {
+    onError: ({ action, message }) => {
+      console.warn(`[PageTemplateDemo] ${action} failed`, message ?? "");
+    },
+    onSuccess: ({ action }) => {
+      if (action !== "list") {
+        console.info(`[PageTemplateDemo] ${action} success`);
+      }
+    },
+  },
 });
-
-const permissions = {
-  add: ["system:customer:add"],
-  edit: ["system:customer:edit"],
-  delete: ["system:customer:remove"],
-  detail: ["system:customer:detail"],
-};
 
 onMounted(() => {
   autoIntegrateOperations(pageTemplateRef, api, permissions);
@@ -290,6 +228,81 @@ const handleSubmitSuccess = () => {
   ElMessage.success("操作成功，列表已刷新");
   latestAction.value = "表单提交成功";
 };
+
+const handleStatusSelect = async (status: string) => {
+  data.params.status = status;
+  await getData(api.list);
+  latestAction.value = `筛选状态：${status || "全部"}`;
+};
+
+const handleBatchImport = async () => {
+  const confirm = await ElMessageBox.confirm("确认模拟执行批量导入？", "提示", {
+    confirmButtonText: "确定",
+    cancelButtonText: "取消",
+    type: "warning",
+  }).catch(() => false);
+  if (!confirm) return;
+  ElMessage.success("批量导入完成（示例）");
+  await getData(api.list);
+};
+
+const handleDownloadTemplate = () => {
+  ElMessage.success("已下载导入模板（示例）");
+};
+
+const handleAddCustomer = () => {
+  pageTemplateRef.value?.handleAdd({
+    status: data.params.status || "new",
+    name: `客户-${Date.now()}`,
+  });
+};
+
+async function handleExport() {
+  const rows = records.value as CustomerRecord[];
+
+  const csvHeaders = [
+    "客户名称",
+    "公司名称",
+    "行业",
+    "联系人",
+    "联系电话",
+    "状态",
+    "优先级",
+    "更新时间",
+    "备注",
+  ];
+  const csvRows = rows.map((item) => [
+    item.name,
+    item.company,
+    item.industry,
+    item.contacts,
+    item.phone,
+    item.status,
+    item.level,
+    item.updateTime,
+    item.remark ?? "",
+  ]);
+
+  const content = [csvHeaders, ...csvRows]
+    .map((cols) =>
+      cols.map((col) => `"${String(col).replace(/"/g, '""')}"`).join(",")
+    )
+    .join("\n");
+
+  const blob = new Blob(["\ufeff" + content], {
+    type: "text/csv;charset=utf-8;",
+  });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `客户列表_${Date.now()}.csv`;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  URL.revokeObjectURL(url);
+
+  ElMessage.success("导出成功（示例数据）");
+}
 </script>
 
 <style scoped>

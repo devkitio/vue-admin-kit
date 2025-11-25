@@ -39,10 +39,9 @@
 import { ref, onMounted } from "vue";
 import { ElMessage } from "element-plus";
 import { useState } from "@/PageTemplate/hooks/useState";
-import { createCustomerStore } from "./mock/useMockCustomerApi.ts";
+import { api } from "../mock";
 
 const selectedRows = ref<any[]>([]);
-const { api } = createCustomerStore();
 
 const { data, getData } = useState({
   api,

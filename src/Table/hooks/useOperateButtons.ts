@@ -4,11 +4,17 @@
  * @FilePath: /ruoyi-36000Mng/src/components/Table/hooks/useOperateButtons.ts
  * @Description: 表格操作按钮渲染组合逻辑
  */
-import { h } from 'vue';
-import { ElDropdown, ElButton, ElDropdownMenu, ElDropdownItem, ElIcon } from 'element-plus';
-import { ArrowDown } from '@element-plus/icons-vue';
-import { createOperateButton } from './useOperateButton';
-import type { pageDataType, OperateColumn } from '../types';
+import { h, unref, type MaybeRef } from "vue";
+import {
+  ElDropdown,
+  ElButton,
+  ElDropdownMenu,
+  ElDropdownItem,
+  ElIcon,
+} from "element-plus";
+import { ArrowDown } from "@element-plus/icons-vue";
+import { createOperateButton } from "./useOperateButton";
+import type { pageDataType, OperateColumn } from "../types";
 
 /**
  * 表格内部操作按钮渲染组合
@@ -17,7 +23,11 @@ import type { pageDataType, OperateColumn } from '../types';
  *
  * @param formItemSize 表单项尺寸（影响按钮样式）
  */
-export function useOperateButtons(formItemSize: 'small' | 'default' | 'large' | '') {
+export function useOperateButtons(
+  formItemSize: MaybeRef<"small" | "default" | "large" | "">
+) {
+  const resolveSize = () =>
+    (unref(formItemSize) || "default") as "small" | "default" | "large" | "";
   /**
    * 创建“更多”下拉菜单
    * - 使用原始配置的 onClick 作为下拉项的触发回调
@@ -25,21 +35,25 @@ export function useOperateButtons(formItemSize: 'small' | 'default' | 'large' | 
    * @param moreButtonConfigs 下拉项原始配置（含 onClick）
    * @param row 当前行数据
    */
-  const createMoreDropdown = (moreButtons: any[], moreButtonConfigs: OperateColumn[], row: any) => {
+  const createMoreDropdown = (
+    moreButtons: any[],
+    moreButtonConfigs: OperateColumn[],
+    row: any
+  ) => {
     return h(
       ElDropdown,
       {
         style: {
-          display: 'inline-flex',
-          alignItems: 'center',
-          verticalAlign: 'middle'
+          display: "inline-flex",
+          alignItems: "center",
+          verticalAlign: "middle",
         },
         onCommand: (index: number) => {
           const config = moreButtonConfigs[index];
           if (config && config.onClick) {
             config.onClick(row);
           }
-        }
+        },
       },
       {
         default: () =>
@@ -47,16 +61,23 @@ export function useOperateButtons(formItemSize: 'small' | 'default' | 'large' | 
             ElButton,
             {
               link: true,
-              size: 'small',
+              size: "small",
               style: {
-                padding: '0',
-                border: 'none',
-                outline: 'none',
-                boxShadow: 'none'
-              }
+                padding: "0",
+                border: "none",
+                outline: "none",
+                boxShadow: "none",
+              },
             },
             {
-              default: () => ['更多', h(ElIcon, { style: { marginLeft: '4px' } }, { default: () => h(ArrowDown) })]
+              default: () => [
+                "更多",
+                h(
+                  ElIcon,
+                  { style: { marginLeft: "4px" } },
+                  { default: () => h(ArrowDown) }
+                ),
+              ],
             }
           ),
         dropdown: () =>
@@ -70,12 +91,12 @@ export function useOperateButtons(formItemSize: 'small' | 'default' | 'large' | 
                     ElDropdownItem,
                     { command: index, key: index },
                     {
-                      default: () => btn
+                      default: () => btn,
                     }
                   )
-                )
+                ),
             }
-          )
+          ),
       }
     );
   };
@@ -89,7 +110,9 @@ export function useOperateButtons(formItemSize: 'small' | 'default' | 'large' | 
     buttons.forEach((button: any, index: number) => {
       result.push(button);
       if (index < buttons.length - 1) {
-        result.push(h('span', { style: { margin: '0 6px', color: '#ccc' } }, '|'));
+        result.push(
+          h("span", { style: { margin: "0 6px", color: "#ccc" } }, "|")
+        );
       }
     });
     return result;
@@ -112,25 +135,44 @@ export function useOperateButtons(formItemSize: 'small' | 'default' | 'large' | 
   ) => {
     const filteredColumns = operateColumns
       .filter((item) => checkPermission(item.hasPermi))
-      .filter((item) => (item.show ? (typeof item.show === 'function' ? item.show(pageData, row) : item.show) : true));
+      .filter((item) =>
+        item.show
+          ? typeof item.show === "function"
+            ? item.show(pageData, row)
+            : item.show
+          : true
+      );
 
     let buttons = filteredColumns.map((item) => {
-      return createOperateButton(item, row, item.onClick || (() => {}), formItemSize);
+      return createOperateButton(
+        item,
+        row,
+        item.onClick || (() => {}),
+        resolveSize()
+      );
     });
 
     if (buttons.length > 3) {
       const mainButtons = buttons.slice(0, 2);
       const moreButtonConfigs = filteredColumns.slice(2);
       const moreButtons = moreButtonConfigs.map((item) => {
-        return createOperateButton({ ...item, onClick: undefined }, row, () => {}, formItemSize);
+        return createOperateButton(
+          { ...item, onClick: undefined },
+          row,
+          () => {},
+          resolveSize()
+        );
       });
-      buttons = [...mainButtons, createMoreDropdown(moreButtons, moreButtonConfigs, row)];
+      buttons = [
+        ...mainButtons,
+        createMoreDropdown(moreButtons, moreButtonConfigs, row),
+      ];
     }
 
     return addSeparators(buttons);
   };
 
   return {
-    renderOperateButtons
+    renderOperateButtons,
   };
 }

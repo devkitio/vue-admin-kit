@@ -1,24 +1,14 @@
 <!--
  * @Date: 2025-10-17 14:56:56
- * @LastEditTime: 2025-11-11 09:48:17
- * @FilePath: /ruoyi/PageTemplate/src/PageTemplate/components/dialogs/FormDialog.vue
+ * @LastEditTime: 2025-11-10 17:25:11
+ * @FilePath: /ruoyi-36000Mng/src/components/PageTemplate/components/dialogs/FormDialog.vue
  * @Description: 表单弹窗组件
 -->
 <template>
-  <DrawerComponent
-    v-model="visible"
-    :handle-close="handleClose"
-    :title="title"
-    :form-options="formOptions"
-  >
-    <div v-if="loading" v-loading="loading" h-full></div>
+  <DrawerComponent v-model="visible" :handleClose="handleClose" :title="title" :formOptions="formOptions">
+    <div v-loading="loading" v-if="loading" h-full></div>
     <div v-else element-loading-text="加载中..." style="min-height: 500px">
-      <slot
-        name="form"
-        :form-data="localFormData"
-        :form-rules="formRules"
-        :is-edit="isEdit"
-      >
+      <slot name="form" :formData="localFormData" :formRules="formRules" :isEdit="isEdit">
         <!-- 数据驱动表单 -->
         <template v-if="resolvedFormConfig.length">
           <el-form
@@ -34,31 +24,31 @@
             <!-- 竖向排列 -->
             <template v-if="formOptions.direction === 'vertical'">
               <VerticalFormDialog
-                :resolved-form-config="resolvedFormConfig"
-                :label-width="formatWidth(formOptions.labelWidth || '120px')"
-                :label-position="formOptions.labelPosition"
+                :resolvedFormConfig="resolvedFormConfig"
+                :labelWidth="formatWidth(formOptions.labelWidth || '120px')"
+                :labelPosition="formOptions.labelPosition"
                 :columns="formOptions.columns || 1"
-                :get-component="getComponent"
-                :get-component-props="getComponentProps"
-                :get-component-events="getComponentEvents"
-                :handle-get-local-data="handleGetLocalData"
-                :register-upload-ref="registerUploadRef"
-                :clear-upload-refs="clearUploadRefs"
+                :getComponent="getComponent"
+                :getComponentProps="getComponentProps"
+                :getComponentEvents="getComponentEvents"
+                :handleGetLocalData="handleGetLocalData"
+                :registerUploadRef="registerUploadRef"
+                :clearUploadRefs="clearUploadRefs"
               />
             </template>
 
             <!-- 默认横向排列 -->
             <template v-else>
               <HorizontalFormDialog
-                :resolved-form-config="resolvedFormConfig"
-                :label-width="formatWidth(formOptions.labelWidth || '120px')"
-                :label-position="formOptions.labelPosition"
-                :get-component="getComponent"
-                :get-component-props="getComponentProps"
-                :get-component-events="getComponentEvents"
-                :handle-get-local-data="handleGetLocalData"
-                :register-upload-ref="registerUploadRef"
-                :clear-upload-refs="clearUploadRefs"
+                :resolvedFormConfig="resolvedFormConfig"
+                :labelWidth="formatWidth(formOptions.labelWidth || '120px')"
+                :labelPosition="formOptions.labelPosition"
+                :getComponent="getComponent"
+                :getComponentProps="getComponentProps"
+                :getComponentEvents="getComponentEvents"
+                :handleGetLocalData="handleGetLocalData"
+                :registerUploadRef="registerUploadRef"
+                :clearUploadRefs="clearUploadRefs"
               />
             </template>
             <!-- 竖向排列 -->
@@ -66,20 +56,11 @@
         </template>
       </slot>
     </div>
-    <template v-if="!loading" #footer>
-      <div
-        style="text-align: right; padding: 16px; border-top: 1px solid #e4e7ed"
-      >
-        <el-button :size="formItemSize" @click="visible = false"
-          >取消</el-button
-        >
-        <el-button
-          type="primary"
-          :loading="submitLoading"
-          :size="formItemSize"
-          @click="handleSubmit"
-        >
-          {{ isEdit ? "更新" : "新增" }}
+    <template #footer v-if="!loading">
+      <div style="text-align: right; padding: 16px; border-top: 1px solid #e4e7ed">
+        <el-button :size="formItemSize" @click="visible = false">取消</el-button>
+        <el-button type="primary" @click="handleSubmit" :loading="submitLoading" :size="formItemSize">
+          {{ isEdit ? '更新' : '新增' }}
         </el-button>
       </div>
     </template>
@@ -87,23 +68,18 @@
 </template>
 
 <script lang="ts" setup>
-import { ref, computed, watch, useSlots, inject, nextTick, provide } from "vue";
-import { ElMessage } from "element-plus";
-import type { FormInstance } from "element-plus";
-import { FormDialogConfigItem } from "../../types/index";
-import { getComponent } from "../../utils/componentMap";
-import type { pageDataType } from "@/Table/types";
-import type { ConfigOptions } from "@/shared/hooks/usePage";
-import DrawerComponent from "./Drawer.vue";
-import { useUploadSync } from "../../hooks/useUploadSync";
-import {
-  formatWidth,
-  createComponentBindings,
-  createSlotContentChecker,
-} from "../../utils/formDialogHelpers";
-import { resolvePlaceholder } from "../../utils/dynamicField";
-import HorizontalFormDialog from "../../layout/FormDialog/horizontal/index.vue";
-import VerticalFormDialog from "../../layout/FormDialog/vertical/index.vue";
+import { ref, computed, watch, useSlots, inject, nextTick } from 'vue';
+import { ElMessage } from 'element-plus';
+import type { FormInstance } from 'element-plus';
+import { FormDialogConfigItem } from '../../types/index';
+import { getComponent } from '../../utils/componentMap';
+import type { pageDataType } from '@/Table/types';
+import type { ConfigOptions } from '@/hooks/usePage';
+import DrawerComponent from './Drawer.vue';
+import { useUploadSync } from '../../hooks/useUploadSync';
+import { formatWidth, getPlaceholder, createComponentBindings, createSlotContentChecker } from '../../utils/formDialogHelpers';
+import HorizontalFormDialog from '../../layout/FormDialog/horizontal/index.vue';
+import VerticalFormDialog from '../../layout/FormDialog/vertical/index.vue';
 
 const props = defineProps<{
   modelValue: boolean;
@@ -114,7 +90,7 @@ const props = defineProps<{
   isEdit: boolean;
   submitLoading?: boolean;
   loading?: boolean;
-  formItemSize?: "small" | "default" | "large";
+  formItemSize?: 'small' | 'default' | 'large';
 }>();
 
 /**
@@ -126,31 +102,24 @@ const props = defineProps<{
  * update:formData - 用于更新表单数据
  * submitDataSuccess - 表单数据提交成功后触发
  */
-const emit = defineEmits([
-  "update:modelValue",
-  "close",
-  "submit",
-  "update:submitLoading",
-  "update:formData",
-  "submitDataSuccess",
-]);
+const emit = defineEmits(['update:modelValue', 'close', 'submit', 'update:submitLoading', 'update:formData', 'submitDataSuccess']);
 
 const formRef = ref<FormInstance>();
 // 收集上传组件实例的引用数组
 const uploadRef = ref<any[]>([]);
 const slots = useSlots();
-const pageData = inject<pageDataType>("pageData", {} as pageDataType);
+const pageData = inject<pageDataType>('pageData', {} as pageDataType);
 
 // 弹窗显隐
 const visible = computed({
   get: () => props.modelValue,
-  set: (value) => emit("update:modelValue", value),
+  set: (value) => emit('update:modelValue', value)
 });
 
 // 提交状态
 const submitLoading = computed({
   get: () => props.submitLoading || false,
-  set: (value) => emit("update:submitLoading", value),
+  set: (value) => emit('update:submitLoading', value)
 });
 
 // 是否编辑
@@ -162,24 +131,24 @@ const localFormData = computed({
     return props.formData;
   },
   set(value) {
-    emit("update:formData", value);
-  },
+    emit('update:formData', value);
+  }
 });
 
 // 解析表单项显示条件
 const resolveFormItemVisibility = (item: FormDialogConfigItem) => {
-  if (typeof item.show === "boolean") {
+  if (typeof item.show === 'boolean') {
     return item.show;
   }
 
-  if (typeof item.show === "function") {
+  if (typeof item.show === 'function') {
     try {
       return item.show({
         pageData,
-        formData: localFormData.value,
+        formData: localFormData.value
       });
     } catch (error) {
-      console.error("解析表单项显示条件失败:", error, item);
+      console.error('解析表单项显示条件失败:', error, item);
       return true;
     }
   }
@@ -200,28 +169,20 @@ const formRules = computed(() => {
     if (!item.prop) return;
     rules[item.prop] = [];
 
-    if (typeof item.required === "boolean" && item.required) {
-      const message = resolvePlaceholder(item);
-      rules[item.prop].push({
-        required: true,
-        message,
-        trigger: ["change", "blur"],
-      });
+    if (typeof item.required === 'boolean' && item.required) {
+      const message = getPlaceholder(item);
+      rules[item.prop].push({ required: true, message, trigger: ['change', 'blur'] });
     }
 
     if (
-      typeof item.required === "function" &&
+      typeof item.required === 'function' &&
       item.required({
         pageData,
-        formData: localFormData.value,
+        formData: localFormData.value
       })
     ) {
-      const message = resolvePlaceholder(item);
-      rules[item.prop].push({
-        required: true,
-        message,
-        trigger: ["change", "blur"],
-      });
+      const message = getPlaceholder(item);
+      rules[item.prop].push({ required: true, message, trigger: ['change', 'blur'] });
     }
 
     if (item.rules && Array.isArray(item.rules)) {
@@ -237,7 +198,7 @@ const { handleFormDataChange, handleDialogVisibleChange } = useUploadSync({
   getFormData: () => props.formData,
   getDialogVisible: () => props.modelValue,
   isEdit: () => props.isEdit,
-  getResolvedFormConfig: () => resolvedFormConfig.value,
+  getResolvedFormConfig: () => resolvedFormConfig.value
 });
 
 // 同步外部表单数据与上传组件的文件列表
@@ -265,7 +226,7 @@ watch(
 // 生成动态组件的属性和事件绑定
 const { getComponentProps, getComponentEvents } = createComponentBindings({
   formData: localFormData,
-  isEdit,
+  isEdit
 });
 
 // 检查插槽内容，判断是否为数据驱动模式
@@ -274,25 +235,16 @@ const checkSlotContent = createSlotContentChecker(slots, resolvedFormConfig);
 // 验证上传组件
 const validateUploadComponents = async () => {
   // 如果没有上传组件，直接返回 true
-  if (
-    !resolvedFormConfig.value.some(
-      (item) => item.type === "upload" || item.type === "uploadCard"
-    )
-  )
-    return true;
+  if (!resolvedFormConfig.value.some((item) => item.type === 'upload' || item.type === 'uploadCard')) return true;
 
-  const uploadInstances = Array.isArray(uploadRef.value)
-    ? uploadRef.value.filter(Boolean)
-    : uploadRef.value
-    ? [uploadRef.value]
-    : [];
+  const uploadInstances = Array.isArray(uploadRef.value) ? uploadRef.value.filter(Boolean) : uploadRef.value ? [uploadRef.value] : [];
   // 没有可操作的上传组件实例则直接通过
   if (!uploadInstances.length) return true;
 
   const ossIdList: string[] = [];
   const validationResult = [];
   for (const uploadComponent of uploadInstances) {
-    if (uploadComponent && typeof uploadComponent.validate === "function") {
+    if (uploadComponent && typeof uploadComponent.validate === 'function') {
       const isValid = await uploadComponent.validate();
       if (!isValid) {
         validationResult.push(false);
@@ -306,10 +258,7 @@ const validateUploadComponents = async () => {
 
   // 开始上传文件
   for (const uploadComponent of uploadInstances) {
-    if (
-      uploadComponent &&
-      typeof uploadComponent.startUploadTask === "function"
-    ) {
+    if (uploadComponent && typeof uploadComponent.startUploadTask === 'function') {
       await uploadComponent.startUploadTask();
     }
 
@@ -330,14 +279,14 @@ const validateUploadComponents = async () => {
 };
 
 // 搜索数据成功回调
-const searchDataSuccessCallback = inject("searchDataSuccessCallback");
+const searchDataSuccessCallback = inject('searchDataSuccessCallback');
 // 更新表单数据方法
 async function updatedFormDataFun() {
   await pageData.api.update(localFormData.value);
 }
 
 // 提供更新资料方法，给上传组件删除文件时候保存
-provide("updatedFormDataFun", updatedFormDataFun);
+provide('updatedFormDataFun', updatedFormDataFun);
 
 // 提交数据并关闭弹窗
 const submitDataAndClose = async () => {
@@ -347,22 +296,19 @@ const submitDataAndClose = async () => {
     if (props.isEdit && pageData.api.update) {
       await updatedFormDataFun();
       pageData.getData(pageData.api.list, searchDataSuccessCallback);
-      ElMessage.success("更新成功");
+      ElMessage.success('更新成功');
     } else if (!props.isEdit && pageData.api.add) {
       await pageData.api.add(localFormData.value);
-      ElMessage.success("新增成功");
+      ElMessage.success('新增成功');
       // 新增成功后根据当前数据总数决定刷新方式
       if (pageData.total < pageData.params.pageSize) {
         // 当前数据总数未满一页，新增后直接刷新当前页
         pageData.getData(pageData.api.list, searchDataSuccessCallback);
-      } else if (
-        pageData.total <
-        pageData.params.pageSize * pageData.params.pageNum
-      ) {
+      } else if (pageData.total < pageData.params.pageSize * pageData.params.pageNum) {
         pageData.getData(pageData.api.list, searchDataSuccessCallback);
       }
     }
-    emit("submitDataSuccess");
+    emit('submitDataSuccess');
     visible.value = false;
   } finally {
     submitLoading.value = false;
@@ -395,7 +341,7 @@ const handleSubmit = async () => {
     } else {
       // 插槽模式：父组件验证
       await new Promise<void>((resolve, reject) => {
-        emit("submit", localFormData.value, props.isEdit, (error?: Error) => {
+        emit('submit', localFormData.value, props.isEdit, (error?: Error) => {
           if (error) {
             reject(error);
           } else {
@@ -409,10 +355,10 @@ const handleSubmit = async () => {
   } catch (error) {
     submitLoading.value = false;
 
-    if (error && typeof error === "object" && "errorFields" in error) {
-      ElMessage.warning("请检查表单填写是否正确");
+    if (error && typeof error === 'object' && 'errorFields' in error) {
+      ElMessage.warning('请检查表单填写是否正确');
     } else {
-      console.error("表单提交错误:", error);
+      console.error('表单提交错误:', error);
     }
   }
 };
@@ -421,7 +367,7 @@ const handleSubmit = async () => {
 const handleClose = () => {
   formRef.value?.resetFields();
   formRef.value?.clearValidate();
-  emit("close");
+  emit('close');
 };
 
 // 子组件获取父组件中的数据
@@ -443,7 +389,7 @@ function clearUploadRefs() {
 
 defineExpose({
   formRef,
-  handleSubmit,
+  handleSubmit
 });
 </script>
 

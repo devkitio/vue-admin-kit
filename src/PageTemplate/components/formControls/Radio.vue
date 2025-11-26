@@ -5,7 +5,7 @@
  * @Description: 单选按钮组件
 -->
 <template>
-  <el-radio-group v-model="localValue" :disabled="disabled || item?.disabled || false" :size="formItemSize || ''">
+  <el-radio-group :disabled="disabled || item?.disabled || false" v-model="localValue" :size="formItemSize || ''">
     <el-radio-button v-for="option in options" :key="option.value" :value="option.value">
       {{ option.label }}
     </el-radio-button>
@@ -13,8 +13,6 @@
 </template>
 
 <script setup lang="ts">
-import { computed, inject } from 'vue';
-
 const formItemSize = inject<'small' | 'default' | 'large' | ''>('formItemSize');
 
 const props = defineProps<{

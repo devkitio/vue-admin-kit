@@ -5,7 +5,7 @@
  * @Description: 表格事件监听器处理
  */
 
-import { computed, type ComputedRef } from 'vue';
+import { computed, type ComputedRef, type Ref } from 'vue';
 import type { pageDataType } from '../types';
 
 /**
@@ -59,10 +59,16 @@ export function useGridEventListeners(
   attrs: Record<string, any>,
   pageData: pageDataType,
   eventInterceptors: Record<string, (...args: any[]) => void>,
-  getData: () => void
+  getData: () => void,
+  columns?: Ref<any[]>
 ) {
   // 获取表格列配置
-  const tableColumns = computed(() => (Array.isArray(pageData.tableOptions?.columns) ? pageData.tableOptions.columns : []));
+  const tableColumns = computed(() => {
+    if (columns?.value) {
+      return columns.value;
+    }
+    return Array.isArray(pageData.tableOptions?.columns) ? pageData.tableOptions.columns : [];
+  });
 
   // 分析列配置,提取筛选和排序信息
   const columnAnalysis = computed(() => {

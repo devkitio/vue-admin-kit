@@ -7,6 +7,7 @@
 <template>
   <el-date-picker
     :model-value="modelValue"
+    @update:model-value="$emit('update:modelValue', $event)"
     :type="resolvedType"
     :placeholder="placeholder || defaultPlaceholder"
     clearable
@@ -15,13 +16,10 @@
     :format="resolvedFormat"
     :value-format="resolvedValueFormat"
     :readonly="item?.readonly || false"
-    @update:model-value="$emit('update:modelValue', $event)"
   />
 </template>
 
 <script setup lang="ts">
-import { computed, inject } from 'vue';
-
 const formItemSize = inject<'small' | 'default' | 'large' | ''>('formItemSize');
 
 // Element Plus DatePicker 支持的类型

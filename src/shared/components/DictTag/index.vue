@@ -110,7 +110,7 @@ const handleArray = (array: Array<string | number>) => {
 };
 </script>
 
-<style lang="scss" scoped>
+<style scoped>
 .el-tag + .el-tag {
   margin-left: 10px;
 }

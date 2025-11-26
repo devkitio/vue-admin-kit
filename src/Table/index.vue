@@ -1,6 +1,6 @@
 <!--
  * @Date: 2025-10-23 13:25:30
- * @LastEditTime: 2025-11-06 16:10:54
+ * @LastEditTime: 2025-11-25 10:53:48
  * @FilePath: /ruoyi-36000Mng/src/components/Table/index.vue
  * @Description: 表格组件
 -->
@@ -9,34 +9,22 @@
   <!-- 表格 -->
   <vxe-grid ref="gridRef" v-bind="gridProps" v-on="gridEventListeners">
     <!-- 父组件传入的命名插槽 -->
-    <template
-      v-for="(slotFn, slotName) in slots"
-      :key="slotName"
-      #[slotName]="slotProps"
-    >
+    <template v-for="(slotFn, slotName) in slots" :key="slotName" v-slot:[slotName]="slotProps">
       <slot :name="slotName" v-bind="slotProps"></slot>
     </template>
     <!-- 左侧按钮 -->
     <template #toolbarButtons>
       <div mb-2 flex gap-4>
         <tableOperation
-          :table-operation-config="
-            tableOperationConfig.filter(
-              (item) => item.fixed && item.fixed == 'left'
-            )
-          "
-          :form-item-size="formItemSize"
+          :tableOperationConfig="tableOperationConfig.filter((item) => item.fixed && item.fixed == 'left')"
+          :formItemSize="formItemSize"
         ></tableOperation>
       </div>
     </template>
     <!-- 右侧工具栏 -->
     <template #toolbarTools>
       <div mb-2>
-        <RightTableToolbar
-          @query-table="getData()"
-          @set-table-height="setTableHeight"
-          @reload-column="reloadColumn"
-        />
+        <RightTableToolbar @query-table="getData()" @setTableHeight="setTableHeight" @reloadColumn="reloadColumn" />
       </div>
     </template>
 
@@ -60,62 +48,26 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, useSlots, inject, onMounted, useAttrs } from "vue";
-import { useUserStore } from "@/shared/hooks/useUserConfig";
-import RightTableToolbar from "./components/RightTableToolbar.vue";
-import type { pageDataType } from "./types";
-import tableOperation from "./components/tableOperation";
-import { useTableConfig } from "./hooks/useTableConfig";
-import { useDictColumns } from "./hooks/useDictColumns";
-import { usePagination } from "./hooks/usePagination";
-import {
-  useGridEventListeners,
-  useGridAttrs,
-} from "./hooks/useGridEventListeners";
-import { useAppStore } from "@/shared/hooks/useAppConfig";
+import { computed, ref, useSlots, inject, onMounted, useAttrs, type Ref } from 'vue';
+import RightTableToolbar from './components/RightTableToolbar.vue';
+import type { pageDataType } from './types';
+import tableOperation from './components/tableOperation';
+import { useTableConfig } from './hooks/useTableConfig';
+import { useDictColumns } from './hooks/useDictColumns';
+import { usePagination } from './hooks/usePagination';
+import { useGridEventListeners, useGridAttrs } from './hooks/useGridEventListeners';
+import { useAppStore } from '@/store/modules/app';
+import { usePermissionCheck } from './hooks/usePermissionCheck';
 
 const appStore = useAppStore();
-const injectedPageData: pageDataType = inject("pageData", null);
-
-// 如果没有注入 pageData，创建默认值（独立使用模式）
-const props = defineProps<{
-  columns?: any[];
-  data?: any[];
-  loading?: boolean;
-}>();
-
-const defaultPageData = computed(() => ({
-  params: { pageNum: 1, pageSize: 15 },
-  total: 0,
-  checkTableData: [],
-  showSearch: true,
-  columnsConfig: props.columns || [],
-  tableOptions: {
-    loading: props.loading || false,
-    columns: props.columns || [],
-    data: props.data || [],
-    border: true,
-    stripe: true,
-    columnConfig: { resizable: true },
-    toolbarConfig: { custom: true },
-  },
-  paginationConfig: {
-    pageSizes: [10, 15, 20, 30, 50, 100],
-    size: "default" as const,
-  },
-}));
-
-const pageData: pageDataType = injectedPageData || defaultPageData.value;
-const searchDataSuccessCallback = inject("searchDataSuccessCallback", null);
+const pageData: pageDataType = inject('pageData');
+const searchDataSuccessCallback = inject('searchDataSuccessCallback');
 const emit = defineEmits<{
-  (event: "checkbox", records: unknown[]): void;
-  (event: "getData"): void;
+  (event: 'checkbox', records: unknown[]): void;
+  (event: 'getData'): void;
   (event: string, ...args: any[]): void;
 }>();
-const formItemSize = inject<"small" | "default" | "large" | "">(
-  "formItemSize",
-  "default"
-);
+const formItemSize = inject<'small' | 'default' | 'large' | ''>('formItemSize');
 
 async function setTableHeight() {
   await appStore.setTableHeight();
@@ -128,45 +80,26 @@ onMounted(async () => {
 
 const slots = useSlots();
 const gridRef = ref();
-const { permissions } = useUserStore();
+const { checkPermission } = usePermissionCheck();
 
-// 权限检查方法
-const checkPermission = (perms?: string[]) => {
-  if (!perms?.length) return true;
-  if (perms.length === 1 && perms[0] === "*:*:*") return true;
-  return permissions.value.some(
-    (permi) => permi === "*:*:*" || perms.includes(permi)
-  );
-};
+// 字典列处理
+const { processedColumns } = useDictColumns(pageData);
 
 // 表格配置
-const { baseTableOptions, finalColumns } = useTableConfig(
-  pageData,
-  checkPermission,
-  formItemSize
-);
-// 字典列处理
-const { applyProcessedColumns } = useDictColumns(pageData);
-// 分页处理
-const { handlePageChange, handleSizeChange, getData } = usePagination(
-  pageData,
-  searchDataSuccessCallback
-);
+const { baseTableOptions, finalColumns } = useTableConfig(pageData, checkPermission, formItemSize, processedColumns);
 
-// 应用字典列处理
-applyProcessedColumns();
+// 分页处理
+const { handlePageChange, handleSizeChange, getData } = usePagination(pageData, searchDataSuccessCallback);
 
 // 表格操作按钮配置
-const tableOperationConfig = computed(
-  () => pageData.tableOptions?.tableOperationConfig ?? []
-);
+const tableOperationConfig = computed(() => pageData.tableOptions?.tableOperationConfig ?? []);
 
 // 表格高度
 const tableOptions = computed(() => {
   return {
     ...baseTableOptions.value,
     columns: finalColumns.value,
-    height: appStore.tableHeight.value as number,
+    height: appStore.tableHeight
   };
 });
 
@@ -174,7 +107,7 @@ const tableOptions = computed(() => {
 function handleCheckboxChange() {
   const $grid = gridRef.value;
   if (!$grid) {
-    console.error("没有获取到表格实例");
+    console.error('没有获取到表格实例');
     return;
   }
 
@@ -182,14 +115,14 @@ function handleCheckboxChange() {
   const selectReserveRecords = $grid.getCheckboxReserveRecords();
   const records = [...selectRecords, ...selectReserveRecords];
   pageData.selectChangeEvent(records);
-  emit("checkbox", records);
+  emit('checkbox', records);
 }
 
 //刷新列配置
 function reloadColumn() {
   const $grid = gridRef.value;
   if (!$grid) {
-    console.error("没有获取到表格实例");
+    console.error('没有获取到表格实例');
     return;
   }
   $grid.reloadColumn();
@@ -199,26 +132,21 @@ const attrs = useAttrs();
 
 // 内部需要拦截的事件，保持现有复选逻辑
 const eventInterceptors: Record<string, (...args: any[]) => void> = {
-  "checkbox-change": () => handleCheckboxChange(),
-  "checkbox-all": () => handleCheckboxChange(),
+  'checkbox-change': () => handleCheckboxChange(),
+  'checkbox-all': () => handleCheckboxChange()
 };
 
 // 透传父组件的非事件属性
 const gridAttrs = useGridAttrs(attrs);
 
 // 合并默认表格配置与透传属性
-const gridProps = computed((): any => ({
+const gridProps = computed(() => ({
   ...tableOptions.value,
-  ...gridAttrs.value,
+  ...gridAttrs.value
 }));
 
 // 事件监听器
-const { gridEventListeners } = useGridEventListeners(
-  attrs,
-  pageData,
-  eventInterceptors,
-  getData
-);
+const { gridEventListeners } = useGridEventListeners(attrs, pageData, eventInterceptors, getData, finalColumns);
 
 defineExpose({ gridRef });
 </script>
@@ -230,5 +158,12 @@ defineExpose({ gridRef });
 
 :deep(.vxe-tools--operate) {
   margin-bottom: 10px;
+}
+</style>
+
+<style>
+:root {
+  --vxe-loading-color: var(--el-color-primary);
+  --vxe-ui-font-primary-color: var(--el-color-primary);
 }
 </style>

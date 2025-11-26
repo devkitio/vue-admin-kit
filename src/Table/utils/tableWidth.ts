@@ -1,27 +1,17 @@
 // 检查元素是否在视口内
 function isInViewport(el: HTMLElement): boolean {
-  if (typeof window === "undefined") return false;
+  if (typeof window === 'undefined') return false;
 
   const rect = el.getBoundingClientRect();
   const vh = window.innerHeight || document.documentElement.clientHeight;
   const vw = window.innerWidth || document.documentElement.clientWidth;
 
-  return (
-    rect.width > 0 &&
-    rect.height > 0 &&
-    rect.bottom > 0 &&
-    rect.right > 0 &&
-    rect.top < vh &&
-    rect.left < vw
-  );
+  return rect.width > 0 && rect.height > 0 && rect.bottom > 0 && rect.right > 0 && rect.top < vh && rect.left < vw;
 }
 
 // 当元素进入视口时执行回调（只触发一次）
-function observeUntilVisible(
-  element: HTMLElement,
-  callback: () => void
-): () => void {
-  if (typeof window === "undefined") return () => {};
+function observeUntilVisible(element: HTMLElement, callback: () => void): () => void {
+  if (typeof window === 'undefined') return () => {};
 
   if (isInViewport(element)) {
     callback();
@@ -29,7 +19,7 @@ function observeUntilVisible(
   }
 
   // 优先使用 IntersectionObserver
-  if ("IntersectionObserver" in window) {
+  if ('IntersectionObserver' in window) {
     const observer = new IntersectionObserver(
       (entries) => {
         if (entries[0]?.isIntersecting) {
@@ -56,20 +46,14 @@ function observeUntilVisible(
 
   const cleanup = () => {
     if (isListening) {
-      win.removeEventListener("scroll", checkVisibility, true);
-      win.removeEventListener("resize", checkVisibility, true);
+      win.removeEventListener('scroll', checkVisibility, true);
+      win.removeEventListener('resize', checkVisibility, true);
       isListening = false;
     }
   };
 
-  win.addEventListener("scroll", checkVisibility, {
-    capture: true,
-    passive: true,
-  });
-  win.addEventListener("resize", checkVisibility, {
-    capture: true,
-    passive: true,
-  });
+  win.addEventListener('scroll', checkVisibility, { capture: true, passive: true });
+  win.addEventListener('resize', checkVisibility, { capture: true, passive: true });
   isListening = true;
   checkVisibility();
 
@@ -78,14 +62,14 @@ function observeUntilVisible(
 
 // 计算表格容器宽度
 function calculateTableWidth(): number {
-  const keepaliveBox = document.getElementById("tab-keepalive-layout-box");
+  const keepaliveBox = document.getElementById('tab-keepalive-layout-box');
   if (keepaliveBox) {
-    const keepaliveSon = document.getElementById("tab-keepalive-layout-son");
+    const keepaliveSon = document.getElementById('tab-keepalive-layout-son');
     const sonWidth = keepaliveSon?.clientWidth ?? 0;
     return Math.max(0, keepaliveBox.clientWidth - sonWidth);
   }
 
-  const appMain = document.getElementById("app-main");
+  const appMain = document.getElementById('app-main');
   return appMain ? Math.max(0, appMain.clientWidth) : 0;
 }
 
@@ -93,16 +77,14 @@ function calculateTableWidth(): number {
 const state = {
   cleanup: null as (() => void) | null,
   resolvers: [] as Array<(width: number) => void>,
-  target: null as HTMLElement | null,
+  target: null as HTMLElement | null
 };
 
 /** 获取表格宽度（等待元素进入视口后测量） */
 export async function getAppTableWidthWhenVisible(): Promise<number> {
-  if (typeof window === "undefined") return 0;
+  if (typeof window === 'undefined') return 0;
 
-  const target =
-    document.getElementById("tab-keepalive-layout-box") ||
-    document.getElementById("app-main");
+  const target = document.getElementById('tab-keepalive-layout-box') || document.getElementById('app-main');
   if (!target) return 0;
 
   if (isInViewport(target)) {
@@ -136,6 +118,6 @@ export async function getAppTableWidthWhenVisible(): Promise<number> {
 
 /** 同步获取表格宽度（不等待视口） */
 export function getAppTableWidth(): number {
-  if (typeof window === "undefined") return 0;
+  if (typeof window === 'undefined') return 0;
   return calculateTableWidth();
 }

@@ -6,9 +6,9 @@
  -->
 
 <script lang="ts" setup name="InputGroup">
-import { computed, inject, onMounted } from "vue";
+import { computed, inject, onMounted } from 'vue';
 
-const formItemSize = inject<"small" | "default" | "large" | "">("formItemSize");
+const formItemSize = inject<'small' | 'default' | 'large' | ''>('formItemSize');
 
 // 定义组件的 props 类型
 interface Props {
@@ -22,27 +22,25 @@ interface Props {
     }>;
   };
   labelWidth?: string;
-  labelPosition?: "left" | "right" | "top";
+  labelPosition?: 'left' | 'right' | 'top';
 }
 
 const props = defineProps<Props>();
 const emit = defineEmits<{
-  "update:modelValue": [value: any[]];
+  'update:modelValue': [value: any[]];
 }>();
 
 // 将对象转换为数组格式的辅助函数
 const convertObjectToArray = (obj: Record<string, any>) => {
   return Object.entries(obj)
     .map(([key, value]) => {
-      const childConfig = props.item.children.find(
-        (child) => child.prop === key
-      );
+      const childConfig = props.item.children.find((child) => child.prop === key);
       return childConfig
         ? {
             prop: key,
             value,
             type: childConfig.type,
-            label: childConfig.label,
+            label: childConfig.label
           }
         : null;
     })
@@ -51,10 +49,13 @@ const convertObjectToArray = (obj: Record<string, any>) => {
 
 // 将数组转换为对象格式的辅助函数
 const convertArrayToObject = (arr: Array<{ prop: string; value: any }>) => {
-  return arr.reduce((acc, item) => {
-    acc[item.prop] = item.value;
-    return acc;
-  }, {} as Record<string, any>);
+  return arr.reduce(
+    (acc, item) => {
+      acc[item.prop] = item.value;
+      return acc;
+    },
+    {} as Record<string, any>
+  );
 };
 
 // 规范化输入数据，确保都是数组格式
@@ -84,8 +85,8 @@ const localFormData = computed({
       }
       return group;
     });
-    emit("update:modelValue", result);
-  },
+    emit('update:modelValue', result);
+  }
 });
 
 // 初始化默认数据
@@ -93,22 +94,25 @@ const initializeDefaultData = () => {
   if (!props.modelValue?.length) {
     const defaultGroup = props.item.children.map((child) => ({
       ...child,
-      value: "",
+      value: ''
     }));
-    emit("update:modelValue", [convertArrayToObject(defaultGroup)]);
+    emit('update:modelValue', [convertArrayToObject(defaultGroup)]);
   }
 };
 
 // 添加新的输入组
 const addNewGroup = () => {
   const currentData = props.modelValue || [];
-  const newGroup = props.item.children.reduce((acc, child) => {
-    acc[child.prop] = "";
-    return acc;
-  }, {} as Record<string, any>);
+  const newGroup = props.item.children.reduce(
+    (acc, child) => {
+      acc[child.prop] = '';
+      return acc;
+    },
+    {} as Record<string, any>
+  );
 
   const updatedData = [...currentData, newGroup];
-  emit("update:modelValue", updatedData);
+  emit('update:modelValue', updatedData);
 };
 
 // 删除指定的输入组
@@ -120,15 +124,11 @@ const removeGroup = (index: number) => {
   }
 
   const updatedData = currentData.filter((_, i) => i !== index);
-  emit("update:modelValue", updatedData);
+  emit('update:modelValue', updatedData);
 };
 
 // 更新特定输入项的值
-const updateItemValue = (
-  groupIndex: number,
-  itemIndex: number,
-  newValue: any
-) => {
+const updateItemValue = (groupIndex: number, itemIndex: number, newValue: any) => {
   const currentData = [...(props.modelValue || [])];
   const normalizedData = normalizeData(currentData);
 
@@ -137,7 +137,7 @@ const updateItemValue = (
 
     // 转换回对象格式并发射事件
     const result = normalizedData.map((group) => convertArrayToObject(group));
-    emit("update:modelValue", result);
+    emit('update:modelValue', result);
   }
 };
 
@@ -160,89 +160,79 @@ onMounted(() => {
     <template v-for="(group, groupIndex) in localFormData" :key="groupIndex">
       <div class="form-group">
         <el-button
-          v-if="localFormData.length > 1"
           type="danger"
           size="default"
           icon="Delete"
           circle
           class="delete-group-btn"
-          title="删除此组"
           @click="removeGroup(groupIndex)"
+          v-if="localFormData.length > 1"
+          title="删除此组"
         />
-        <template v-for="(field, itemIndex) in group" :key="itemIndex">
-          <el-form-item
-            :label="field.label"
-            :prop="`localFormData.${groupIndex}.${itemIndex}.value`"
-          >
+        <template v-for="(item, itemIndex) in group" :key="itemIndex">
+          <el-form-item :label="item.label" :prop="`localFormData.${groupIndex}.${itemIndex}.value`">
             <el-input
-              v-if="field.type === 'input'"
-              :model-value="field.value"
-              :placeholder="`请输入${field.label}`"
+              v-if="item.type === 'input'"
+              :model-value="item.value"
               @input="updateItemValue(groupIndex, itemIndex, $event)"
+              :placeholder="`请输入${item.label}`"
             />
             <el-input
-              v-else-if="field.type === 'textarea'"
+              v-else-if="item.type === 'textarea'"
               type="textarea"
               :rows="3"
-              :model-value="field.value"
-              :placeholder="`请输入${field.label}`"
+              :model-value="item.value"
               @input="updateItemValue(groupIndex, itemIndex, $event)"
+              :placeholder="`请输入${item.label}`"
             />
           </el-form-item>
         </template>
       </div>
-      <div v-if="groupIndex === localFormData.length - 1" class="group-actions">
-        <el-button
-          type="primary"
-          :size="formItemSize"
-          icon="Plus"
-          @click="addNewGroup"
-        >
-          添加
-        </el-button>
+      <div class="group-actions" v-if="groupIndex === localFormData.length - 1">
+        <el-button type="primary" :size="formItemSize" icon="Plus" @click="addNewGroup"> 添加 </el-button>
       </div>
     </template>
   </el-form>
 </template>
 
-<style lang="scss" scoped>
+<style scoped>
 .form-group {
   position: relative;
   border: 1px solid #e4e7ed;
   border-radius: 6px;
   padding: 16px;
   margin-bottom: 16px;
+}
 
-  .delete-group-btn {
-    position: absolute;
-    top: -12px;
-    right: -12px;
-    z-index: 10;
-    opacity: 0.8;
-    transition: opacity 0.3s ease;
-    font-size: 16px;
+.form-group .delete-group-btn {
+  position: absolute;
+  top: -12px;
+  right: -12px;
+  z-index: 10;
+  opacity: 0.8;
+  transition: opacity 0.3s ease;
+  font-size: 16px;
+}
 
-    &:hover {
-      opacity: 1;
-    }
-  }
+.form-group .delete-group-btn:hover {
+  opacity: 1;
+}
 
-  .el-form-item {
-    margin-bottom: 18px;
+.form-group .el-form-item {
+  margin-bottom: 18px;
+}
 
-    &:last-child {
-      margin-bottom: 0;
-    }
-  }
+.form-group .el-form-item:last-child {
+  margin-bottom: 0;
 }
 
 .group-actions {
   margin-top: 16px;
   margin-bottom: 16px;
   text-align: center;
+}
 
-  .el-button {
-    margin: 0 8px;
-  }
+.group-actions .el-button {
+  margin: 0 8px;
 }
 </style>

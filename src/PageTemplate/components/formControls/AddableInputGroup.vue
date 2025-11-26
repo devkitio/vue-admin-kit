@@ -12,11 +12,11 @@
         <el-input
           class="flex-1"
           :model-value="item"
+          @update:model-value="updateValue(index, $event)"
           :placeholder="placeholder"
           clearable
-          :size="formItemSize || ''"
-          @update:model-value="updateValue(index, $event)"
           @keyup.enter="emit('enter')"
+          :size="formItemSize || ''"
         />
         <el-button v-if="displayItems.length > minItemCount" link type="danger" :size="formItemSize || ''" @click="removeValue(index)">
           删除

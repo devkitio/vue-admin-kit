@@ -1,13 +1,6 @@
-<!--
- * @Date: 2025-11-11 09:03:20
- * @LastEditTime: 2025-11-11 09:46:48
- * @FilePath: /ruoyi/PageTemplate/src/PageTemplate/components/dialogs/FileListDialog.vue
- * @Description: 文件列表弹窗
--->
 <script lang="ts" setup name="FileListDialog">
-import { ref, computed } from "vue";
-const props = defineProps(["modelValue", "fileList", "tablecolumnList"]);
-const emit = defineEmits(["update:modelValue"]);
+const props = defineProps(['modelValue', 'fileList', 'tablecolumnList']);
+const emit = defineEmits(['update:modelValue']);
 const innerValue = ref(false);
 
 const show = computed({
@@ -16,11 +9,11 @@ const show = computed({
   },
   set: (val) => {
     if (props.modelValue !== undefined) {
-      emit("update:modelValue", val);
+      emit('update:modelValue', val);
     } else {
       innerValue.value = val;
     }
-  },
+  }
 });
 
 function open() {
@@ -33,9 +26,7 @@ function close() {
 // 判断是否为可预览图片
 const isPreviewableImage = (fileName?: string) => {
   if (!fileName) return false;
-  return [".png", ".jpg", ".jpeg", ".gif", ".bmp", ".webp"].some((ext) =>
-    fileName.toLowerCase().endsWith(ext)
-  );
+  return ['.png', '.jpg', '.jpeg', '.gif', '.bmp', '.webp'].some((ext) => fileName.toLowerCase().endsWith(ext));
 };
 
 // 关闭文件弹窗
@@ -43,22 +34,17 @@ const closeDialog = () => {};
 
 // 执行文件下载
 const handleDownload = (row: Record<string, unknown>) => {
-  if (typeof document === "undefined") return;
+  if (typeof document === 'undefined') return;
 
-  const url = typeof row.url === "string" ? row.url : "";
+  const url = typeof row.url === 'string' ? row.url : '';
   if (!url) return;
 
-  const link = document.createElement("a");
+  const link = document.createElement('a');
   link.href = url;
-  link.target = "_blank";
-  link.rel = "noopener noreferrer";
+  link.target = '_blank';
+  link.rel = 'noopener noreferrer';
 
-  const target =
-    typeof row.originalName === "string"
-      ? row.originalName
-      : typeof row.name === "string"
-      ? row.name
-      : "";
+  const target = typeof row.originalName === 'string' ? row.originalName : typeof row.name === 'string' ? row.name : '';
   if (target) {
     link.download = target;
   }
@@ -70,7 +56,7 @@ const handleDownload = (row: Record<string, unknown>) => {
 
 defineExpose({
   open,
-  close,
+  close
 });
 </script>
 
@@ -78,19 +64,10 @@ defineExpose({
   <div>
     <el-dialog v-model="show" title="文件列表" @close="closeDialog">
       <el-table :data="fileList" style="width: 100%">
-        <el-table-column
-          prop="preview"
-          label="缩略图"
-          width="180"
-          align="center"
-        >
+        <el-table-column prop="preview" label="缩略图" width="180" align="center">
           <template #default="{ row }">
             <img
-              v-if="
-                isPreviewableImage(
-                  String(row?.originalName || row?.name || '')
-                ) && row?.url
-              "
+              v-if="isPreviewableImage(String(row?.originalName || row?.name || '')) && row?.url"
               :src="row.url"
               alt="图片预览"
               style="width: 100px; height: auto"
@@ -99,19 +76,11 @@ defineExpose({
           </template>
         </el-table-column>
         <el-table-column prop="originalName" label="文件名" align="center" />
-        <el-table-column
-          v-for="(item, index) in tablecolumnList"
-          :key="index"
-          :prop="item.value"
-          :label="item.name"
-          align="center"
-        />
+        <el-table-column v-for="(item, index) in tablecolumnList" :key="index" :prop="item.value" :label="item.name" align="center" />
 
         <el-table-column prop="action" label="操作" align="center">
           <template #default="{ row }">
-            <el-button link type="primary" @click="handleDownload(row)"
-              >下 载</el-button
-            >
+            <el-button link type="primary" @click="handleDownload(row)">下 载</el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -125,4 +94,4 @@ defineExpose({
   </div>
 </template>
 
-<style lang="scss" scoped></style>
+<style scoped></style>

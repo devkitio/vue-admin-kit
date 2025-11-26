@@ -5,8 +5,8 @@
  * @Description: 表格类型定义
  */
 import { VxeGridProps } from 'vxe-table';
-import { SearchConfigItem, FormConfigItem, type ColumnConfigItem } from '@/PageTemplate/types/index';
-import { ConfigOptions } from '@/shared/hooks/usePage';
+import { SearchConfigItem, FormConfigItem, type ColumnConfigItem } from '@/components/PageTemplate/types/index';
+import { ConfigOptions } from '@/hooks/usePage';
 
 /**
  * 表格列（精简）

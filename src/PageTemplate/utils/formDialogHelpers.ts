@@ -6,7 +6,6 @@
  */
 import type { ComputedRef, Ref, Slots } from 'vue';
 import type { FormDialogConfigItem } from '../types/index';
-import { normalizePath, resolvePlaceholder } from './dynamicField';
 
 /**
  * 表单数据 Ref 类型
@@ -23,11 +22,33 @@ export function formatWidth(width: string | number): string {
 }
 
 /**
+ * 根据表单项类型生成默认占位文案
+ * @param item 表单配置项
+ */
+export function getPlaceholder(item: FormDialogConfigItem): string {
+  switch (item.type) {
+    case 'input':
+      return `请输入${item.label}`;
+    case 'select':
+      return `请选择${item.label}`;
+    case 'date':
+      return `请选择${item.label}`;
+    case 'upload':
+      return `请上传${item.label}`;
+    default:
+      return `请输入${item.label}`;
+  }
+}
+
+/**
  * 生成组件绑定的 props 与事件
  * @param options.formData 表单数据 Ref
  * @param options.isEdit 是否编辑态
  */
 export function createComponentBindings(options: { formData: FormDataRef; isEdit: Ref<boolean> }) {
+  // 兼容 a 或 a.b（点号路径）与 a[0].b（括号转点）
+  const normalizePath = (path: string) => path.replace(/\[(\w+)\]/g, '.$1');
+
   const getFormFieldValue = (item: FormDialogConfigItem) => {
     if (!item.prop) return undefined;
 
@@ -38,7 +59,7 @@ export function createComponentBindings(options: { formData: FormDataRef; isEdit
 
   const getComponentProps = (item: FormDialogConfigItem) => ({
     modelValue: getFormFieldValue(item),
-    placeholder: resolvePlaceholder(item),
+    placeholder: item.placeholder || getPlaceholder(item),
     disabled: item.disabled || (options.isEdit.value && item.editDisabled),
     options: 'options' in item && item.options ? item.options : [],
     item,

@@ -6,7 +6,7 @@
 -->
 <script lang="ts" setup name="HorizontalFormDialog">
 import { onBeforeUpdate, onUnmounted } from 'vue';
-import type { FormDialogConfigItem } from '@/PageTemplate/types';
+import type { FormDialogConfigItem } from '@/components/PageTemplate/types';
 
 /**
  * - 渲染来自 FormDialog 的数据驱动表单项（水平布局）
@@ -57,10 +57,10 @@ const internalRegisterUploadRef = (el: any | null) => {
         <component
           :is="getComponent(item.type)"
           v-bind="getComponentProps(item)"
-          :ref="internalRegisterUploadRef"
+          v-on="getComponentEvents(item)"
           :label-width="labelWidth"
           :label-position="labelPosition"
-          v-on="getComponentEvents(item)"
+          :ref="internalRegisterUploadRef"
         />
       </template>
 
@@ -70,10 +70,10 @@ const internalRegisterUploadRef = (el: any | null) => {
           <component
             :is="getComponent(item.type)"
             v-bind="getComponentProps(item)"
+            v-on="getComponentEvents(item)"
             :label-width="labelWidth"
             :label-position="labelPosition"
-            v-on="getComponentEvents(item)"
-            @get-local-data="handleGetLocalData"
+            @getLocalData="handleGetLocalData"
           />
         </el-col>
       </template>
@@ -84,9 +84,9 @@ const internalRegisterUploadRef = (el: any | null) => {
           <component
             :is="getComponent(item.type)"
             v-bind="getComponentProps(item)"
+            v-on="getComponentEvents(item)"
             :label-width="labelWidth"
             :label-position="labelPosition"
-            v-on="getComponentEvents(item)"
           />
         </el-col>
       </template>
@@ -99,7 +99,7 @@ const internalRegisterUploadRef = (el: any | null) => {
               :is="getComponent(item.type)"
               v-bind="getComponentProps(item)"
               v-on="getComponentEvents(item)"
-              @get-local-data="handleGetLocalData"
+              @getLocalData="handleGetLocalData"
             />
           </el-form-item>
         </el-col>
@@ -108,4 +108,4 @@ const internalRegisterUploadRef = (el: any | null) => {
   </el-row>
 </template>
 
-<style lang="scss" scoped></style>
+<style scoped></style>

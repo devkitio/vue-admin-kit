@@ -1,27 +1,22 @@
 <!--
  * @Date: 2025-10-24 16:05:26
- * @LastEditTime: 2025-10-27 16:57:49
- * @FilePath: /ruoyi-36000Mng/src/components/PageTemplate/components/UploadCard.vue
+ * @LastEditTime: 2025-11-26 15:01:19
+ * @FilePath: /ruoyi/PageTemplate/src/PageTemplate/components/formControls/UploadCard.vue
  * @Description: 上传卡片
 -->
 <script lang="ts" setup name="upload">
-import { ref, computed, inject } from "vue";
 import { ElMessage, ElMessageBox } from "element-plus";
-import { defaultOssApi } from "@/shared/types/api";
-import { usePageTemplateConfig } from "@/PageTemplate/config";
+import { uploadOss, delOss } from "@/api/views/system/oss";
+import {
+  ref,
+  inject,
+  computed,
+  reactive,
+  withDefaults,
+  defineExpose,
+} from "vue";
 
 import type { UploadUserFile } from "element-plus";
-
-const pageTemplateConfig = usePageTemplateConfig();
-// 使用默认的 OSS API（可通过 provide 注入自定义实现）
-const uploadOss = inject(
-  "uploadOss",
-  pageTemplateConfig.dependencies.oss?.uploadOss || defaultOssApi.uploadOss
-);
-const delOss = inject(
-  "delOss",
-  pageTemplateConfig.dependencies.oss?.delOss || defaultOssApi.delOss
-);
 
 type UploadFileItem = UploadUserFile & {
   bizType?: string;
@@ -161,7 +156,7 @@ function dataURItoBlob(dataURI) {
 }
 
 // 上传前校验与可选图片压缩
-function beforeUpload(config) {
+function beforeUpload(item) {
   return (file): Promise<File> | boolean => {
     const fileType = file.type;
     // 图片类型
@@ -171,7 +166,7 @@ function beforeUpload(config) {
         ElMessage.error("上传图片大小不能超过 10MB!");
         return false;
       }
-      if (!config.compress) return true;
+      if (!item.compress) return true;
       return new Promise<File>((resolve, reject) => {
         const originalUid = (file as any).uid;
         const image = new Image();
@@ -203,26 +198,23 @@ function beforeUpload(config) {
 }
 
 // 自定义上传逻辑：调用后端 OSS 接口并维护本地状态
-function customUpload(config) {
-  return async ({ file, onProgress: _onProgress, onSuccess, onError }) => {
+function customUpload(item) {
+  return async ({ file, onProgress, onSuccess, onError }) => {
     try {
       const formData = new FormData();
 
       formData.append("files", file);
-      formData.append("bizType", config.bizType); // 业务类型
+      formData.append("bizType", item.bizType); // 业务类型
 
       // 如果有额外的data参数，也添加到FormData中
-      if (config.data) {
-        Object.keys(config.data).forEach((key) => {
-          formData.append(key, config.data[key]);
+      if (item.data) {
+        Object.keys(item.data).forEach((key) => {
+          formData.append(key, item.data[key]);
         });
       }
       const response = await uploadOss(formData);
       onSuccess(response, file);
-      const bizFileList = ensureBizTypeList(
-        localFormData.value,
-        config.bizType
-      );
+      const bizFileList = ensureBizTypeList(localFormData.value, item.bizType);
       bizFileList.push({
         name: file.name,
         url: response.data[0].url,
@@ -399,9 +391,9 @@ function setFileList(fileList) {
 }
 
 // 下载文件：在当前业务类型中定位 URL
-function handleDownload(file, config) {
-  const url = localFormData.value[config.bizType]?.find(
-    (entry) => entry.uid === file.uid
+function handleDownload(file, index, item) {
+  const url = localFormData.value[item.bizType]?.find(
+    (item) => item.uid === file.uid
   )?.url;
   if (url) {
     window.open(url, "_blank");
@@ -410,7 +402,7 @@ function handleDownload(file, config) {
   }
 }
 // 移除文件：同步组件状态与 OSS 删除
-async function handleRemove(file, config) {
+async function handleRemove(file, index, item) {
   const confim = await ElMessageBox.confirm("确定要删除该文件吗？", "提示", {
     confirmButtonText: "确定",
     cancelButtonText: "取消",
@@ -420,9 +412,9 @@ async function handleRemove(file, config) {
     return;
   }
 
-  const uploadInstance = uploadRef.value[config.bizType];
+  const uploadInstance = uploadRef.value[item.bizType];
   if (!uploadInstance) {
-    console.error(`未找到bizType上传组件 ${config.bizType}`);
+    console.error(`未找到bizType上传组件 ${item.bizType}`);
     ElMessage.error("上传组件未找到");
     return;
   }
@@ -431,7 +423,7 @@ async function handleRemove(file, config) {
     uploadInstance.handleRemove(file);
 
     // 同步移除本地表单数据
-    const bizFileList = localFormData.value[config.bizType];
+    const bizFileList = localFormData.value[item.bizType];
     if (Array.isArray(bizFileList)) {
       const targetIndex = bizFileList.findIndex(
         (bizFile) => bizFile.uid === file.uid
@@ -459,8 +451,8 @@ async function handleRemove(file, config) {
 }
 
 // 删除文件前的处理（保留原逻辑，默认允许）
-function beforeRemove(_config) {
-  return async (_file, _fileList) => {
+function beforeRemove(item) {
+  return async (file, fileList) => {
     // // 如果文件还在上传中，不允许删除
     // if (file.status === 'uploading') {
     //   ElMessage.warning('文件正在上传中，请稍后再试');
@@ -485,8 +477,8 @@ function beforeRemove(_config) {
 }
 
 // 上传列表发生变化时更新本地缓存
-function onChange(file, fileList, config) {
-  localFormData.value[config.bizType] = fileList;
+function onChange(file, fileList, item) {
+  localFormData.value[item.bizType] = fileList;
 }
 
 defineExpose({
@@ -520,45 +512,45 @@ defineExpose({
   >
     <el-row :gutter="40">
       <template
-        v-for="(config, configIndex) in props.item.uploadConfigList"
-        :key="configIndex"
+        v-for="(item, index) in props.item.uploadConfigList"
+        :key="index"
       >
-        <el-col :span="config.span || 12">
+        <el-col :span="item.span || 12">
           <el-form-item
-            :label="config.label"
-            :prop="config.bizType"
-            :required="config.required"
+            :label="item.label"
+            :prop="item.bizType"
+            :required="item.required"
           >
             <el-upload
-              :ref="(el) => setUploadRef(el, config.bizType)"
+              :ref="(el) => setUploadRef(el, item.bizType)"
               class="w-full"
               drag
-              :multiple="config.multiple || true"
-              :data="config.data"
-              :accept="config.accept"
-              :on-preview="config.onPreview"
-              :on-remove="config.onRemove"
-              :on-success="config.onSuccess"
-              :on-error="config.onError"
-              :on-progress="config.onProgress"
-              :on-change="(file, fileList) => onChange(file, fileList, config)"
-              :on-exceed="config.onExceed"
-              :before-upload="beforeUpload(config)"
-              :before-remove="beforeRemove(config)"
-              :file-list="localFormData[config.bizType]"
-              :auto-upload="false"
-              :disabled="config.disabled"
-              :limit="config.limit"
-              :list-type="config.listType || 'text'"
-              :http-request="customUpload(config)"
+              :multiple="item.multiple || true"
+              :data="item.data"
+              :accept="item.accept"
+              :onPreview="item.onPreview"
+              :onRemove="item.onRemove"
+              :onSuccess="item.onSuccess"
+              :onError="item.onError"
+              :onProgress="item.onProgress"
+              :onChange="(file, fileList) => onChange(file, fileList, item)"
+              :onExceed="item.onExceed"
+              :beforeUpload="beforeUpload(item)"
+              :beforeRemove="beforeRemove(item)"
+              :file-list="localFormData[item.bizType]"
+              :autoUpload="false"
+              :disabled="item.disabled"
+              :limit="item.limit"
+              :list-type="item.listType || 'text'"
+              :http-request="customUpload(item)"
             >
               <el-icon class="el-icon--upload"><upload-filled /></el-icon>
               <div class="el-upload__text">
                 将文件拖放到此处或<em>点击上传</em>
               </div>
-              <div class="el-upload__tip">支持上传{{ config.accept }}文件</div>
+              <div class="el-upload__tip">支持上传{{ item.accept }}文件</div>
 
-              <template #file="{ file }">
+              <template #file="{ file, index }">
                 <div class="flex items-center justify-between w-full px-2">
                   <div>{{ file.name }}</div>
                   <div>
@@ -566,14 +558,14 @@ defineExpose({
                       size="small"
                       type="primary"
                       link
-                      @click="handleDownload(file, config)"
+                      @click="handleDownload(file, index, item)"
                       >下载</el-button
                     >
                     <el-button
                       size="small"
                       type="danger"
                       link
-                      @click="handleRemove(file, config)"
+                      @click="handleRemove(file, index, item)"
                       >移除</el-button
                     >
                   </div>
@@ -587,4 +579,4 @@ defineExpose({
   </el-form>
 </template>
 
-<style lang="scss" scoped></style>
+<style scoped></style>

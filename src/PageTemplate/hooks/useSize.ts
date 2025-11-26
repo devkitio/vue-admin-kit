@@ -4,13 +4,17 @@
  * @FilePath: /ruoyi-36000Mng/src/components/PageTemplate/utils/useSize.ts
  * @Description: 响应式尺寸钩子
  */
-import { computed } from "vue";
-import { useScreenSizeStore } from "@/shared/hooks/useScreenSizeConfig";
+import { computed } from 'vue';
+import { useAppStore } from '@/store/modules/app';
 
 export function useSize() {
-  const screenSizeStore = useScreenSizeStore();
+  const appStore = useAppStore();
   const formItemSize = computed(() => {
-    return screenSizeStore.formItemSize.value;
+    const size = appStore.size?.value || 'default';
+    if (size === 'large' || size === 'small' || size === 'default') {
+      return size;
+    }
+    return 'default';
   });
   return { formItemSize };
 }

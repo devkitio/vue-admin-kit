@@ -4,37 +4,38 @@
  * @FilePath: /ruoyi-36000Mng/src/components/Table/hooks/useDictColumns.ts
  * @Description: 基于字典配置的表格列渲染与过滤增强
  */
-import { computed, h, watch, ref } from "vue";
-import DictHelper from "@/PageTemplate/components/helpers/DictHelper.vue";
-import type { ColumnConfigItem } from "@/PageTemplate/types/index";
-import type { pageDataType } from "../types";
-import { preloadDictionaries, useDictReactive } from "@/shared/utils/dict";
-import type { DictDataOption } from "@/shared/types/dict";
-import { useDictStore } from "@/shared/utils/dict";
+import { computed, h, ref, watch } from 'vue';
+import { DictHelper } from '@/PageTemplate';
+import type { ColumnConfigItem } from '@/components/PageTemplate/types/index';
+import type { pageDataType } from '../types';
+import { preloadDictionaries, useDictReactive } from '@/shared/utils/dict';
+import type { DictDataOption } from '@/types/dict';
+import { useDictStore } from '@/shared/hooks/useDictStore';
 
 /**
  * 字典列增强：字典渲染与筛选，随加载同步
- * @param pageData 页面数据（读 columnsConfig，写 tableOptions.columns）
+ * @param pageData 页面数据（读 tableOptions.columns 或 columnsConfig）
  */
 export function useDictColumns(pageData: pageDataType) {
-  // 如果 pageData 为空，返回空处理
-  if (!pageData) {
-    return {
-      enhancedColumns: computed(() => []),
-      reloadDictColumns: () => {},
-    };
-  }
-
   // 渲染器缓存
   type CellRenderer = (arg: { row: any }) => any;
   const dictComponentCache = new Map<string, CellRenderer>();
 
+  // 统一获取列配置源（优先取 tableOptions.columns，支持动态列；兜底 columnsConfig）
+  const rawColumns = computed<ColumnConfigItem[]>(() => {
+    const dynamicCols = pageData.tableOptions?.columns;
+    if (Array.isArray(dynamicCols) && dynamicCols.length > 0) {
+      return dynamicCols as ColumnConfigItem[];
+    }
+    return (pageData.columnsConfig as ColumnConfigItem[]) || [];
+  });
+
   // 收集所需字典类型（响应式）
   const uniqueDictTypes = computed<string[]>(() => {
-    const cols = (pageData.columnsConfig as ColumnConfigItem[]) || [];
+    const cols = rawColumns.value;
     const set = new Set<string>();
     cols.forEach((col) => {
-      if (!col || typeof col !== "object") return;
+      if (!col || typeof col !== 'object') return;
       if (col.dictType) set.add(String(col.dictType));
       if (col.filtersDictType) set.add(String(col.filtersDictType));
     });
@@ -66,15 +67,12 @@ export function useDictColumns(pageData: pageDataType) {
   const { dictData } = useDictReactive(...initialTypes);
   const dictDataMap = computed<Record<string, DictDataOption[]>>(() => {
     // 仅作依赖锚点
-    const raw = (
-      dictData as unknown as { value: Record<string, DictDataOption[]> }
-    ).value;
+    const raw = (dictData as unknown as { value: Record<string, DictDataOption[]> }).value;
     return raw || {};
   });
 
   // 缓存 key
-  const getDictCacheKey = (column: ColumnConfigItem) =>
-    `${column.field}-${column.dictType}-${column.displayType || "text"}`;
+  const getDictCacheKey = (column: ColumnConfigItem) => `${column.field}-${column.dictType}-${column.displayType || 'text'}`;
 
   // 创建并缓存字典渲染函数
   const createCachedDictRenderer = (column: ColumnConfigItem): CellRenderer => {
@@ -84,7 +82,7 @@ export function useDictColumns(pageData: pageDataType) {
         h(DictHelper, {
           dictType: column.dictType,
           value: row?.[column.field!],
-          displayType: (column.displayType as any) || "text",
+          displayType: (column.displayType as any) || 'text'
         });
       dictComponentCache.set(cacheKey, renderer);
     }
@@ -93,15 +91,10 @@ export function useDictColumns(pageData: pageDataType) {
 
   // 构建筛选项（随字典变化）
   const dictStore = useDictStore();
-  const buildFilterOptionsFromDict = (
-    dictType: string
-  ): { label: string; value: string | number }[] => {
+  const buildFilterOptionsFromDict = (dictType: string): { label: string; value: string | number }[] => {
     // 优先响应式数据
     const reactiveList = dictDataMap.value?.[dictType];
-    const list =
-      reactiveList && reactiveList.length > 0
-        ? reactiveList
-        : dictStore.getDict(dictType) || [];
+    const list = reactiveList && reactiveList.length > 0 ? reactiveList : dictStore.getDict(dictType) || [];
     return list.map((d) => ({ label: d.label, value: d.value }));
   };
 
@@ -111,9 +104,7 @@ export function useDictColumns(pageData: pageDataType) {
 
     // 注入字典渲染（未自定义时）
     if (processedColumn.field && processedColumn.dictType) {
-      const prevSlots = processedColumn.slots
-        ? { ...processedColumn.slots }
-        : {};
+      const prevSlots = processedColumn.slots ? { ...processedColumn.slots } : {};
       if (!prevSlots.default) {
         prevSlots.default = createCachedDictRenderer(processedColumn);
       }
@@ -122,13 +113,9 @@ export function useDictColumns(pageData: pageDataType) {
 
     // 注入 filters（未自定义时）
     if (processedColumn.filtersDictType) {
-      const hasCustomFilters =
-        Array.isArray(processedColumn.filters) &&
-        processedColumn.filters.length > 0;
+      const hasCustomFilters = Array.isArray(processedColumn.filters) && processedColumn.filters.length > 0;
       if (!hasCustomFilters) {
-        processedColumn.filters = buildFilterOptionsFromDict(
-          processedColumn.filtersDictType
-        ) as any;
+        processedColumn.filters = buildFilterOptionsFromDict(processedColumn.filtersDictType) as any;
       }
     }
     return processedColumn;
@@ -138,29 +125,12 @@ export function useDictColumns(pageData: pageDataType) {
   const processedColumns = computed<ColumnConfigItem[]>(() => {
     // 依赖 tick 以触发重算
     void dictRefreshTick.value;
-    if (!pageData.columnsConfig?.length) return [];
-    return (pageData.columnsConfig as ColumnConfigItem[]).map((col) =>
-      enhanceColumn(col)
-    );
+    const cols = rawColumns.value;
+    if (!cols.length) return [];
+    return cols.map((col) => enhanceColumn(col));
   });
 
-  // 同步到 pageData
-  let stopSyncColumns: (() => void) | null = null;
-  const applyProcessedColumns = () => {
-    if (stopSyncColumns) return; // 避免重复注册
-    stopSyncColumns = watch(
-      processedColumns,
-      (val) => {
-        if (pageData.tableOptions) {
-          pageData.tableOptions.columns = val as any;
-        }
-      },
-      { immediate: true }
-    );
-  };
-
   return {
-    processedColumns,
-    applyProcessedColumns,
+    processedColumns
   };
 }

@@ -1,18 +1,18 @@
 <!--
  * @Date: 2025-10-23 13:25:30
- * @LastEditTime: 2025-11-25 14:49:00
+ * @LastEditTime: 2025-11-26 15:04:12
  * @FilePath: /ruoyi/PageTemplate/src/PageTemplate/components/search/SearchForm.vue
  * @Description: 搜索表单组件
 -->
 <template>
-  <div v-show="pageData.showSearch" class="search-form">
+  <div class="search-form" v-show="pageData.showSearch">
     <!-- <el-card shadow="hover"> -->
     <slot name="search">
       <!-- 数据驱动搜索 -->
       <template v-if="searchConfig?.length">
         <div flex gap-5 pb-3>
           <div flex-1>
-            <el-row :gutter="searchOptions?.gutter || 40">
+            <el-row :gutter="searchOptions.gutter || 40">
               <el-col
                 v-for="(item, index) in primarySearchItems"
                 :key="item.prop ?? index"
@@ -22,7 +22,7 @@
                   <div
                     :style="{
                       width: formatLabelWidth(
-                        searchOptions?.labelWidth || '120px'
+                        searchOptions.labelWidth || '120px'
                       ),
                     }"
                     text-3.5
@@ -39,7 +39,7 @@
             </el-row>
           </div>
 
-          <div id="search-form-el" flex items-center>
+          <div flex items-center id="search-form-el">
             <el-button
               :size="formItemSize"
               type="primary"
@@ -51,30 +51,30 @@
               >重置</el-button
             >
             <div
-              v-if="extraSearchItems.length"
               flex
               items-center
               justify-center
               cursor-pointer
               ml-6
               w-15
+              v-if="extraSearchItems.length"
               class="text-[#F59A23]"
               @click="moreSearch"
             >
               <span text-3.6>{{ !showMoreSearch ? "展开" : "收起" }}</span>
               <el-icon
-                v-if="showMoreSearch"
                 style="margin-left: 6px"
                 color="#F59A23"
                 size="16"
+                v-if="showMoreSearch"
               >
                 <ArrowUpBold />
               </el-icon>
               <el-icon
-                v-else
                 style="margin-left: 6px"
                 color="#F59A23"
                 size="16"
+                v-else
               >
                 <ArrowDownBold />
               </el-icon>
@@ -82,20 +82,20 @@
           </div>
         </div>
         <div
-          v-if="extraSearchItems.length"
-          v-show="showMoreSearch"
           flex
           gap-5
           mt-1
+          v-if="extraSearchItems.length"
+          v-show="showMoreSearch"
           class="expand-content"
         >
           <div flex-1>
             <el-row :gutter="searchOptions.gutter || 40">
               <el-col
-                v-for="(item, index) in extraSearchItems"
-                :key="item.prop ?? index"
                 flex
                 items-center
+                v-for="(item, index) in extraSearchItems"
+                :key="item.prop ?? index"
                 :span="item.span || 8"
               >
                 <div flex w-full items-center pb-3>
@@ -127,16 +127,12 @@
 </template>
 
 <script lang="ts" setup>
-import { ref, inject, computed, onMounted, nextTick, watch } from "vue";
+import { ref, inject, computed, onMounted,nextTick } from "vue";
 import type { pageDataType } from "@/Table/types";
 import type { SearchConfigItem } from "../../types/index";
 import { getComponent } from "../../utils/componentMap";
 import { ConfigOptions } from "@/shared/hooks/usePage";
 import { useAppStore } from "@/store/modules/app";
-import {
-  createFieldAccessor,
-  resolvePlaceholder,
-} from "../../utils/dynamicField";
 
 const appStore = useAppStore();
 
@@ -159,26 +155,26 @@ onMounted(async () => {
   searchButtonElWidth.value = searchButtonWidth;
 });
 
-const fieldAccessor = createFieldAccessor(() => pageData?.params);
-
-if (import.meta.env.DEV) {
-  watch(
-    () => props.searchConfig,
-    (config) => {
-      config?.forEach((item, index) => {
-        if (!item.prop && item.type !== "line") {
-          console.warn(
-            `[PageTemplate][SearchForm] 第 ${
-              index + 1
-            } 项缺少 prop 字段，将无法实现双向绑定。`,
-            item
-          );
-        }
-      });
-    },
-    { immediate: true, deep: true }
+// 兼容点号路径与括号路径：如 a.b 或 a[0].b
+const normalizePath = (path: string) => path.replace(/\[(\w+)\]/g, ".$1");
+const getByPath = (obj: any, path?: string) => {
+  if (!obj || !path) return undefined;
+  const keys = normalizePath(path).split(".").filter(Boolean);
+  return keys.reduce(
+    (prev, key) => (prev == null ? undefined : prev[key]),
+    obj
   );
-}
+};
+const setByPath = (obj: any, path: string, value: any) => {
+  const keys = normalizePath(path).split(".").filter(Boolean);
+  let cur = obj;
+  for (let i = 0; i < keys.length - 1; i++) {
+    const k = keys[i];
+    if (cur[k] == null || typeof cur[k] !== "object") cur[k] = {};
+    cur = cur[k];
+  }
+  cur[keys[keys.length - 1]] = value;
+};
 
 // 判断是否显示
 function isShowSearchItem(item: SearchConfigItem) {
@@ -199,7 +195,7 @@ const visibleSearchItems = computed(() => {
 const primarySearchItems = computed(() => {
   const array = [];
   let cont = 0;
-  visibleSearchItems.value.forEach((item) => {
+  visibleSearchItems.value.forEach((item, index) => {
     if (cont < 24) {
       cont += item.span || 8;
       array.push(item);
@@ -220,21 +216,49 @@ const formatLabelWidth = (width: string | number): string => {
 };
 
 // 获取组件属性
-const getComponentProps = (item: SearchConfigItem) => ({
-  modelValue: item.prop ? fieldAccessor.get(item.prop as string) ?? "" : "",
-  placeholder: resolvePlaceholder(item),
-  options: "options" in item && item.options ? item.options : [],
-  item,
-});
+const getComponentProps = (item: SearchConfigItem) => {
+  const baseProps = {
+    modelValue: getSelectValue(item),
+    placeholder: getComponentPlaceholder(item),
+    options: "options" in item && item.options ? item.options : [],
+    item,
+  };
+
+  return baseProps;
+};
 
 // 获取组件事件
 const getComponentEvents = (item: SearchConfigItem) => {
   return {
     "update:modelValue": (value: any) => {
-      if (!pageData?.params || !item.prop) return;
-      fieldAccessor.set(item.prop as string, value);
+      if (!pageData?.params) return;
+      if (!item.prop) return;
+      setByPath(pageData.params, item.prop as string, value);
     },
   };
+};
+
+// 获取组件占位符
+const getComponentPlaceholder = (item: SearchConfigItem) => {
+  if (item.placeholder) {
+    return item.placeholder;
+  }
+  switch (item.type) {
+    case "select":
+      return `请选择${item.label}`;
+    case "date":
+      return `请选择${item.label}`;
+    default:
+      return `请输入${item.label}`;
+  }
+};
+
+// 获取表单值
+const getSelectValue = (item: SearchConfigItem) => {
+  if (!pageData?.params) return "";
+  if (!item.prop) return "";
+  const val = getByPath(pageData.params, item.prop as string);
+  return val ?? "";
 };
 
 // 搜索

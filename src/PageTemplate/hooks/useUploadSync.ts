@@ -5,9 +5,9 @@
  * @Description: 上传组件与表单数据同步 Hook
  */
 
-import { computed, nextTick, ref } from "vue";
-import type { Ref } from "vue";
-import type { FormDialogConfigItem, UploadComponent } from "../types/index";
+import { computed, nextTick, ref } from 'vue';
+import type { Ref } from 'vue';
+import type { FormDialogConfigItem, UploadComponent } from '../types/index';
 
 /** 上传文件项类型（按需携带 ossId/uid/url/name 等标识字段）*/
 type UploadFileItem = Record<string, any>;
@@ -34,13 +34,7 @@ interface UseUploadSyncOptions {
  * @returns 同步方法集合与状态标记
  */
 export function useUploadSync(options: UseUploadSyncOptions) {
-  const {
-    uploadRef,
-    getFormData: _getFormData,
-    getDialogVisible,
-    isEdit,
-    getResolvedFormConfig,
-  } = options;
+  const { uploadRef, getFormData, getDialogVisible, isEdit, getResolvedFormConfig } = options;
 
   const isSettingFileList = ref(false);
   const pendingFileList = ref<UploadFileItem[]>([]);
@@ -51,11 +45,11 @@ export function useUploadSync(options: UseUploadSyncOptions) {
    * - 用于从表单数据中提取 fileList
    */
   const uploadRelatedKeys = computed(() => {
-    const keys = new Set<string>(["fileList"]);
+    const keys = new Set<string>(['fileList']);
     const formConfig = getResolvedFormConfig() || [];
 
     formConfig.forEach((item) => {
-      if (item.type !== "upload") return;
+      if (item.type !== 'upload') return;
       const uploadItem = item as UploadComponent;
 
       if (item.prop) keys.add(item.prop);
@@ -83,21 +77,18 @@ export function useUploadSync(options: UseUploadSyncOptions) {
    */
   const collectFileListKeys = (data?: Record<string, any>) => {
     const keys = new Set(uploadRelatedKeys.value);
-    if (!data || typeof data !== "object") return keys;
+    if (!data || typeof data !== 'object') return keys;
 
     Object.keys(data).forEach((key) => {
       if (keys.has(key)) return;
       const value = data[key];
 
-      if (key.toLowerCase().includes("filelist")) {
+      if (key.toLowerCase().includes('filelist')) {
         keys.add(key);
         return;
       }
 
-      if (
-        Array.isArray(value) &&
-        value.some((file) => file?.ossId || file?.uid)
-      ) {
+      if (Array.isArray(value) && value.some((file) => file?.ossId || file?.uid)) {
         keys.add(key);
       }
     });
@@ -112,25 +103,16 @@ export function useUploadSync(options: UseUploadSyncOptions) {
    * @param keys 需要扫描的 key 集合
    * @returns UploadFileItem[]
    */
-  const mergeFileList = (
-    data: Record<string, any> | undefined,
-    keys: Set<string>
-  ) => {
-    if (!data || typeof data !== "object") return [] as UploadFileItem[];
+  const mergeFileList = (data: Record<string, any> | undefined, keys: Set<string>) => {
+    if (!data || typeof data !== 'object') return [] as UploadFileItem[];
 
     const result: UploadFileItem[] = [];
     const seen = new Set<string>();
 
     const resolveIdentity = (file: UploadFileItem) => {
-      if (!file || typeof file !== "object") return "";
+      if (!file || typeof file !== 'object') return '';
       const id = file.ossId ?? file.uid ?? file.url ?? file.name;
-      return id
-        ? String(id)
-        : JSON.stringify({
-            name: file?.name,
-            url: file?.url,
-            size: file?.size,
-          });
+      return id ? String(id) : JSON.stringify({ name: file?.name, url: file?.url, size: file?.size });
     };
 
     const pushUnique = (file: UploadFileItem) => {
@@ -146,7 +128,7 @@ export function useUploadSync(options: UseUploadSyncOptions) {
     }
 
     keys.forEach((key) => {
-      if (key === "fileList") return;
+      if (key === 'fileList') return;
       if (Array.isArray(data[key])) {
         data[key].forEach(pushUnique);
       }
@@ -162,10 +144,7 @@ export function useUploadSync(options: UseUploadSyncOptions) {
    * @param prevList 旧文件列表
    * @returns boolean
    */
-  const isFileListChanged = (
-    nextList: UploadFileItem[],
-    prevList: UploadFileItem[]
-  ) => {
+  const isFileListChanged = (nextList: UploadFileItem[], prevList: UploadFileItem[]) => {
     if (nextList.length !== prevList.length) return true;
     return nextList.some((file, index) => {
       const prevFile = prevList[index];
@@ -202,10 +181,7 @@ export function useUploadSync(options: UseUploadSyncOptions) {
       isSettingFileList.value = true;
 
       instances.forEach((uploadComponent) => {
-        if (
-          uploadComponent &&
-          typeof uploadComponent.setFileList === "function"
-        ) {
+        if (uploadComponent && typeof uploadComponent.setFileList === 'function') {
           uploadComponent.setFileList([...normalizedFileList]);
         }
       });
@@ -242,10 +218,7 @@ export function useUploadSync(options: UseUploadSyncOptions) {
    * @param newData 新表单数据
    * @param oldData 旧表单数据
    */
-  const handleFormDataChange = (
-    newData: Record<string, any> | undefined,
-    oldData: Record<string, any> | undefined
-  ) => {
+  const handleFormDataChange = (newData: Record<string, any> | undefined, oldData: Record<string, any> | undefined) => {
     if (isSettingFileList.value) return;
     if (!hasUploadComponent.value) return;
 
@@ -262,10 +235,7 @@ export function useUploadSync(options: UseUploadSyncOptions) {
     const normalizedNewFileList = Array.isArray(newFileList) ? newFileList : [];
     const normalizedOldFileList = Array.isArray(oldFileList) ? oldFileList : [];
 
-    const hasChanged = isFileListChanged(
-      normalizedNewFileList,
-      normalizedOldFileList
-    );
+    const hasChanged = isFileListChanged(normalizedNewFileList, normalizedOldFileList);
     if (!hasChanged && hasSyncedUpload.value) return;
 
     if (!getDialogVisible()) {
@@ -315,6 +285,6 @@ export function useUploadSync(options: UseUploadSyncOptions) {
     isSettingFileList,
     handleFormDataChange,
     handleDialogVisibleChange,
-    scheduleSyncUploadFileList,
+    scheduleSyncUploadFileList
   };
 }

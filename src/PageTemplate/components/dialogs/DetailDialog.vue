@@ -8,13 +8,13 @@
   <!-- <el-drawer v-model="visible" title="查看详情" direction="rtl" size="60%" :before-close="handleClose" :close-on-click-modal="true"> -->
   <DrawerComponent
     v-model="visible"
-    :handle-close="handleClose"
+    :handleClose="handleClose"
     title="查看详情"
-    :form-options="{ ...formOptions, drawerWidth: formOptions?.detailDrawerWidth || formOptions?.labelWidth }"
+    :formOptions="{ ...formOptions, drawerWidth: formOptions?.detailDrawerWidth || formOptions?.labelWidth }"
   >
     <div v-loading="loading" element-loading-text="加载中..." style="min-height: 500px">
       <div v-if="!loading" style="padding: 20px">
-        <slot name="detail" :detail-data="detailData">
+        <slot name="detail" :detailData="detailData">
           <!-- 默认详情显示 -->
           <template v-if="formConfig?.length">
             <el-descriptions :column="4" border>
@@ -47,7 +47,7 @@ import { computed } from 'vue';
 import { FormDialogConfigItem } from '../../types/index';
 import { useDictReactive } from '@/shared/utils/dict';
 import DrawerComponent from './Drawer.vue';
-import type { ConfigOptions } from '@/shared/hooks/usePage';
+import type { ConfigOptions } from '@/hooks/usePage';
 import SafeHtml from '../formControls/SafeHtml.vue';
 
 const props = defineProps<{
@@ -172,13 +172,13 @@ const getDetailSpan = (span?: number) => {
 };
 </script>
 
-<style lang="scss" scoped>
+<style scoped>
 :deep(.el-descriptions__label) {
   vertical-align: top;
+}
 
-  &:has(+ .el-descriptions__content div:not(:empty)) {
-    padding-top: 20px;
-    padding-bottom: 20px;
-  }
+:deep(.el-descriptions__label:has(+ .el-descriptions__content div:not(:empty))) {
+  padding-top: 20px;
+  padding-bottom: 20px;
 }
 </style>

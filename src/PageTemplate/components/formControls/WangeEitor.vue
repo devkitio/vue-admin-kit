@@ -5,10 +5,10 @@
  * @Description: 富文本编辑器
 -->
 <script lang="ts" setup name="Editor">
-import "@wangeditor/editor/dist/css/style.css";
-import { onBeforeUnmount, shallowRef, computed } from "vue";
-import { Editor, Toolbar } from "@wangeditor/editor-for-vue";
-import { IToolbarConfig } from "@wangeditor/editor";
+import '@wangeditor/editor/dist/css/style.css';
+import { onBeforeUnmount, ref, shallowRef, onMounted, computed, h } from 'vue';
+import { Editor, Toolbar } from '@wangeditor/editor-for-vue';
+import { IToolbarConfig } from '@wangeditor/editor';
 
 const props = defineProps<{
   modelValue: any;
@@ -16,24 +16,23 @@ const props = defineProps<{
 }>();
 
 const emit = defineEmits<{
-  "update:modelValue": [value: any];
+  'update:modelValue': [value: any];
 }>();
 
-const mode = "simple";
+const mode = 'simple';
 
 const editorRef = shallowRef();
 
 const valueHtml = computed({
-  get: () => props.modelValue || "",
+  get: () => props.modelValue || '',
   set: (val) => {
-    emit("update:modelValue", val);
-  },
+    emit('update:modelValue', val);
+  }
 });
+type InsertFnType = (url: string, alt: string, href: string) => void;
+
 const toolbarConfig: Partial<IToolbarConfig> = {};
-const editorConfig = {
-  placeholder: props.placeholder || "请输入内容...",
-  MENU_CONF: {},
-};
+const editorConfig = { placeholder: props.placeholder || '请输入内容...', MENU_CONF: {} };
 // editorConfig.MENU_CONF['uploadImage'] = {
 //   server: '/api/upload',
 //   fieldName: 'file',
@@ -67,23 +66,12 @@ const handleCreated = (editor) => {
 
 <template>
   <div class="editor-wrapper" w-full>
-    <Toolbar
-      class="editor-toolbar"
-      :editor="editorRef"
-      :default-config="toolbarConfig"
-      :mode="mode"
-    />
-    <Editor
-      v-model="valueHtml"
-      style="height: 400px; overflow-y: hidden"
-      :default-config="editorConfig"
-      :mode="mode"
-      @on-created="handleCreated"
-    />
+    <Toolbar class="editor-toolbar" :editor="editorRef" :defaultConfig="toolbarConfig" :mode="mode" />
+    <Editor style="height: 400px; overflow-y: hidden" v-model="valueHtml" :defaultConfig="editorConfig" :mode="mode" @onCreated="handleCreated" />
   </div>
 </template>
 
-<style lang="scss" scoped>
+<style scoped>
 .editor-wrapper {
   border: 1px solid #ccc;
 }
@@ -96,13 +84,4 @@ const handleCreated = (editor) => {
   height: 800px;
   overflow-y: hidden;
 }
-
-// .editor-wrapper :deep(.w-e-scroll),
-// .editor-wrapper :deep(.w-e-text-container) {
-//   min-height: 350px;
-// }
-
-// .editor-wrapper :deep(.w-e-text-placeholder) {
-//   top: 6px;
-// }
 </style>

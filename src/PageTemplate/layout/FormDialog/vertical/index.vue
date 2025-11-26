@@ -5,7 +5,7 @@
 -->
 <script lang="ts" setup name="VerticalFormDialog">
 import { computed, onBeforeUpdate, onUnmounted } from 'vue';
-import type { FormDialogConfigItem } from '@/PageTemplate/types';
+import type { FormDialogConfigItem } from '@/components/PageTemplate/types';
 
 const props = defineProps<{
   // 表单配置（已过滤可见项）
@@ -69,10 +69,10 @@ const internalRegisterUploadRef = (el: any | null) => {
             <component
               :is="getComponent(item.type)"
               v-bind="getComponentProps(item)"
-              :ref="internalRegisterUploadRef"
+              v-on="getComponentEvents(item)"
               :label-width="labelWidth"
               :label-position="labelPosition"
-              v-on="getComponentEvents(item)"
+              :ref="internalRegisterUploadRef"
             />
           </template>
 
@@ -81,10 +81,10 @@ const internalRegisterUploadRef = (el: any | null) => {
             <component
               :is="getComponent(item.type)"
               v-bind="getComponentProps(item)"
+              v-on="getComponentEvents(item)"
               :label-width="labelWidth"
               :label-position="labelPosition"
-              v-on="getComponentEvents(item)"
-              @get-local-data="handleGetLocalData"
+              @getLocalData="handleGetLocalData"
             />
           </template>
 
@@ -93,9 +93,9 @@ const internalRegisterUploadRef = (el: any | null) => {
             <component
               :is="getComponent(item.type)"
               v-bind="getComponentProps(item)"
+              v-on="getComponentEvents(item)"
               :label-width="labelWidth"
               :label-position="labelPosition"
-              v-on="getComponentEvents(item)"
             />
           </template>
 
@@ -106,7 +106,7 @@ const internalRegisterUploadRef = (el: any | null) => {
                 :is="getComponent(item.type)"
                 v-bind="getComponentProps(item)"
                 v-on="getComponentEvents(item)"
-                @get-local-data="handleGetLocalData"
+                @getLocalData="handleGetLocalData"
               />
             </el-form-item>
           </template>
@@ -116,4 +116,4 @@ const internalRegisterUploadRef = (el: any | null) => {
   </el-row>
 </template>
 
-<style lang="scss" scoped></style>
+<style scoped></style>

@@ -8,6 +8,7 @@
   <div class="time-field-container">
     <el-time-picker
       :model-value="modelValue"
+      @update:model-value="$emit('update:modelValue', $event)"
       :placeholder="placeholder"
       :format="format"
       :value-format="valueFormat"
@@ -18,14 +19,11 @@
       clearable
       :size="formItemSize || ''"
       :readonly="item?.readonly || false"
-      @update:model-value="$emit('update:modelValue', $event)"
     />
   </div>
 </template>
 
 <script setup lang="ts">
-import { inject } from 'vue';
-
 // Element Plus TimePicker 支持的格式
 type TimeFormat = 'HH:mm' | 'HH:mm:ss' | 'h:mm A' | 'h:mm:ss A' | string;
 

@@ -15,6 +15,7 @@ import {
   withDefaults,
   defineExpose,
 } from "vue";
+import { useInjectedFormItemSize } from "@/shared/hooks/useFormItemSize";
 
 import type { UploadUserFile } from "element-plus";
 
@@ -96,7 +97,7 @@ function setUploadRef(el, bizType) {
     delete uploadRef.value[bizType];
   }
 }
-const formItemSize = inject<"small" | "default" | "large" | "">("formItemSize");
+const formItemSize = useInjectedFormItemSize("");
 const localFormData = ref<Record<string, UploadFileItem[]>>({});
 // 根据配置动态拼装表单校验规则
 const formRules = computed(() => {

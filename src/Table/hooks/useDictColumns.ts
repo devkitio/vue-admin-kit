@@ -9,7 +9,7 @@ import { DictHelper } from '@/PageTemplate';
 import type { ColumnConfigItem } from '@/components/PageTemplate/types/index';
 import type { pageDataType } from '../types';
 import { preloadDictionaries, useDictReactive } from '@/shared/utils/dict';
-import type { DictDataOption } from '@/types/dict';
+import type { DictDataOption } from '@/shared/types/dict';
 import { useDictStore } from '@/shared/hooks/useDictStore';
 
 /**

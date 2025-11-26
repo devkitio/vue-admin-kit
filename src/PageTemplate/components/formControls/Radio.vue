@@ -13,7 +13,9 @@
 </template>
 
 <script setup lang="ts">
-const formItemSize = inject<'small' | 'default' | 'large' | ''>('formItemSize');
+import { computed } from 'vue';
+import { useInjectedFormItemSize } from "@/shared/hooks/useFormItemSize";
+const formItemSize = useInjectedFormItemSize('');
 
 const props = defineProps<{
   modelValue: any;

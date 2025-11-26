@@ -28,9 +28,10 @@
 </template>
 
 <script setup lang="ts">
-import { computed, inject, ref, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
+import { useInjectedFormItemSize } from '@/shared/hooks/useFormItemSize';
 
-const formItemSize = inject<'small' | 'default' | 'large' | ''>('formItemSize');
+const formItemSize = useInjectedFormItemSize('');
 
 const props = withDefaults(
   defineProps<{

@@ -28,7 +28,7 @@
 </template>
 
 <script setup lang="ts">
-const formItemSize = inject<'small' | 'default' | 'large' | ''>('formItemSize');
+const formItemSize = useInjectedFormItemSize('');
 
 defineProps<{
   modelValue: any;

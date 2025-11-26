@@ -9,8 +9,9 @@ import { uploadOss, delOss } from "@/api/views/system/oss";
 import { View, Upload, InfoFilled } from "@element-plus/icons-vue";
 import { ElMessage, ElMessageBox } from "element-plus";
 import { ref, inject, computed, reactive, withDefaults } from "vue";
+import { useInjectedFormItemSize } from "@/shared/hooks/useFormItemSize";
 
-const formItemSize = inject<"small" | "default" | "large" | "">("formItemSize");
+const formItemSize = useInjectedFormItemSize('');
 const formRef = ref();
 const localFormData = ref<Record<string, FileItem[]>>({});
 const formRules = computed(() => {

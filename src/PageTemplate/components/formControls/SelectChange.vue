@@ -8,11 +8,12 @@
 const emit = defineEmits(['update:modelValue', 'getLocalData']);
 import type { SelectChange, SelectComponentDictType } from '../../types/index';
 import type { pageDataType } from '@/Table/types';
-import type { DictDataOption } from '@/types/dict';
+import type { DictDataOption } from '@/shared/types/dict';
 import { ElMessage } from 'element-plus';
+import { useInjectedFormItemSize } from '@/shared/hooks/useFormItemSize';
 
 const pageData: pageDataType = inject('pageData');
-const formItemSize = inject<'small' | 'default' | 'large' | ''>('formItemSize');
+const formItemSize = useInjectedFormItemSize('');
 const selectOptions = ref<DictDataOption[]>([]);
 const radio = ref();
 const searchQuery = ref('');

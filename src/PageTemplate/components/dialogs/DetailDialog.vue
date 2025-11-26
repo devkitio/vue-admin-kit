@@ -47,7 +47,7 @@ import { computed } from 'vue';
 import { FormDialogConfigItem } from '../../types/index';
 import { useDictReactive } from '@/shared/utils/dict';
 import DrawerComponent from './Drawer.vue';
-import type { ConfigOptions } from '@/hooks/usePage';
+import type { ConfigOptions } from '@/shared/hooks/usePage';
 import SafeHtml from '../formControls/SafeHtml.vue';
 
 const props = defineProps<{

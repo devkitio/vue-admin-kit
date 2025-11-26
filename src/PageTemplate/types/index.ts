@@ -9,7 +9,7 @@ import type { FormItemRule } from 'element-plus';
 import { ComponentType } from '../utils/componentMap';
 import type { VxeGridProps } from 'vxe-table';
 import type { pageDataType } from '@/Table/types';
-import type { DictDataOption } from '@/types/dict';
+import type { DictDataOption } from '@/shared/types/dict';
 
 /**
  * 基础组件通用配置

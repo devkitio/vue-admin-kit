@@ -8,6 +8,7 @@ import type {
   UploadDialogState,
   UploadProps,
 } from "./types";
+import { useInjectedFormItemSize } from "@/shared/hooks/useFormItemSize";
 
 function compressUpload(image: HTMLImageElement, file: File) {
   const canvas = document.createElement("canvas");
@@ -44,9 +45,7 @@ export function useUploadManager(props: UploadProps) {
   );
   const updatedFormDataFun = inject("updatedFormDataFun", () => {});
 
-  const formItemSize = inject<"small" | "default" | "large" | "">(
-    "formItemSize"
-  );
+  const formItemSize = useInjectedFormItemSize();
 
   const formRef = ref();
   const localFormData = ref<Record<string, FileItem[]>>({});

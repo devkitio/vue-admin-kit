@@ -6,9 +6,10 @@
  -->
 
 <script lang="ts" setup name="InputGroup">
-import { computed, inject, onMounted } from 'vue';
+import { computed, onMounted } from 'vue';
+import { useInjectedFormItemSize } from '@/shared/hooks/useFormItemSize';
 
-const formItemSize = inject<'small' | 'default' | 'large' | ''>('formItemSize');
+const formItemSize = useInjectedFormItemSize('');
 
 // 定义组件的 props 类型
 interface Props {

@@ -43,7 +43,7 @@ defineEmits<{
   'update:modelValue': [value: any];
 }>();
 
-const formItemSize = inject<'small' | 'default' | 'large' | ''>('formItemSize');
+const formItemSize = useInjectedFormItemSize('');
 </script>
 
 <style scoped>

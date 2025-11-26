@@ -17,7 +17,7 @@
       <div mb-2 flex gap-4>
         <tableOperation
           :tableOperationConfig="tableOperationConfig.filter((item) => item.fixed && item.fixed == 'left')"
-          :formItemSize="formItemSize"
+          :formItemSize="resolvedFormItemSize"
         ></tableOperation>
       </div>
     </template>
@@ -48,7 +48,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, useSlots, inject, onMounted, useAttrs, type Ref } from 'vue';
+import { computed, ref, useSlots, inject, onMounted, useAttrs, unref, type Ref } from 'vue';
 import RightTableToolbar from './components/RightTableToolbar.vue';
 import type { pageDataType } from './types';
 import tableOperation from './components/tableOperation';
@@ -58,16 +58,24 @@ import { usePagination } from './hooks/usePagination';
 import { useGridEventListeners, useGridAttrs } from './hooks/useGridEventListeners';
 import { useAppStore } from '@/store/modules/app';
 import { usePermissionCheck } from './hooks/usePermissionCheck';
+import { useInjectedFormItemSize } from '@/shared/hooks/useFormItemSize';
 
 const appStore = useAppStore();
 const pageData: pageDataType = inject('pageData');
-const searchDataSuccessCallback = inject('searchDataSuccessCallback');
+const searchDataSuccessCallback = inject('searchDataSuccessCallback', () => {});
 const emit = defineEmits<{
   (event: 'checkbox', records: unknown[]): void;
   (event: 'getData'): void;
   (event: string, ...args: any[]): void;
 }>();
-const formItemSize = inject<'small' | 'default' | 'large' | ''>('formItemSize');
+const formItemSize = useInjectedFormItemSize('');
+const resolvedFormItemSize = computed(() => {
+  const size = unref(formItemSize);
+  if (size === 'small' || size === 'default' || size === 'large') {
+    return size;
+  }
+  return '';
+});
 
 async function setTableHeight() {
   await appStore.setTableHeight();
@@ -86,7 +94,12 @@ const { checkPermission } = usePermissionCheck();
 const { processedColumns } = useDictColumns(pageData);
 
 // 表格配置
-const { baseTableOptions, finalColumns } = useTableConfig(pageData, checkPermission, formItemSize, processedColumns);
+const { baseTableOptions, finalColumns } = useTableConfig(
+  pageData,
+  checkPermission,
+  unref(resolvedFormItemSize),
+  processedColumns
+);
 
 // 分页处理
 const { handlePageChange, handleSizeChange, getData } = usePagination(pageData, searchDataSuccessCallback);
@@ -99,7 +112,7 @@ const tableOptions = computed(() => {
   return {
     ...baseTableOptions.value,
     columns: finalColumns.value,
-    height: appStore.tableHeight
+    height: unref(appStore.tableHeight)
   };
 });
 

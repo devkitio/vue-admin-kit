@@ -23,6 +23,11 @@
       "import": "./dist/page-template.es.js",
       "require": "./dist/page-template.umd.js"
     },
+    "./lazy": {
+      "types": "./dist/types/lazy.d.ts",
+      "import": "./src/lazy.ts",
+      "require": "./src/lazy.ts"
+    },
     "./page-template": {
       "types": "./dist/types/PageTemplate/index.d.ts",
       "import": "./src/PageTemplate/index.ts",

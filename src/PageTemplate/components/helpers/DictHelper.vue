@@ -8,7 +8,10 @@
   <div class="dict-helper">
     <!-- 字典标签 -->
     <template v-if="safeDisplayType === 'tag'">
-      <dict-tag :options="finalOptions" :value="value !== undefined && value !== null ? value : ''" />
+      <dict-tag
+        :options="finalOptions"
+        :value="value !== undefined && value !== null ? value : ''"
+      />
     </template>
 
     <!-- 字典开关 -->
@@ -30,9 +33,10 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch, onMounted, onUnmounted } from 'vue';
-import DictTag from '@/shared/components/DictTag/index.vue';
-import { getDictAsync, useDictStore } from '@/shared/utils/dict';
+import { computed, ref, watch, onMounted, onUnmounted } from "vue";
+import DictTag from "@/shared/components/DictTag/index.vue";
+import { getDictManager } from "@/shared/utils/DictManager";
+import type { DictDataOption } from "@/shared/types/dict";
 
 interface Props {
   // 字典数据
@@ -44,7 +48,7 @@ interface Props {
   // 默认值
   defaultValue?: any;
   // 显示类型
-  displayType?: 'text' | 'tag' | 'switch' | (string & {});
+  displayType?: "text" | "tag" | "switch" | (string & {});
   // switch模式配置
   activeValue?: any;
   inactiveValue?: any;
@@ -54,11 +58,11 @@ interface Props {
 }
 
 const props = withDefaults(defineProps<Props>(), {
-  displayType: 'text',
-  activeValue: '0',
-  inactiveValue: '1',
+  displayType: "text",
+  activeValue: "0",
+  inactiveValue: "1",
   disabled: false,
-  loading: false
+  loading: false,
 });
 
 const emit = defineEmits<{
@@ -69,21 +73,28 @@ const emit = defineEmits<{
 const dictData = ref<DictDataOption[]>([]);
 const dictLoading = ref(false);
 const dictError = ref<string | null>(null);
-const dictStore = useDictStore();
+const dictManager = getDictManager();
 let loadAbortController: AbortController | null = null;
 
 // 组件实例缓存
 const componentInstanceKey = computed(() => {
-  return `${props.dictType || 'static'}_${props.displayType}_${props.activeValue}_${props.inactiveValue}`;
+  return `${props.dictType || "static"}_${props.displayType}_${
+    props.activeValue
+  }_${props.inactiveValue}`;
 });
 
 // switch双向绑定
-const switchValue = ref(props.value !== undefined && props.value !== null ? props.value : props.inactiveValue);
+const switchValue = ref(
+  props.value !== undefined && props.value !== null
+    ? props.value
+    : props.inactiveValue
+);
 
 watch(
   () => props.value,
   (newVal) => {
-    switchValue.value = newVal !== undefined && newVal !== null ? newVal : props.inactiveValue;
+    switchValue.value =
+      newVal !== undefined && newVal !== null ? newVal : props.inactiveValue;
   },
   { immediate: true }
 );
@@ -115,7 +126,7 @@ const initDictData = async () => {
     loadAbortController = new AbortController();
 
     // 检查缓存
-    const existingDict = dictStore.getDict(props.dictType);
+    const existingDict = dictManager.get(props.dictType);
     if (existingDict && existingDict.length > 0) {
       dictData.value = existingDict;
       dictLoading.value = false;
@@ -124,11 +135,7 @@ const initDictData = async () => {
     }
 
     // 从网络加载
-    const loadedDict = await getDictAsync(props.dictType, {
-      timeout: 5000,
-      retryCount: 2,
-      silent: true
-    });
+    const loadedDict = await dictManager.load(props.dictType);
 
     // 检查是否被取消
     if (loadAbortController?.signal.aborted) {
@@ -148,7 +155,8 @@ const initDictData = async () => {
       return;
     }
 
-    const errorMessage = error instanceof Error ? error.message : '字典加载失败';
+    const errorMessage =
+      error instanceof Error ? error.message : "字典加载失败";
     dictError.value = errorMessage;
     dictLoading.value = false;
     console.error(`字典 ${props.dictType} 加载失败:`, error);
@@ -157,8 +165,11 @@ const initDictData = async () => {
 
 // 应用默认值
 const applyDefaultValue = () => {
-  if (props.defaultValue !== undefined && (props.value === '' || props.value == null)) {
-    emit('change', props.defaultValue, props.value);
+  if (
+    props.defaultValue !== undefined &&
+    (props.value === "" || props.value == null)
+  ) {
+    emit("change", props.defaultValue, props.value);
   }
 };
 
@@ -212,31 +223,39 @@ const finalOptions = computed(() => {
 
 // 获取安全显示类型
 const safeDisplayType = computed(() => {
-  const validTypes = ['text', 'tag', 'switch'];
-  return validTypes.includes(props.displayType || '') ? (props.displayType as 'text' | 'tag' | 'switch') : 'text';
+  const validTypes = ["text", "tag", "switch"];
+  return validTypes.includes(props.displayType || "")
+    ? (props.displayType as "text" | "tag" | "switch")
+    : "text";
 });
 
 // 获取字典标签
 const getLabel = () => {
   if (dictLoading.value) {
-    return '';
+    return "";
   }
 
   if (dictError.value) {
-    return props.value !== undefined && props.value !== null ? props.value : '';
+    return props.value !== undefined && props.value !== null ? props.value : "";
   }
 
   if (!finalOptions.value?.length) {
-    return props.value !== undefined && props.value !== null ? props.value : '';
+    return props.value !== undefined && props.value !== null ? props.value : "";
   }
 
-  const option = finalOptions.value.find((opt) => String(opt.value) === String(props.value));
-  return option ? option.label : props.value !== undefined && props.value !== null ? props.value : '';
+  const option = finalOptions.value.find(
+    (opt) => String(opt.value) === String(props.value)
+  );
+  return option
+    ? option.label
+    : props.value !== undefined && props.value !== null
+    ? props.value
+    : "";
 };
 
 // 处理开关变化
 const handleSwitchChange = (value: any) => {
-  emit('change', value, props.value);
+  emit("change", value, props.value);
 };
 
 // 暴露状态给父组件
@@ -244,7 +263,7 @@ defineExpose({
   isLoading: computed(() => dictLoading.value),
   error: computed(() => dictError.value),
   hasData: computed(() => finalOptions.value.length > 0),
-  reload: initDictData
+  reload: initDictData,
 });
 </script>
 

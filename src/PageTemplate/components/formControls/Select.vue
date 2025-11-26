@@ -32,12 +32,12 @@
 import { ref, watchEffect, inject, computed, onUnmounted } from "vue";
 import { useInjectedFormItemSize } from "@/shared/hooks/useFormItemSize";
 import type { SelectType, SelectComponentDictType } from "../../types/index";
-import { useDictReactive } from "@/shared/utils/dict";
+import { useDictReactive } from "@/shared/hooks/useDict";
 import type { DictDataOption } from "@/shared/types/dict";
 import type { pageDataType } from "@/Table/types";
 
 const formItemSize = useInjectedFormItemSize("");
-const pageData: pageDataType = inject("pageData");
+const pageData = inject<pageDataType>("pageData");
 const emit = defineEmits(["update:modelValue", "getLocalData"]);
 const loading = ref(false); // 远程搜索加载状态
 
@@ -154,9 +154,18 @@ async function remoteMethod(query: string) {
  */
 function selectChange(value: string) {
   const dictItem = selectOptions.value.find((option) => option.value === value);
-  emit("getLocalData", (localData) => {
-    if (props.item.change && typeof props.item.change === "function") {
-      props.item.change({ pageData, formData: localData, value, dictItem });
+  emit("getLocalData", (localData: Record<string, any>) => {
+    if (
+      props.item.change &&
+      typeof props.item.change === "function" &&
+      dictItem
+    ) {
+      props.item.change({
+        pageData: pageData!,
+        formData: localData,
+        value,
+        dictItem,
+      });
     }
   });
 }

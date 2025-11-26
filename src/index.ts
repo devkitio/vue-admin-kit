@@ -1,7 +1,7 @@
 import type { App } from "vue";
 import type { PageTemplateConfig } from "./PageTemplate/config";
 import { providePageTemplateConfig } from "./PageTemplate/config";
-import { preloadDictionaries } from "./shared/utils/dict";
+import { getDictManager } from "./shared/utils/DictManager";
 
 // 导出 PageTemplate 体系
 export {
@@ -32,6 +32,26 @@ export { default as Table } from "./Table/index.vue";
 
 // 导出 Hooks
 export { useState } from "./PageTemplate/hooks/useState";
+
+// 导出字典管理
+export {
+  DictManager,
+  getDictManager,
+  resetDictManager,
+} from "./shared/utils/DictManager";
+export {
+  useDict,
+  useDictReactive,
+  useDictLabel,
+  useDictOptions,
+  useDictTagType,
+  getDictLabel,
+  getDictLabels,
+  preloadDicts,
+  clearDictCache,
+  isDictLoaded,
+  areDictsLoaded,
+} from "./shared/hooks/useDict";
 
 // 导出类型
 export type {
@@ -77,11 +97,8 @@ export async function setupPageTemplate(options: PageTemplateConfig = {}) {
     Array.isArray(dict.commonTypes) &&
     dict.commonTypes.length > 0
   ) {
-    await preloadDictionaries(dict.commonTypes, {
-      timeout: dict.timeout,
-      retryCount: dict.retryCount,
-      silent: true,
-    });
+    const manager = getDictManager();
+    await manager.preload(dict.commonTypes);
   }
 }
 

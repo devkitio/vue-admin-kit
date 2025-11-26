@@ -1,16 +1,16 @@
 /*
  * @Date: 2025-10-23 13:25:30
- * @LastEditTime: 2025-11-06 16:45:00
- * @FilePath: /ruoyi-36000Mng/src/components/Table/hooks/useDictColumns.ts
+ * @LastEditTime: 2025-11-26
+ * @FilePath: /ruoyi/PageTemplate/src/Table/hooks/useDictColumns.ts
  * @Description: 基于字典配置的表格列渲染与过滤增强
  */
-import { computed, h, ref, watch } from 'vue';
-import { DictHelper } from '@/PageTemplate';
-import type { ColumnConfigItem } from '@/components/PageTemplate/types/index';
-import type { pageDataType } from '../types';
-import { preloadDictionaries, useDictReactive } from '@/shared/utils/dict';
-import type { DictDataOption } from '@/shared/types/dict';
-import { useDictStore } from '@/shared/hooks/useDictStore';
+import { computed, h, ref, watch } from "vue";
+import { DictHelper } from "@/PageTemplate";
+import type { ColumnConfigItem } from "@/components/PageTemplate/types/index";
+import type { pageDataType } from "../types";
+import { getDictManager } from "@/shared/utils/DictManager";
+import { useDictReactive } from "@/shared/hooks/useDict";
+import type { DictDataOption } from "@/shared/types/dict";
 
 /**
  * 字典列增强：字典渲染与筛选，随加载同步
@@ -35,7 +35,7 @@ export function useDictColumns(pageData: pageDataType) {
     const cols = rawColumns.value;
     const set = new Set<string>();
     cols.forEach((col) => {
-      if (!col || typeof col !== 'object') return;
+      if (!col || typeof col !== "object") return;
       if (col.dictType) set.add(String(col.dictType));
       if (col.filtersDictType) set.add(String(col.filtersDictType));
     });
@@ -45,10 +45,12 @@ export function useDictColumns(pageData: pageDataType) {
   // 预加载字典
   const loadedSnapshot = new Set<string>();
   const dictRefreshTick = ref(0); // 异步加载完成后触发重算
+  const dictManager = getDictManager();
+
   const ensureDictsLoaded = async (types: string[]) => {
     const needLoad = types.filter((t) => !loadedSnapshot.has(t));
     if (needLoad.length === 0) return;
-    await preloadDictionaries(needLoad, { silent: true });
+    await dictManager.preload(needLoad);
     needLoad.forEach((t) => loadedSnapshot.add(t));
     // 触发刷新
     dictRefreshTick.value++;
@@ -67,12 +69,15 @@ export function useDictColumns(pageData: pageDataType) {
   const { dictData } = useDictReactive(...initialTypes);
   const dictDataMap = computed<Record<string, DictDataOption[]>>(() => {
     // 仅作依赖锚点
-    const raw = (dictData as unknown as { value: Record<string, DictDataOption[]> }).value;
+    const raw = (
+      dictData as unknown as { value: Record<string, DictDataOption[]> }
+    ).value;
     return raw || {};
   });
 
   // 缓存 key
-  const getDictCacheKey = (column: ColumnConfigItem) => `${column.field}-${column.dictType}-${column.displayType || 'text'}`;
+  const getDictCacheKey = (column: ColumnConfigItem) =>
+    `${column.field}-${column.dictType}-${column.displayType || "text"}`;
 
   // 创建并缓存字典渲染函数
   const createCachedDictRenderer = (column: ColumnConfigItem): CellRenderer => {
@@ -82,7 +87,7 @@ export function useDictColumns(pageData: pageDataType) {
         h(DictHelper, {
           dictType: column.dictType,
           value: row?.[column.field!],
-          displayType: (column.displayType as any) || 'text'
+          displayType: (column.displayType as any) || "text",
         });
       dictComponentCache.set(cacheKey, renderer);
     }
@@ -90,11 +95,15 @@ export function useDictColumns(pageData: pageDataType) {
   };
 
   // 构建筛选项（随字典变化）
-  const dictStore = useDictStore();
-  const buildFilterOptionsFromDict = (dictType: string): { label: string; value: string | number }[] => {
+  const buildFilterOptionsFromDict = (
+    dictType: string
+  ): { label: string; value: string | number }[] => {
     // 优先响应式数据
     const reactiveList = dictDataMap.value?.[dictType];
-    const list = reactiveList && reactiveList.length > 0 ? reactiveList : dictStore.getDict(dictType) || [];
+    const list =
+      reactiveList && reactiveList.length > 0
+        ? reactiveList
+        : dictManager.get(dictType) || [];
     return list.map((d) => ({ label: d.label, value: d.value }));
   };
 
@@ -104,7 +113,9 @@ export function useDictColumns(pageData: pageDataType) {
 
     // 注入字典渲染（未自定义时）
     if (processedColumn.field && processedColumn.dictType) {
-      const prevSlots = processedColumn.slots ? { ...processedColumn.slots } : {};
+      const prevSlots = processedColumn.slots
+        ? { ...processedColumn.slots }
+        : {};
       if (!prevSlots.default) {
         prevSlots.default = createCachedDictRenderer(processedColumn);
       }
@@ -113,9 +124,13 @@ export function useDictColumns(pageData: pageDataType) {
 
     // 注入 filters（未自定义时）
     if (processedColumn.filtersDictType) {
-      const hasCustomFilters = Array.isArray(processedColumn.filters) && processedColumn.filters.length > 0;
+      const hasCustomFilters =
+        Array.isArray(processedColumn.filters) &&
+        processedColumn.filters.length > 0;
       if (!hasCustomFilters) {
-        processedColumn.filters = buildFilterOptionsFromDict(processedColumn.filtersDictType) as any;
+        processedColumn.filters = buildFilterOptionsFromDict(
+          processedColumn.filtersDictType
+        ) as any;
       }
     }
     return processedColumn;
@@ -131,6 +146,6 @@ export function useDictColumns(pageData: pageDataType) {
   });
 
   return {
-    processedColumns
+    processedColumns,
   };
 }

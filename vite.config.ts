@@ -58,7 +58,7 @@ export default defineConfig({
         // 使用命名导出，避免 default 导出警告
         exports: "named",
         // 为每个外部模块添加注释
-        banner: "/* @laoda/admin-kit v1.0.0 | MIT License */",
+        banner: "/* @devkitio/admin-kit v1.0.0 | MIT License */",
       },
     },
     // 输出目录

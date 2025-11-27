@@ -1,7 +1,7 @@
 <!--
  * @Date: 2025-10-23 13:25:30
- * @LastEditTime: 2025-11-05 17:28:14
- * @FilePath: /ruoyi-36000Mng/src/components/PageTemplate/components/Number.vue
+ * @LastEditTime: 2025-11-27 10:42:56
+ * @FilePath: /ruoyi/PageTemplate/src/PageTemplate/components/formControls/Number.vue
  * @Description: 数字输入框组件
 -->
 <template>
@@ -28,15 +28,17 @@
 </template>
 
 <script setup lang="ts">
-const formItemSize = useInjectedFormItemSize('');
+import { useInjectedFormItemSize } from "@/shared/hooks/useFormItemSize";
+
+const formItemSize = useInjectedFormItemSize("");
 
 defineProps<{
   modelValue: any;
   placeholder?: string;
-  item;
+  item: any;
 }>();
 
 defineEmits<{
-  'update:modelValue': [value: any];
+  "update:modelValue": [value: any];
 }>();
 </script>

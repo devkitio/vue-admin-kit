@@ -6,7 +6,7 @@
 -->
 <script lang="ts" setup name="HorizontalFormDialog">
 import { onBeforeUpdate, onUnmounted } from 'vue';
-import type { FormDialogConfigItem } from '@/components/PageTemplate/types';
+import type { FormDialogConfigItem } from '@/PageTemplate/types';
 
 /**
  * - 渲染来自 FormDialog 的数据驱动表单项（水平布局）

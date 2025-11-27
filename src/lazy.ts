@@ -3,8 +3,8 @@
  * @Description: 懒加载统一入口
  *
  * 使用方式:
- * - 直接导入: import { LazyPageTemplate, LazyFormDialog } from '@laoda/admin-kit/lazy'
- * - 动态获取: import { getAsyncComponent } from '@laoda/admin-kit/lazy'
+ * - 直接导入: import { LazyPageTemplate, LazyFormDialog } from '@devkitio/admin-kit/lazy'
+ * - 动态获取: import { getAsyncComponent } from '@devkitio/admin-kit/lazy'
  * - 预加载: preloadComponents(['select', 'input', 'date'])
  */
 import { defineAsyncComponent } from "vue";

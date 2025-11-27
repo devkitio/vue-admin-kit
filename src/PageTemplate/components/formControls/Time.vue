@@ -24,8 +24,9 @@
 </template>
 
 <script setup lang="ts">
+import { useInjectedFormItemSize } from "@/shared/hooks/useFormItemSize";
 // Element Plus TimePicker 支持的格式
-type TimeFormat = 'HH:mm' | 'HH:mm:ss' | 'h:mm A' | 'h:mm:ss A' | string;
+type TimeFormat = "HH:mm" | "HH:mm:ss" | "h:mm A" | "h:mm:ss A" | string;
 
 defineProps<{
   modelValue: any;
@@ -40,10 +41,10 @@ defineProps<{
 }>();
 
 defineEmits<{
-  'update:modelValue': [value: any];
+  "update:modelValue": [value: any];
 }>();
 
-const formItemSize = useInjectedFormItemSize('');
+const formItemSize = useInjectedFormItemSize("");
 </script>
 
 <style scoped>

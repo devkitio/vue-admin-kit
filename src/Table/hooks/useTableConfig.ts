@@ -1,15 +1,15 @@
 /*
  * @Date: 2025-10-14 16:33:06
- * @LastEditTime: 2025-11-25 13:20:30
- * @FilePath: /ruoyi-36000Mng/src/components/Table/hooks/useTableConfig.ts
+ * @LastEditTime: 2025-11-27 10:48:02
+ * @FilePath: /ruoyi/PageTemplate/src/Table/hooks/useTableConfig.ts
  * @Description: 表格配置组合函数
  */
-import { computed, type Ref } from 'vue';
-import { VxeColumnPropTypes } from 'vxe-table';
-import { useOperateButtons } from './useOperateButtons';
-import type { pageDataType } from '../types';
-import type { ColumnConfigItem } from '@/components/PageTemplate/types/index';
-import { useAppStore } from '@/store/modules/app';
+import { computed, type Ref } from "vue";
+import { VxeColumnPropTypes } from "vxe-table";
+import { useOperateButtons } from "./useOperateButtons";
+import type { pageDataType } from "../types";
+import type { ColumnConfigItem } from "@/PageTemplate/types/index";
+import { useAppStore } from "@/store/modules/app";
 
 /**
  * 组装表格配置与列配置（含操作列、字典列、权限与对齐等）
@@ -21,7 +21,7 @@ import { useAppStore } from '@/store/modules/app';
 export function useTableConfig(
   pageData: pageDataType,
   checkPermission: (perms?: string[]) => boolean,
-  formItemSize: 'small' | 'default' | 'large' | '',
+  formItemSize: "small" | "default" | "large" | "",
   externalColumns?: Ref<ColumnConfigItem[]>
 ) {
   const { renderOperateButtons } = useOperateButtons(formItemSize);
@@ -36,13 +36,14 @@ export function useTableConfig(
   // 缓存表格列配置，避免重复计算
   const tableColumnsConfig = computed(() => {
     // 优先使用外部传入的列配置，否则使用 pageData 中的配置
-    const columns = externalColumns?.value || baseTableOptions.value?.columns || [];
+    const columns =
+      externalColumns?.value || baseTableOptions.value?.columns || [];
 
     // 统一添加默认属性（只计算一次）
     return (columns as ColumnConfigItem[]).map((column) => ({
       ...column,
-      showOverflow: 'tooltip' as VxeColumnPropTypes.ShowOverflow,
-      align: appStore.tableAlign as VxeColumnPropTypes.Align
+      showOverflow: "tooltip" as VxeColumnPropTypes.ShowOverflow,
+      align: appStore.tableAlign,
     }));
   });
 
@@ -54,7 +55,13 @@ export function useTableConfig(
 
     const filteredColumns = operateColumns
       .filter((item) => checkPermission(item.hasPermi))
-      .filter((item) => (item.show ? (typeof item.show === 'function' ? item.show(pageData) : item.show) : true));
+      .filter((item) =>
+        item.show
+          ? typeof item.show === "function"
+            ? item.show(pageData)
+            : item.show
+          : true
+      );
 
     // 根据操作列数量和标题长度动态设置宽度
     let width = 0;
@@ -62,34 +69,50 @@ export function useTableConfig(
     const lineWidth = 20; // 每个操作按钮间隔宽度估算
 
     if (filteredColumns.length >= 3) {
-      const titleLength = filteredColumns.slice(0, 2).reduce((total, col) => total + (col.title ? col.title.length : 0), 0);
+      const titleLength = filteredColumns
+        .slice(0, 2)
+        .reduce((total, col) => total + (col.title ? col.title.length : 0), 0);
       // 前两个标题 + 更多 连个字
-      width = titleLength * wordWidth + 2 * wordWidth + (filteredColumns.length - 1) * lineWidth;
+      width =
+        titleLength * wordWidth +
+        2 * wordWidth +
+        (filteredColumns.length - 1) * lineWidth;
     } else {
       // 小于等于两个操作列 计算所有标题长度 + 间隔宽度
-      const titleLength = filteredColumns.reduce((total, col) => total + (col.title ? col.title.length : 0), 0);
-      width = titleLength * wordWidth + (filteredColumns.length - 1) * lineWidth;
+      const titleLength = filteredColumns.reduce(
+        (total, col) => total + (col.title ? col.title.length : 0),
+        0
+      );
+      width =
+        titleLength * wordWidth + (filteredColumns.length - 1) * lineWidth;
     }
 
     return {
-      field: 'option',
-      title: '操作',
-      fixed: 'right' as VxeColumnPropTypes.Fixed,
+      field: "option",
+      title: "操作",
+      fixed: "right" as VxeColumnPropTypes.Fixed,
       visible: true,
       width: width,
       showOverflow: false,
-      align: 'center' as VxeColumnPropTypes.Align,
+      align: "center" as VxeColumnPropTypes.Align,
       slots: {
         default: ({ row }: { row: any }) => {
-          return renderOperateButtons(operateColumns, pageData, checkPermission, row);
-        }
-      }
+          return renderOperateButtons(
+            operateColumns,
+            pageData,
+            checkPermission,
+            row
+          );
+        },
+      },
     };
   });
 
   // 完整列配置
   const allColumns = computed(() => {
-    return operateColumnConfig.value ? [...tableColumnsConfig.value, operateColumnConfig.value] : tableColumnsConfig.value;
+    return operateColumnConfig.value
+      ? [...tableColumnsConfig.value, operateColumnConfig.value]
+      : tableColumnsConfig.value;
   });
 
   //过滤是否显示
@@ -97,7 +120,7 @@ export function useTableConfig(
     return allColumns.value.filter((item) => {
       const column = item as ColumnConfigItem;
       if (!column.show) return true;
-      if (typeof column.show === 'function') {
+      if (typeof column.show === "function") {
         return column.show({ pageData });
       }
       return column.show;
@@ -108,6 +131,6 @@ export function useTableConfig(
     baseTableOptions,
     tableColumnsConfig,
     operateColumnConfig,
-    finalColumns
+    finalColumns,
   };
 }

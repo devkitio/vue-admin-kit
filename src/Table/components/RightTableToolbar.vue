@@ -39,7 +39,7 @@
         <div v-if="alignDropdownVisible" class="align-dropdown" @click.stop>
           <div flex justify-center>
             <el-segmented
-              v-model="appStore.tableAlign"
+              v-model="tableAlignValue"
               :options="[
                 { name: '居左', value: 'left' },
                 { name: '居中', value: 'center' },
@@ -68,7 +68,11 @@
       :content="item.title"
       placement="top"
     >
-      <el-button circle :icon="item.icon" @click="item.onClick(pageData)" />
+      <el-button
+        circle
+        :icon="item.icon"
+        @click="item.onClick ? item.onClick(pageData) : undefined"
+      />
     </el-tooltip>
 
     <div w-10px></div>
@@ -84,14 +88,37 @@ import { useAppStore } from "@/store/modules/app";
 import { useInjectedFormItemSize } from "@/shared/hooks/useFormItemSize";
 
 const emits = defineEmits(["queryTable", "setTableHeight", "reloadColumn"]);
-const pageData: pageDataType = inject("pageData");
+const injectedPageData = inject<pageDataType>("pageData");
+if (!injectedPageData) {
+  throw new Error(
+    "[PageTemplate RightTableToolbar] pageData injection not found."
+  );
+}
+const pageData = injectedPageData;
 const tableOperationConfig = computed(
   () => pageData.tableOptions?.tableOperationConfig ?? []
 );
-const formItemSize = useInjectedFormItemSize('');
+const formItemSize = useInjectedFormItemSize("");
 const alignDropdownVisible = ref(false);
 const alignWrapperRef = ref<HTMLElement | null>(null);
 const appStore = useAppStore();
+const tableAlignValue = computed({
+  get: () => {
+    const align = (appStore as any).tableAlign;
+    if (align && typeof align === "object" && "value" in align) {
+      return align.value ?? "center";
+    }
+    return (align ?? "center") as string;
+  },
+  set: (val: string) => {
+    const align = (appStore as any).tableAlign;
+    if (align && typeof align === "object" && "value" in align) {
+      align.value = val;
+    } else {
+      (appStore as any).tableAlign = val;
+    }
+  },
+});
 
 function toggleSearch() {
   pageData.showSearch = !pageData.showSearch;

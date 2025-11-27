@@ -1,6 +1,6 @@
 # 贡献指南
 
-感谢你考虑为 @laoda/admin-kit 做出贡献！
+感谢你考虑为 @devkitio/admin-kit 做出贡献！
 
 ## 📋 目录
 
@@ -31,7 +31,7 @@
 
 如果你发现了 bug，请：
 
-1. 检查 [Issues](https://github.com/laoda/admin-kit/issues) 确保问题未被报告
+1. 检查 [Issues](https://github.com/devkitio/admin-kit/issues) 确保问题未被报告
 2. 创建新 Issue，包含以下信息：
    - 📝 清晰的标题和描述
    - 🔄 复现步骤
@@ -62,7 +62,7 @@
 ### 1. 克隆仓库
 
 ```bash
-git clone https://github.com/laoda/admin-kit.git
+git clone https://github.com/devkitio/admin-kit.git
 cd page-template
 ```
 
@@ -384,7 +384,7 @@ describe('PageTemplate', () => {
 如果你遇到问题：
 
 1. 📖 查看 [文档](./README.md)
-2. 🔍 搜索 [Issues](https://github.com/laoda/admin-kit/issues)
+2. 🔍 搜索 [Issues](https://github.com/devkitio/admin-kit/issues)
 3. 💬 创建新 Issue
 4. 📧 联系维护者
 

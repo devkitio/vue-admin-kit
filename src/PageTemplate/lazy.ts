@@ -3,8 +3,8 @@
  * @Description: PageTemplate 懒加载入口
  *
  * 使用方式:
- * - 按需导入单个组件: import { LazyFormDialog, LazySelect } from '@laoda/admin-kit/lazy'
- * - 动态获取: import { getAsyncComponent } from '@laoda/admin-kit/lazy'
+ * - 按需导入单个组件: import { LazyFormDialog, LazySelect } from '@devkitio/admin-kit/lazy'
+ * - 动态获取: import { getAsyncComponent } from '@devkitio/admin-kit/lazy'
  */
 import { defineAsyncComponent, type Component } from "vue";
 

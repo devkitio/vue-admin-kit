@@ -1,8 +1,8 @@
 {
-  "name": "@laoda/admin-kit",
+  "name": "@devkitio/admin-kit",
   "version": "1.0.0",
   "description": "企业级 Vue3 后台管理系统组件工具套件",
-  "author": "laoda",
+  "author": "devkitio",
   "license": "MIT",
   "keywords": [
     "vue",
@@ -58,12 +58,12 @@
   ],
   "repository": {
     "type": "git",
-    "url": "https://github.com/laoda/admin-kit.git"
+    "url": "https://github.com/devkitio/admin-kit.git"
   },
   "bugs": {
-    "url": "https://github.com/laoda/admin-kit/issues"
+    "url": "https://github.com/devkitio/admin-kit/issues"
   },
-  "homepage": "https://github.com/laoda/admin-kit#readme",
+  "homepage": "https://github.com/devkitio/admin-kit#readme",
   "scripts": {
     "dev": "vite",
     "build": "vite build",

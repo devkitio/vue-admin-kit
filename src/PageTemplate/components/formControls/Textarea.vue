@@ -1,7 +1,7 @@
 <!--
  * @Date: 2025-11-06 09:20:41
- * @LastEditTime: 2025-11-10 15:01:25
- * @FilePath: /ruoyi-36000Mng/src/components/PageTemplate/components/formControls/Textarea.vue
+ * @LastEditTime: 2025-11-27 10:46:39
+ * @FilePath: /ruoyi/PageTemplate/src/PageTemplate/components/formControls/Textarea.vue
  * @Description: 多行文本输入框
 -->
 <template>
@@ -21,7 +21,9 @@
 </template>
 
 <script setup lang="ts">
-const formItemSize = useInjectedFormItemSize('');
+import { useInjectedFormItemSize } from "@/shared/hooks/useFormItemSize";
+
+const formItemSize = useInjectedFormItemSize("");
 
 defineProps<{
   modelValue: any;
@@ -31,6 +33,6 @@ defineProps<{
 }>();
 
 defineEmits<{
-  'update:modelValue': [value: any];
+  "update:modelValue": [value: any];
 }>();
 </script>

@@ -1,4 +1,4 @@
-# @laoda/admin-kit
+# @devkitio/admin-kit
 
 Vue 3 + TypeScript 组件套件，围绕 PageTemplate 与 Table 两大核心组件，帮助你在数分钟内搭建拥有搜索、列表、表单、权限与数据字典能力的后台页面。仓库已完成从 RuoYi 模板的迁移与二次优化，适合直接发布到 npm 或作为团队内部基础库。
 
@@ -31,7 +31,7 @@ pnpm add @wangeditor/editor @wangeditor/editor-for-vue
 ### 安装组件库
 
 ```
-pnpm add @laoda/admin-kit
+pnpm add @devkitio/admin-kit
 ```
 
 > 使用 npm、yarn 时命令保持一致。
@@ -42,8 +42,8 @@ pnpm add @laoda/admin-kit
 import { createApp } from "vue";
 import ElementPlus from "element-plus";
 import "element-plus/dist/index.css";
-import { PageTemplate, useState } from "@laoda/admin-kit";
-import "@laoda/admin-kit/dist/style.css";
+import { PageTemplate, useState } from "@devkitio/admin-kit";
+import "@devkitio/admin-kit/dist/style.css";
 
 const app = createApp(App);
 app.use(ElementPlus);
@@ -61,7 +61,7 @@ import {
   definePermissions,
   defineSearchConfig,
   useState,
-} from "@laoda/admin-kit";
+} from "@devkitio/admin-kit";
 
 const api = defineApiConfig({
   list: (params) => http.get("/customer", { params }),
@@ -181,4 +181,4 @@ pnpm build:full
 
 ## 许可协议
 
-MIT License © laoda
+MIT License © devkitio

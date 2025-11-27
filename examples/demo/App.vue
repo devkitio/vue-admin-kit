@@ -1,6 +1,6 @@
 <template>
   <div id="app">
-    <h1>@laoda/admin-kit 示例</h1>
+    <h1>@devkitio/admin-kit 示例</h1>
 
     <el-tabs v-model="activeTab">
       <el-tab-pane label="PageTemplate 示例" name="pageTemplate">

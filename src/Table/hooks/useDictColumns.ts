@@ -6,7 +6,7 @@
  */
 import { computed, h, ref, watch } from "vue";
 import { DictHelper } from "@/PageTemplate";
-import type { ColumnConfigItem } from "@/components/PageTemplate/types/index";
+import type { ColumnConfigItem } from "@/PageTemplate/types/index";
 import type { pageDataType } from "../types";
 import { getDictManager } from "@/shared/utils/DictManager";
 import { useDictReactive } from "@/shared/hooks/useDict";

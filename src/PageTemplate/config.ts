@@ -12,6 +12,12 @@ export interface PageTemplateDependencies {
     dictType: string,
     options: DictLoadOptions
   ) => Promise<DictLoadResult>;
+  /** 自定义表格高度计算函数 */
+  tableHeightResolver?: () => Promise<number> | number;
+  /** 自定义表格宽度计算函数 */
+  tableWidthResolver?: (options?: {
+    waitForVisible?: boolean;
+  }) => Promise<number> | number;
 }
 
 export interface PageTemplateDictOptions extends DictLoadOptions {
@@ -46,7 +52,10 @@ const createDefaultConfig = (): InternalConfig => ({
 
 let internalConfig: InternalConfig = createDefaultConfig();
 
-const mergeConfig = (target: Record<string, any>, source?: Record<string, any>) => {
+const mergeConfig = (
+  target: Record<string, any>,
+  source?: Record<string, any>
+) => {
   if (!source) return;
   Object.entries(source).forEach(([key, value]) => {
     if (value && typeof value === "object" && !Array.isArray(value)) {

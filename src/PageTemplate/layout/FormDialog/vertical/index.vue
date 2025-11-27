@@ -5,7 +5,7 @@
 -->
 <script lang="ts" setup name="VerticalFormDialog">
 import { computed, onBeforeUpdate, onUnmounted } from 'vue';
-import type { FormDialogConfigItem } from '@/components/PageTemplate/types';
+import type { FormDialogConfigItem } from '@/PageTemplate/types';
 
 const props = defineProps<{
   // 表单配置（已过滤可见项）

@@ -5,10 +5,10 @@
 
 PACKAGE_MANAGER=${1:-npm}
 
-echo "🚀 正在使用 $PACKAGE_MANAGER 安装 @laoda/admin-kit 及所有依赖..."
+echo "🚀 正在使用 $PACKAGE_MANAGER 安装 @devkitio/admin-kit 及所有依赖..."
 echo ""
 
-DEPS="@laoda/admin-kit vue@^3.4.0 element-plus@^2.0.0 vxe-table@^4.0.0 @vueuse/core@^10.0.0 dayjs@^1.11.0 dompurify@^3.0.0 @element-plus/icons-vue@^2.0.0 @wangeditor/editor-for-vue@^5.0.0"
+DEPS="@devkitio/admin-kit vue@^3.4.0 element-plus@^2.0.0 vxe-table@^4.0.0 @vueuse/core@^10.0.0 dayjs@^1.11.0 dompurify@^3.0.0 @element-plus/icons-vue@^2.0.0 @wangeditor/editor-for-vue@^5.0.0"
 
 case $PACKAGE_MANAGER in
   npm)
@@ -33,7 +33,7 @@ if [ $? -eq 0 ]; then
   echo ""
   echo "📚 下一步:"
   echo "  1. 在 main.ts 中引入组件库"
-  echo "  2. 查看文档: https://github.com/laoda/admin-kit"
+  echo "  2. 查看文档: https://github.com/devkitio/admin-kit"
 else
   echo ""
   echo "❌ 安装失败，请检查错误信息"

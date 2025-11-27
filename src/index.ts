@@ -1,3 +1,4 @@
+
 import type { App } from "vue";
 import type { PageTemplateConfig } from "./PageTemplate/config";
 import { providePageTemplateConfig } from "./PageTemplate/config";
@@ -32,6 +33,7 @@ export { default as Table } from "./Table/index.vue";
 
 // 导出 Hooks
 export { useState } from "./PageTemplate/hooks/useState";
+export { useAppStore } from "@/store/modules/app";
 
 // 导出字典管理
 export {

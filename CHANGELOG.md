@@ -99,5 +99,5 @@
 
 ---
 
-[Unreleased]: https://github.com/laoda/admin-kit/compare/v1.0.0...HEAD
-[1.0.0]: https://github.com/laoda/admin-kit/releases/tag/v1.0.0
+[Unreleased]: https://github.com/devkitio/admin-kit/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/devkitio/admin-kit/releases/tag/v1.0.0

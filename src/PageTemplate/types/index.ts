@@ -1,15 +1,16 @@
 /*
  * @Date: 2025-10-11 17:39:09
- * @LastEditTime: 2025-11-24 15:39:54
- * @FilePath: /ruoyi-36000Mng/src/components/PageTemplate/types/index.ts
+ * @LastEditTime: 2025-11-27 11:05:04
+ * @FilePath: /ruoyi/PageTemplate/src/PageTemplate/types/index.ts
  * @Description:  PageTemplate 组件类型定义
  */
 // PageTemplate 组件类型定义
-import type { FormItemRule } from 'element-plus';
-import { ComponentType } from '../utils/componentMap';
-import type { VxeGridProps } from 'vxe-table';
-import type { pageDataType } from '@/Table/types';
-import type { DictDataOption } from '@/shared/types/dict';
+import type { FormItemRule } from "element-plus";
+import { ComponentType } from "../utils/componentMap";
+import type { VxeGridProps } from "vxe-table";
+import type { pageDataType } from "@/Table/types";
+import type { DictDataOption } from "@/shared/types/dict";
+import type { Ref } from "vue";
 
 /**
  * 基础组件通用配置
@@ -40,7 +41,15 @@ type ComponentBase = {
    *    return formData['someField'] === 'specificValue';
    *  }
    */
-  required?: boolean | (({ pageData, formData }: { pageData: pageDataType; formData: Record<string, any> }) => boolean);
+  required?:
+    | boolean
+    | (({
+        pageData,
+        formData,
+      }: {
+        pageData: pageDataType;
+        formData: Record<string, any>;
+      }) => boolean);
   rules?: FormItemRule[];
   defaultValue?: any;
   disabled?: boolean;
@@ -57,10 +66,10 @@ type ComponentBase = {
  * - suffixType：后缀类型（text/icon/component）
  */
 type InputComponent = ComponentBase & {
-  type: 'input' | 'textarea';
+  type: "input" | "textarea";
   rows?: number;
   suffix?: string;
-  suffixType?: 'text' | 'icon' | 'component';
+  suffixType?: "text" | "icon" | "component";
 };
 
 /**
@@ -74,7 +83,7 @@ type InputComponent = ComponentBase & {
  * - step：步长
  */
 type NumberComponent = ComponentBase & {
-  type: 'number';
+  type: "number";
   min?: number;
   max?: number;
   precision?: number;
@@ -93,7 +102,7 @@ type NumberComponent = ComponentBase & {
  * - multiple：是否多选
  */
 type SelectComponentOptions = ComponentBase & {
-  type: 'select';
+  type: "select";
   options: Array<{ label: string; value: any }>;
   filterable?: boolean;
   remote?: boolean;
@@ -103,7 +112,7 @@ type SelectComponentOptions = ComponentBase & {
     pageData,
     formData,
     value,
-    dictItem
+    dictItem,
   }: {
     pageData: pageDataType;
     formData: Record<string, any>;
@@ -120,7 +129,7 @@ type SelectComponentOptions = ComponentBase & {
  * - 其余同 SelectComponentOptions
  */
 export type SelectComponentDictType = ComponentBase & {
-  type: 'select';
+  type: "select";
   dictType: string;
   options?: Array<{ label: string; value: any }>;
   filterable?: boolean;
@@ -131,7 +140,7 @@ export type SelectComponentDictType = ComponentBase & {
     pageData,
     formData,
     value,
-    dictItem
+    dictItem,
   }: {
     pageData: pageDataType;
     formData: Record<string, any>;
@@ -148,8 +157,15 @@ export type SelectType = SelectComponentOptions | SelectComponentDictType;
  * - dateType：日期类型
  */
 type DateComponent = ComponentBase & {
-  type: 'date';
-  dateType?: 'date' | 'datetime' | 'daterange' | 'datetimerange' | 'month' | 'year' | 'week';
+  type: "date";
+  dateType?:
+    | "date"
+    | "datetime"
+    | "daterange"
+    | "datetimerange"
+    | "month"
+    | "year"
+    | "week";
 };
 
 /**
@@ -158,8 +174,8 @@ type DateComponent = ComponentBase & {
  * - timeFormat：时间格式
  */
 type TimeComponent = ComponentBase & {
-  type: 'time';
-  timeFormat?: 'HH:mm:ss' | 'HH:mm' | 'mm:ss';
+  type: "time";
+  timeFormat?: "HH:mm:ss" | "HH:mm" | "mm:ss";
 };
 
 /**
@@ -168,7 +184,7 @@ type TimeComponent = ComponentBase & {
  * - options：选项列表
  */
 type RadioComponentOptions = ComponentBase & {
-  type: 'radio';
+  type: "radio";
   options: Array<{ label: string; value: any }>;
 };
 
@@ -179,7 +195,7 @@ type RadioComponentOptions = ComponentBase & {
  * - options：直接配置选项（低优先级）
  */
 export type RadioComponentDictType = ComponentBase & {
-  type: 'radio';
+  type: "radio";
   dictType: string;
   options?: Array<{ label: string; value: any }>;
 };
@@ -190,7 +206,7 @@ export type RadioComponentDictType = ComponentBase & {
  * - uploadConfigList：子项上传配置数组（字段见 Upload 子项说明）
  */
 export type UploadComponent = ComponentBase & {
-  type: 'upload' | 'uploadCard';
+  type: "upload" | "uploadCard";
   uploadConfigList: Array<{
     prop?: string;
     label?: string;
@@ -216,7 +232,7 @@ export type UploadComponent = ComponentBase & {
     beforeUpload?: (file: File) => boolean | Promise<boolean>;
     beforeRemove?: (file: File) => boolean | Promise<boolean>;
     fileList?: File[];
-    listType?: 'text' | 'picture' | 'picture-card';
+    listType?: "text" | "picture" | "picture-card";
     autoUpload?: boolean;
     disabled?: boolean;
     limit?: number;
@@ -230,7 +246,7 @@ export type UploadComponent = ComponentBase & {
  * - type：'editor'
  */
 type editorComponent = ComponentBase & {
-  type: 'editor';
+  type: "editor";
 };
 
 /**
@@ -243,7 +259,7 @@ type editorComponent = ComponentBase & {
  * - btnTitle：按钮标题
  */
 type lineComponent = ComponentBase & {
-  type: 'line';
+  type: "line";
   label?: string;
   span?: number;
   style?: { [key: string]: string | number };
@@ -256,7 +272,7 @@ type lineComponent = ComponentBase & {
  * - type：'addableInputGroup'
  */
 type AddableInputGroup = ComponentBase & {
-  type: 'addableInputGroup';
+  type: "addableInputGroup";
 };
 
 /**
@@ -265,18 +281,18 @@ type AddableInputGroup = ComponentBase & {
  * - children：子项配置数组（type/prop/label）
  */
 type InputGroup = ComponentBase & {
-  type: 'inputGroup';
-  children: { type: 'input' | 'textarea'; prop: string; label: string }[];
+  type: "inputGroup";
+  children: { type: "input" | "textarea"; prop: string; label: string }[];
 };
 
 export type SelectChange = ComponentBase & {
-  type: 'selectChange';
+  type: "selectChange";
   dictType: string;
   change?: ({
     pageData,
     formData,
     value,
-    dictItem
+    dictItem,
   }: {
     pageData: pageDataType;
     formData: Record<string, any>;
@@ -288,7 +304,7 @@ export type SelectChange = ComponentBase & {
     formData,
     radio,
     searchQuery,
-    search
+    search,
   }: {
     pageData: pageDataType;
     formData: Record<string, any>;
@@ -360,7 +376,7 @@ export type FormConfigItem = BaseConfigItem & {
 /** 表单对话框配置项 */
 export type FormDialogConfigItem = FormConfigItem & {};
 
-type VxeColumn = NonNullable<VxeGridProps['columns']>[number];
+type VxeColumn = NonNullable<VxeGridProps["columns"]>[number];
 
 /**
  * 列配置项（扩展 vxe-table 列）
@@ -371,7 +387,15 @@ type VxeColumn = NonNullable<VxeGridProps['columns']>[number];
  */
 export interface ColumnConfigItem extends VxeColumn {
   dictType?: string;
-  displayType?: 'text' | 'tag';
-  show?: boolean | (({ pageData, formData }: { pageData: pageDataType; formData?: Record<string, any> }) => boolean);
+  displayType?: "text" | "tag";
+  show?:
+    | boolean
+    | (({
+        pageData,
+        formData,
+      }: {
+        pageData: pageDataType;
+        formData?: Record<string, any>;
+      }) => boolean);
   filtersDictType?: string;
 }

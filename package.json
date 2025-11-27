@@ -1,6 +1,6 @@
 {
   "name": "@devkitio/admin-kit",
-  "version": "1.0.0",
+  "version": "0.0.1",
   "description": "企业级 Vue3 后台管理系统组件工具套件",
   "author": "devkitio",
   "license": "MIT",
@@ -64,6 +64,9 @@
     "url": "https://github.com/devkitio/admin-kit/issues"
   },
   "homepage": "https://github.com/devkitio/admin-kit#readme",
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
     "dev": "vite",
     "build": "vite build",
@@ -76,7 +79,8 @@
     "reinstall": "npm run clean && pnpm install",
     "prepublishOnly": "npm run build:full",
     "docs:types": "node scripts/generate-type-report.cjs",
-    "test": "node tests/unit/run.cjs"
+    "test": "node tests/unit/run.cjs",
+    "publish": "npm publish --access public"
   },
   "peerDependencies": {
     "@element-plus/icons-vue": "^2.0.0",

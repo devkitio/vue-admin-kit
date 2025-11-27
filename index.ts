@@ -1,0 +1,116 @@
+/*
+ * @Date: 2025-11-27 11:51:56
+ * @LastEditTime: 2025-11-27 11:53:28
+ * @FilePath: /ruoyi/PageTemplate1/index.ts
+ * @Description:
+ */
+import type { App } from "vue";
+import type { PageTemplateConfig } from "./PageTemplate/config";
+import { providePageTemplateConfig } from "./PageTemplate/config";
+import { getDictManager } from "./shared/utils/DictManager";
+
+// 导出 PageTemplate 体系
+export {
+  PageTemplate,
+  FormDialog,
+  DetailDialog,
+  Drawer,
+  FileListDialog,
+  SearchForm,
+  AddableInputGroup,
+  Date,
+  Input,
+  InputGroup,
+  Line,
+  Number,
+  Radio,
+  SafeHtml,
+  Select,
+  SelectChange,
+  Textarea,
+  Time,
+  Upload,
+  UploadCard,
+  WangeEitor,
+  DictHelper,
+} from "./PageTemplate/index";
+export { default as Table } from "./Table/index.vue";
+
+// 导出 Hooks
+export { useState } from "./PageTemplate/hooks/useState";
+export { useAppStore } from "@/store/modules/app";
+
+// 导出字典管理
+export {
+  DictManager,
+  getDictManager,
+  resetDictManager,
+} from "./shared/utils/DictManager";
+export {
+  useDict,
+  useDictReactive,
+  useDictLabel,
+  useDictOptions,
+  useDictTagType,
+  getDictLabel,
+  getDictLabels,
+  preloadDicts,
+  clearDictCache,
+  isDictLoaded,
+  areDictsLoaded,
+} from "./shared/hooks/useDict";
+
+// 导出类型
+export type {
+  SelectComponentDictType,
+  SelectType,
+  RadioComponentDictType,
+  UploadComponent,
+  SelectChange as SelectChangeConfig,
+  BaseConfigItem,
+  SearchConfigItem,
+  FormConfigItem,
+  FormDialogConfigItem,
+  PermissionConfig,
+  ColumnConfigItem,
+} from "./PageTemplate/types";
+export type * from "./Table/types";
+export type { PageTemplateConfig } from "./PageTemplate/config";
+export type { PageTemplateExposed } from "./PageTemplate/types/exposed";
+
+// 全局安装函数
+import PageTemplateComponent from "./PageTemplate/index.vue";
+import TableComponent from "./Table/index.vue";
+
+export default {
+  install(app: App) {
+    app.component("PageTemplate", PageTemplateComponent);
+    app.component("Table", TableComponent);
+  },
+};
+
+// 版本号
+export const version = "0.0.1";
+
+/**
+ * PageTemplate 全局初始化
+ * @description 可选调用，用于注入依赖与预加载字典
+ */
+export async function setupPageTemplate(options: PageTemplateConfig = {}) {
+  const merged = providePageTemplateConfig(options);
+  const { dict } = merged;
+  if (
+    dict.preload &&
+    Array.isArray(dict.commonTypes) &&
+    dict.commonTypes.length > 0
+  ) {
+    const manager = getDictManager();
+    await manager.preload(dict.commonTypes);
+  }
+}
+
+export {
+  providePageTemplateConfig,
+  usePageTemplateConfig,
+  resetPageTemplateConfig,
+} from "./PageTemplate/config";

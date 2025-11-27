@@ -4,9 +4,13 @@
  * @FilePath: /ruoyi-36000Mng/src/components/Table/types.ts
  * @Description: 表格类型定义
  */
-import { VxeGridProps } from 'vxe-table';
-import { SearchConfigItem, FormConfigItem, type ColumnConfigItem } from '@/PageTemplate/types/index';
-import { ConfigOptions } from '@/shared/hooks/usePage';
+import { VxeGridProps } from "vxe-table";
+import {
+  SearchConfigItem,
+  FormConfigItem,
+  type ColumnConfigItem,
+} from "@/PageTemplate/types/index";
+import { ConfigOptions } from "@/shared/hooks/usePage";
 
 /**
  * 表格列（精简）
@@ -36,17 +40,25 @@ export interface TableColumn {
  * - fixed：固定位置（left/right）
  */
 export interface OperateColumnBase {
-  type?: 'default' | 'primary' | 'success' | 'warning' | 'danger' | 'info' | '' | 'text';
+  type?:
+    | "default"
+    | "primary"
+    | "success"
+    | "warning"
+    | "danger"
+    | "info"
+    | ""
+    | "text";
   title?: string;
   hasPermi?: string[];
-  size?: 'large' | 'default' | 'small';
+  size?: "large" | "default" | "small";
   icon?: string;
   disabled?: boolean | (() => boolean);
   text?: boolean;
   link?: boolean;
   onClick?: (row: any) => void;
   show?: (pageData: pageDataType, row?: any) => boolean | boolean;
-  fixed?: 'left' | 'right';
+  fixed?: "left" | "right";
 }
 
 /**
@@ -81,7 +93,7 @@ export interface TableOptions {
  * - tableOperationConfig：表头工具栏左侧按钮
  * - operateColumns：行内操作列按钮
  */
-interface VxeGridType extends VxeGridProps {
+export interface VxeGridType extends VxeGridProps {
   tableOperationConfig?: OperateColumn[];
   operateColumns?: OperateColumn[];
 }
@@ -113,7 +125,7 @@ export interface pageDataType {
   showSearch?: boolean;
   paginationConfig?: {
     pageSizes: number[];
-    size: 'large' | 'default' | 'small';
+    size: "large" | "default" | "small";
   };
   checkTableData?: any[];
   loading?: boolean;
@@ -121,8 +133,15 @@ export interface pageDataType {
     list: (params: any) => Promise<any>;
     [key: string]: any;
   };
-  searchConfig?: SearchConfigItem[] | { config: SearchConfigItem[]; options?: { labelWidth?: string | number } };
-  formConfig?: FormConfigItem[] | { config: FormConfigItem[]; options?: ConfigOptions };
+  searchConfig?:
+    | SearchConfigItem[]
+    | {
+        config: SearchConfigItem[];
+        options?: { labelWidth?: string | number };
+      };
+  formConfig?:
+    | FormConfigItem[]
+    | { config: FormConfigItem[]; options?: ConfigOptions };
   columnsConfig?: ColumnConfigItem[];
   [key: string]: any;
 }

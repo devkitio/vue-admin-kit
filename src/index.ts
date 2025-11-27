@@ -1,4 +1,3 @@
-
 import type { App } from "vue";
 import type { PageTemplateConfig } from "./PageTemplate/config";
 import { providePageTemplateConfig } from "./PageTemplate/config";
@@ -41,6 +40,7 @@ export {
   getDictManager,
   resetDictManager,
 } from "./shared/utils/DictManager";
+export { CUSTOM_ADAPTERS } from "./shared/utils/dictAdapters";
 export {
   useDict,
   useDictReactive,
@@ -69,6 +69,7 @@ export type {
   PermissionConfig,
   ColumnConfigItem,
 } from "./PageTemplate/types";
+export type { DictAdapterConfig } from "./shared/utils/dictAdapters";
 export type * from "./Table/types";
 export type { PageTemplateConfig } from "./PageTemplate/config";
 export type { PageTemplateExposed } from "./PageTemplate/types/exposed";
@@ -76,9 +77,11 @@ export type { PageTemplateExposed } from "./PageTemplate/types/exposed";
 // 全局安装函数
 import PageTemplateComponent from "./PageTemplate/index.vue";
 import TableComponent from "./Table/index.vue";
+import { installElementPlus } from "./shared/plugins/elementPlus";
 
 export default {
   install(app: App) {
+    installElementPlus(app);
     app.component("PageTemplate", PageTemplateComponent);
     app.component("Table", TableComponent);
   },

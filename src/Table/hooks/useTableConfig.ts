@@ -1,7 +1,7 @@
 /*
  * @Date: 2025-10-14 16:33:06
- * @LastEditTime: 2025-11-27 10:48:02
- * @FilePath: /ruoyi/PageTemplate/src/Table/hooks/useTableConfig.ts
+ * @LastEditTime: 2025-12-09 10:00:00
+ * @FilePath: /PageTemplate/src/Table/hooks/useTableConfig.ts
  * @Description: 表格配置组合函数
  */
 import { computed, type Ref } from "vue";
@@ -21,10 +21,10 @@ import { useAppStore } from "@/store/modules/app";
 export function useTableConfig(
   pageData: pageDataType,
   checkPermission: (perms?: string[]) => boolean,
-  formItemSize: "small" | "default" | "large" | "",
+  formItemSize: "small" | "default" | "large" | "" | undefined,
   externalColumns?: Ref<ColumnConfigItem[]>
 ) {
-  const { renderOperateButtons } = useOperateButtons(formItemSize);
+  const { renderOperateButtons } = useOperateButtons(formItemSize || "default");
   const appStore = useAppStore();
 
   // 缓存表格基础配置，避免每次重新创建整个对象
@@ -43,7 +43,8 @@ export function useTableConfig(
     return (columns as ColumnConfigItem[]).map((column) => ({
       ...column,
       showOverflow: "tooltip" as VxeColumnPropTypes.ShowOverflow,
-      align: appStore.tableAlign,
+      align: appStore.tableAlign as unknown as VxeColumnPropTypes.Align,
+      minWidth: 200,
     }));
   });
 
@@ -77,6 +78,11 @@ export function useTableConfig(
         titleLength * wordWidth +
         2 * wordWidth +
         (filteredColumns.length - 1) * lineWidth;
+    } else if (filteredColumns.length == 1) {
+      const computedWidth = filteredColumns[0].title
+        ? filteredColumns[0].title.length * wordWidth
+        : 0;
+      width = Math.max(computedWidth, 70);
     } else {
       // 小于等于两个操作列 计算所有标题长度 + 间隔宽度
       const titleLength = filteredColumns.reduce(

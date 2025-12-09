@@ -1,45 +1,57 @@
 /*
  * @Date: 2025-10-23 13:25:30
- * @LastEditTime: 2025-11-06 16:45:00
- * @FilePath: /ruoyi-36000Mng/src/components/Table/hooks/useOperateButtons.ts
+ * @LastEditTime: 2025-12-09 10:00:00
+ * @FilePath: /PageTemplate/src/Table/hooks/useOperateButtons.ts
  * @Description: 表格操作按钮渲染组合逻辑
  */
-import { h } from 'vue';
-import { ElDropdown, ElButton, ElDropdownMenu, ElDropdownItem, ElIcon } from 'element-plus';
-import { ArrowDown } from '@element-plus/icons-vue';
-import { createOperateButton } from './useOperateButton';
-import type { pageDataType, OperateColumn } from '../types';
+import { h } from "vue";
+import {
+  ElDropdown,
+  ElButton,
+  ElDropdownMenu,
+  ElDropdownItem,
+  ElIcon,
+} from "element-plus";
+import { ArrowDown } from "@element-plus/icons-vue";
+import { createOperateButton } from "./useOperateButton";
+import type { pageDataType, OperateColumn } from "../types";
 
 /**
  * 表格内部操作按钮渲染组合
- * - 负责过滤权限、控制显示、超出数量折叠为“更多”下拉
+ * - 负责过滤权限、控制显示、超出数量折叠为"更多"下拉
  * - 通过 createOperateButton 生成单个操作按钮节点
  *
  * @param formItemSize 表单项尺寸（影响按钮样式）
  */
-export function useOperateButtons(formItemSize: 'small' | 'default' | 'large' | '') {
+export function useOperateButtons(
+  formItemSize: "small" | "default" | "large" | ""
+) {
   /**
-   * 创建“更多”下拉菜单
+   * 创建"更多"下拉菜单
    * - 使用原始配置的 onClick 作为下拉项的触发回调
    * @param moreButtons 下拉项的展示节点列表（无 onClick）
    * @param moreButtonConfigs 下拉项原始配置（含 onClick）
    * @param row 当前行数据
    */
-  const createMoreDropdown = (moreButtons: any[], moreButtonConfigs: OperateColumn[], row: any) => {
+  const createMoreDropdown = (
+    moreButtons: any[],
+    moreButtonConfigs: OperateColumn[],
+    row: any
+  ) => {
     return h(
       ElDropdown,
       {
         style: {
-          display: 'inline-flex',
-          alignItems: 'center',
-          verticalAlign: 'middle'
+          display: "inline-flex",
+          alignItems: "center",
+          verticalAlign: "middle",
         },
         onCommand: (index: number) => {
           const config = moreButtonConfigs[index];
           if (config && config.onClick) {
             config.onClick(row);
           }
-        }
+        },
       },
       {
         default: () =>
@@ -47,16 +59,23 @@ export function useOperateButtons(formItemSize: 'small' | 'default' | 'large' | 
             ElButton,
             {
               link: true,
-              size: 'small',
+              size: "small",
               style: {
-                padding: '0',
-                border: 'none',
-                outline: 'none',
-                boxShadow: 'none'
-              }
+                padding: "0",
+                border: "none",
+                outline: "none",
+                boxShadow: "none",
+              },
             },
             {
-              default: () => ['更多', h(ElIcon, { style: { marginLeft: '4px' } }, { default: () => h(ArrowDown) })]
+              default: () => [
+                "更多",
+                h(
+                  ElIcon,
+                  { style: { marginLeft: "4px" } },
+                  { default: () => h(ArrowDown) }
+                ),
+              ],
             }
           ),
         dropdown: () =>
@@ -70,12 +89,12 @@ export function useOperateButtons(formItemSize: 'small' | 'default' | 'large' | 
                     ElDropdownItem,
                     { command: index, key: index },
                     {
-                      default: () => btn
+                      default: () => btn,
                     }
                   )
-                )
+                ),
             }
-          )
+          ),
       }
     );
   };
@@ -89,7 +108,9 @@ export function useOperateButtons(formItemSize: 'small' | 'default' | 'large' | 
     buttons.forEach((button: any, index: number) => {
       result.push(button);
       if (index < buttons.length - 1) {
-        result.push(h('span', { style: { margin: '0 6px', color: '#ccc' } }, '|'));
+        result.push(
+          h("span", { style: { margin: "0 6px", color: "#ccc" } }, "|")
+        );
       }
     });
     return result;
@@ -98,7 +119,7 @@ export function useOperateButtons(formItemSize: 'small' | 'default' | 'large' | 
   /**
    * 渲染操作按钮列表
    * - 自动权限过滤、显示控制
-   * - 按钮数量超过 3 时：前 2 个 + “更多”下拉
+   * - 按钮数量超过 3 时：前 2 个 + "更多"下拉
    * @param operateColumns 操作按钮配置列表
    * @param pageData 页面级数据（用于 show 的动态判断）
    * @param checkPermission 权限校验函数（入参为权限码数组）
@@ -112,25 +133,44 @@ export function useOperateButtons(formItemSize: 'small' | 'default' | 'large' | 
   ) => {
     const filteredColumns = operateColumns
       .filter((item) => checkPermission(item.hasPermi))
-      .filter((item) => (item.show ? (typeof item.show === 'function' ? item.show(pageData, row) : item.show) : true));
+      .filter((item) =>
+        item.show
+          ? typeof item.show === "function"
+            ? item.show(pageData, row)
+            : item.show
+          : true
+      );
 
     let buttons = filteredColumns.map((item) => {
-      return createOperateButton(item, row, item.onClick || (() => {}), formItemSize);
+      return createOperateButton(
+        item,
+        row,
+        item.onClick || (() => {}),
+        formItemSize
+      );
     });
 
     if (buttons.length > 3) {
       const mainButtons = buttons.slice(0, 2);
       const moreButtonConfigs = filteredColumns.slice(2);
       const moreButtons = moreButtonConfigs.map((item) => {
-        return createOperateButton({ ...item, onClick: undefined }, row, () => {}, formItemSize);
+        return createOperateButton(
+          { ...item, onClick: undefined },
+          row,
+          () => {},
+          formItemSize
+        );
       });
-      buttons = [...mainButtons, createMoreDropdown(moreButtons, moreButtonConfigs, row)];
+      buttons = [
+        ...mainButtons,
+        createMoreDropdown(moreButtons, moreButtonConfigs, row),
+      ];
     }
 
     return addSeparators(buttons);
   };
 
   return {
-    renderOperateButtons
+    renderOperateButtons,
   };
 }

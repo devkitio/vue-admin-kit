@@ -1,6 +1,6 @@
 /*
  * @Date: 2025-10-11 17:39:09
- * @LastEditTime: 2025-11-27 11:05:04
+ * @LastEditTime: 2025-12-09 16:50:24
  * @FilePath: /ruoyi/PageTemplate/src/PageTemplate/types/index.ts
  * @Description:  PageTemplate 组件类型定义
  */
@@ -353,11 +353,13 @@ export type BaseConfigItem =
  * - show：是否显示（支持函数动态控制）
  * - span：占据的栅格数（24 栅格制）
  * - filterable：是否可过滤
+ * - labelWidth：标签宽度
  */
 export type SearchConfigItem = BaseConfigItem & {
   show?: boolean | ((params: { [key: string]: any }) => boolean);
   span?: number;
   filterable?: boolean;
+  labelWidth?: string | number;
 };
 
 type FormVisibilityContext = {

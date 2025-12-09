@@ -1,11 +1,11 @@
 /*
  * @Date: 2025-10-20 13:46:04
- * @LastEditTime: 2025-10-31 17:22:17
- * @FilePath: /ruoyi-36000Mng/src/components/PageTemplate/utils/formDialogHelpers.ts
+ * @LastEditTime: 2025-12-09 17:12:50
+ * @FilePath: /ruoyi/PageTemplate/src/PageTemplate/utils/formDialogHelpers.ts
  * @Description: FormDialog 通用工具方法
  */
-import type { ComputedRef, Ref, Slots } from 'vue';
-import type { FormDialogConfigItem } from '../types/index';
+import type { ComputedRef, Ref, Slots } from "vue";
+import type { FormDialogConfigItem } from "../types/index";
 
 /**
  * 表单数据 Ref 类型
@@ -18,7 +18,7 @@ type FormDataRef = Ref<Record<string, any>>;
  * @param width 数值或字符串宽度
  */
 export function formatWidth(width: string | number): string {
-  return typeof width === 'number' ? `${width}px` : width;
+  return typeof width === "number" ? `${width}px` : width;
 }
 
 /**
@@ -27,13 +27,13 @@ export function formatWidth(width: string | number): string {
  */
 export function getPlaceholder(item: FormDialogConfigItem): string {
   switch (item.type) {
-    case 'input':
+    case "input":
       return `请输入${item.label}`;
-    case 'select':
+    case "select":
       return `请选择${item.label}`;
-    case 'date':
+    case "date":
       return `请选择${item.label}`;
-    case 'upload':
+    case "upload":
       return `请上传${item.label}`;
     default:
       return `请输入${item.label}`;
@@ -45,15 +45,18 @@ export function getPlaceholder(item: FormDialogConfigItem): string {
  * @param options.formData 表单数据 Ref
  * @param options.isEdit 是否编辑态
  */
-export function createComponentBindings(options: { formData: FormDataRef; isEdit: Ref<boolean> }) {
+export function createComponentBindings(options: {
+  formData: FormDataRef;
+  isEdit: Ref<boolean>;
+}) {
   // 兼容 a 或 a.b（点号路径）与 a[0].b（括号转点）
-  const normalizePath = (path: string) => path.replace(/\[(\w+)\]/g, '.$1');
+  const normalizePath = (path: string) => path.replace(/\[(\w+)\]/g, ".$1");
 
   const getFormFieldValue = (item: FormDialogConfigItem) => {
     if (!item.prop) return undefined;
 
     const path = normalizePath(item.prop);
-    const keys = path.split('.').filter(Boolean);
+    const keys = path.split(".").filter(Boolean);
     return keys.reduce((prev, key) => prev?.[key], options.formData.value);
   };
 
@@ -61,30 +64,30 @@ export function createComponentBindings(options: { formData: FormDataRef; isEdit
     modelValue: getFormFieldValue(item),
     placeholder: item.placeholder || getPlaceholder(item),
     disabled: item.disabled || (options.isEdit.value && item.editDisabled),
-    options: 'options' in item && item.options ? item.options : [],
+    options: "options" in item && item.options ? item.options : [],
     item,
-    isEdit: options.isEdit.value
+    isEdit: options.isEdit.value,
   });
 
   const getComponentEvents = (item: FormDialogConfigItem) => ({
-    'update:modelValue': (val: any) => {
+    "update:modelValue": (val: any) => {
       if (!item.prop) return;
       const target = options.formData.value;
       if (!target) return;
 
       const path = normalizePath(item.prop);
-      const keys = path.split('.').filter(Boolean);
+      const keys = path.split(".").filter(Boolean);
       let cur: any = target;
       for (let i = 0; i < keys.length - 1; i++) {
         const k = keys[i];
         // 若中间路径不存在或不是对象，则创建对象
-        if (cur[k] == null || typeof cur[k] !== 'object') {
+        if (cur[k] == null || typeof cur[k] !== "object") {
           cur[k] = {};
         }
         cur = cur[k];
       }
       cur[keys[keys.length - 1]] = val;
-    }
+    },
   });
 
   return { getFormFieldValue, getComponentProps, getComponentEvents };
@@ -95,22 +98,29 @@ export function createComponentBindings(options: { formData: FormDataRef; isEdit
  * @param slots 组件插槽
  * @param resolvedFormConfig 已解析的表单配置
  */
-export function createSlotContentChecker(slots: Slots, resolvedFormConfig: ComputedRef<FormDialogConfigItem[]>) {
+export function createSlotContentChecker(
+  slots: Slots,
+  resolvedFormConfig: ComputedRef<FormDialogConfigItem[]>
+) {
   return () => {
     try {
       if (!slots.form) return true;
 
-      const slotContent = slots.form({ formData: {}, formRules: {}, isEdit: false });
+      const slotContent = slots.form({
+        formData: {},
+        formRules: {},
+        isEdit: false,
+      });
       const hasRealContent = slotContent?.some((node) => {
-        if (node.type && node.type.toString() === 'Symbol(v-fgt)') {
+        if (node.type && node.type.toString() === "Symbol(v-fgt)") {
           return Array.isArray(node.children) && node.children.length > 0;
         }
-        return !!(node.type && typeof node.type === 'object');
+        return !!(node.type && typeof node.type === "object");
       });
 
       return !hasRealContent;
     } catch (error) {
-      console.error('检测插槽失败:', error);
+      console.error("检测插槽失败:", error);
       return resolvedFormConfig.value.length > 0;
     }
   };

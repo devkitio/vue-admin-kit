@@ -1,7 +1,7 @@
 <!--
  * @Date: 2025-10-11 17:39:09
- * @LastEditTime: 2025-11-10 14:00:48
- * @FilePath: /ruoyi-36000Mng/src/components/PageTemplate/index.vue
+ * @LastEditTime: 2025-12-09 10:00:00
+ * @FilePath: /PageTemplate/src/PageTemplate/index.vue
  * @Description: 页面模板组件
 -->
 <template>
@@ -59,50 +59,60 @@
       @close="drawerClose"
     >
       <template #form="{ formData, formRules, isEdit }">
-        <slot name="form" :formData="formData" :formRules="formRules" :isEdit="isEdit" />
+        <slot
+          name="form"
+          :formData="formData"
+          :formRules="formRules"
+          :isEdit="isEdit"
+        />
       </template>
     </FormDialog>
   </div>
 </template>
 
 <script lang="ts" setup>
-import { ref, computed, inject, toRef, provide, onMounted } from 'vue';
-import type { pageDataType } from '../Table/types';
-import SearchForm from './components/search/SearchForm.vue';
-import DetailDialog from './components/dialogs/DetailDialog.vue';
-import FormDialog from './components/dialogs/FormDialog.vue';
-import type { ColumnConfigItem } from './types/index';
-import { useSize } from './hooks/useSize';
-import { importFile } from './utils/importFile';
-import { downloadFile } from './utils/downloadFile';
-import { useTableHeightEmitter } from './utils/useTableHeightEmitter';
-import { applyDefaultValues } from './utils/applyDefaultValues';
-import { useCrudOperations } from './hooks/useCrudOperations';
+import { ref, computed, inject, toRef, provide, onMounted } from "vue";
+import type { pageDataType } from "../Table/types";
+import SearchForm from "./components/search/SearchForm.vue";
+import DetailDialog from "./components/dialogs/DetailDialog.vue";
+import FormDialog from "./components/dialogs/FormDialog.vue";
+import type { ColumnConfigItem } from "./types/index";
+import { useSize } from "./hooks/useSize";
+import { importFile } from "./utils/importFile";
+import { downloadFile } from "./utils/downloadFile";
+import { useTableHeightEmitter } from "./utils/useTableHeightEmitter";
+import { applyDefaultValues } from "./utils/applyDefaultValues";
+import { useCrudOperations } from "./hooks/useCrudOperations";
 
 // 注入表单项尺寸
 const { formItemSize } = useSize();
-provide('formItemSize', formItemSize);
+provide("formItemSize", formItemSize);
 
 const props = withDefaults(
   defineProps<{
     columnsConfig?: ColumnConfigItem[];
     dictTypes?: string[];
     autoIntegration?: boolean;
+    autoGetList?: boolean;
     provideName?: string;
   }>(),
   {
     autoIntegration: true,
-    provideName: 'pageData'
+    autoGetList: true,
+    provideName: "pageData",
   }
 );
 
 // 获取注入数据的名称  可共存多个实例
 const provideName = props.provideName;
-const pageData: pageDataType = inject(provideName);
+const pageData: pageDataType = inject(provideName)!;
 if (!pageData) {
-  throw new Error(`PageTemplate 组件未找到名为 "${provideName}" 的 pageData，请确保在父组件中通过 useState 提供了该数据。`);
+  throw new Error(
+    `PageTemplate 组件未找到名为 "${provideName}" 的 pageData，请确保在父组件中通过 useState 提供了该数据。`
+  );
 }
-provide('pageData', pageData);
+provide("pageData", pageData);
+
 /**
  * 事件定义
  * @event search 搜索事件
@@ -118,24 +128,24 @@ provide('pageData', pageData);
  * @event setTableHeight 设置表格高度事件
  */
 const emit = defineEmits([
-  'search',
-  'reset',
-  'add',
-  'edit',
-  'detail',
-  'submit',
-  'delete',
-  'getDataSuccess',
-  'drawerClose',
-  'submitDataSuccess',
-  'setTableHeight'
-]); // 定义事件
+  "search",
+  "reset",
+  "add",
+  "edit",
+  "detail",
+  "submit",
+  "delete",
+  "getDataSuccess",
+  "drawerClose",
+  "submitDataSuccess",
+  "setTableHeight",
+]);
 
 const { emitSetTableHeight } = useTableHeightEmitter(emit);
 
 // 提交成功事件
 function submitDataSuccess() {
-  emit('submitDataSuccess');
+  emit("submitDataSuccess");
 }
 
 // 设置表格高度
@@ -143,8 +153,8 @@ function setTableHeight() {
   emitSetTableHeight();
 }
 
-const searchFormRef = ref(); // 搜索表单ref
-const formDialogRef = ref(); // 表单弹窗ref
+const searchFormRef = ref();
+const formDialogRef = ref();
 
 // 搜索配置项目 可能包含两种格式
 const rawSearchConfig = computed(() => pageData?.searchConfig);
@@ -176,10 +186,10 @@ const formOptions = computed(() => {
 });
 
 // 提供搜索数据成功回调 可以修改接口返回的数据
-function searchDataSuccess(res) {
-  emit('getDataSuccess', res);
+function searchDataSuccess(res: any) {
+  emit("getDataSuccess", res);
 }
-provide('searchDataSuccessCallback', searchDataSuccess);
+provide("searchDataSuccessCallback", searchDataSuccess);
 
 const {
   detailVisible,
@@ -195,24 +205,28 @@ const {
   handleEdit,
   handleSubmit,
   handleDelete,
-  handleDetailClose
+  handleDetailClose,
 } = useCrudOperations(pageData, emit, {
-  autoIntegration: toRef(props, 'autoIntegration'),
+  autoIntegration: toRef(props, "autoIntegration"),
   formOptions,
   actualFormConfig,
-  searchDataSuccess
+  searchDataSuccess,
 });
 
 // 设置搜索参数默认值
 const setDefaultValues = () => {
   if (pageData?.params) {
-    applyDefaultValues(pageData.params, actualSearchConfig.value as any, pageData);
+    applyDefaultValues(
+      pageData.params,
+      actualSearchConfig.value as any,
+      pageData
+    );
   }
 };
 
 // 搜索
 function handleSearch() {
-  emit('search');
+  emit("search");
   if (pageData?.api?.list) {
     pageData.getData(pageData.api.list, searchDataSuccess);
   }
@@ -220,36 +234,19 @@ function handleSearch() {
 
 // 重置
 function handleReset() {
-  emit('reset');
+  emit("reset");
   handleSearch();
 }
 
 export interface PageTemplateExposed {
-  /**
-   * 导入文件：选择 Excel → 上传 → 刷新列表；失败自动下载错误明细
-   * @see import('./utils/importFile').importFile
-   */
-  importFile: typeof import('./utils/importFile').importFile;
-  /** 新增：打开表单抽屉并应用默认值
-   * @param data 可选的初始表单数据
-   * @param row 可选的行数据，用于动态标题等场景
-   */
+  importFile: typeof importFile;
   handleAdd: typeof handleAdd;
-  /** 编辑：拉取详情并填充表单 */
   handleEdit: typeof handleEdit;
-  /** 详情：打开详情弹窗，失败回退显示行数据 */
   handleDetail: typeof handleDetail;
-  /** 删除：支持单条与批量删除并自动刷新 */
   handleDelete: typeof handleDelete;
-  /** 搜索：触发 pageData.getData 并回调 getDataSuccess */
   handleSearch: typeof handleSearch;
-  /** 重置：重置搜索条件并重新查询 */
   handleReset: typeof handleReset;
-  /**
-   * 下载文件：调用下载接口获取 Blob 并保存到本地
-   * @see import('./utils/downloadFile').downloadFile
-   */
-  downloadFile: typeof import('./utils/downloadFile').downloadFile;
+  downloadFile: typeof downloadFile;
 }
 
 defineExpose<PageTemplateExposed>({
@@ -260,19 +257,19 @@ defineExpose<PageTemplateExposed>({
   handleSearch,
   handleReset,
   importFile,
-  downloadFile
+  downloadFile,
 });
 
 onMounted(() => {
   setDefaultValues();
-  if (pageData?.params && Object.keys(pageData.params).length > 0) {
+  if (props.autoGetList) {
     handleSearch();
   }
 });
 
 // 关闭抽屉
 function drawerClose() {
-  emit('drawerClose');
+  emit("drawerClose");
 }
 </script>
 

@@ -1,7 +1,7 @@
 <!--
  * @Date: 2025-10-23 13:25:30
- * @LastEditTime: 2025-11-26 15:24:42
- * @FilePath: /ruoyi/PageTemplate/src/Table/components/RightTableToolbar.vue
+ * @LastEditTime: 2025-12-09 10:00:00
+ * @FilePath: /PageTemplate/src/Table/components/RightTableToolbar.vue
  * @Description: 右侧工具栏
 -->
 <template>
@@ -39,7 +39,7 @@
         <div v-if="alignDropdownVisible" class="align-dropdown" @click.stop>
           <div flex justify-center>
             <el-segmented
-              v-model="tableAlignValue"
+              v-model="appStore.tableAlign"
               :options="[
                 { name: '居左', value: 'left' },
                 { name: '居中', value: 'center' },
@@ -53,9 +53,6 @@
               @change="changeSegmented"
             />
           </div>
-          <!-- <div class="align-actions mt-4">
-            <el-button size="small" type="primary" @click="confirmAlign">确认</el-button>
-          </div> -->
         </div>
       </transition>
     </div>
@@ -68,11 +65,7 @@
       :content="item.title"
       placement="top"
     >
-      <el-button
-        circle
-        :icon="item.icon"
-        @click="item.onClick ? item.onClick(pageData) : undefined"
-      />
+      <el-button circle :icon="item.icon" @click="item.onClick(pageData)" />
     </el-tooltip>
 
     <div w-10px></div>
@@ -82,43 +75,20 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref, computed, inject } from "vue";
 import { pageDataType } from "../types";
-import { checkPagePermi } from "@/shared/utils/permission";
+import { usePermissionCheck } from "../hooks/usePermissionCheck";
 import tableOperation from "./tableOperation";
 import { useAppStore } from "@/store/modules/app";
-import { useInjectedFormItemSize } from "@/shared/hooks/useFormItemSize";
 
 const emits = defineEmits(["queryTable", "setTableHeight", "reloadColumn"]);
-const injectedPageData = inject<pageDataType>("pageData");
-if (!injectedPageData) {
-  throw new Error(
-    "[PageTemplate RightTableToolbar] pageData injection not found."
-  );
-}
-const pageData = injectedPageData;
+const pageData: pageDataType = inject("pageData")!;
 const tableOperationConfig = computed(
   () => pageData.tableOptions?.tableOperationConfig ?? []
 );
-const formItemSize = useInjectedFormItemSize("");
+const formItemSize = inject<"small" | "default" | "large" | "">("formItemSize");
 const alignDropdownVisible = ref(false);
 const alignWrapperRef = ref<HTMLElement | null>(null);
 const appStore = useAppStore();
-const tableAlignValue = computed({
-  get: () => {
-    const align = (appStore as any).tableAlign;
-    if (align && typeof align === "object" && "value" in align) {
-      return align.value ?? "center";
-    }
-    return (align ?? "center") as string;
-  },
-  set: (val: string) => {
-    const align = (appStore as any).tableAlign;
-    if (align && typeof align === "object" && "value" in align) {
-      align.value = val;
-    } else {
-      (appStore as any).tableAlign = val;
-    }
-  },
-});
+const { checkPermission } = usePermissionCheck();
 
 function toggleSearch() {
   pageData.showSearch = !pageData.showSearch;
@@ -132,10 +102,6 @@ function refresh() {
 
 function toggleAlignDropdown() {
   alignDropdownVisible.value = !alignDropdownVisible.value;
-}
-
-function confirmAlign() {
-  alignDropdownVisible.value = false;
 }
 
 function handleDocumentClick(event: MouseEvent) {
@@ -152,10 +118,11 @@ onMounted(() => {
 onBeforeUnmount(() => {
   document.removeEventListener("click", handleDocumentClick);
 });
+
 // 圆形按钮
 const circularButton = computed(() => {
   return tableOperationConfig.value
-    .filter((item) => checkPagePermi(item.hasPermi)) // 权限过滤
+    .filter((item) => checkPermission(item.hasPermi)) // 权限过滤
     .filter((item) => item.fixed && item.fixed == "right") // 只显示右侧按钮
     .filter((item) => !item.type)
     .filter((item) =>
@@ -166,12 +133,14 @@ const circularButton = computed(() => {
         : true
     );
 });
+
 // 方形按钮
 const squareButton = computed(() => {
   return tableOperationConfig.value
     .filter((item) => item.fixed && item.fixed == "right") // 只显示右侧按钮
     .filter((item) => item.type);
 });
+
 // 是否有搜索条件
 const isHasSearchData = computed(() => {
   if (!pageData.searchConfig) return false;
@@ -190,7 +159,7 @@ function changeSegmented(value: string) {
 }
 </script>
 
-<style scoped>
+<style lang="scss" scoped>
 :deep(.el-transfer__button) {
   border-radius: 50%;
   display: block;

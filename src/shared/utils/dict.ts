@@ -69,8 +69,7 @@ export const useDictReactive = (...args: string[]) => {
         ? { ...pageData, params: { ...pageData?.params } }
         : ({ params: {} } as pageDataType);
     const loadOptions: DictLoadOptions = {
-      ...withConfigOptions({ context: adapterContext }),
-      silent: false,
+      ...withConfigOptions({ context: adapterContext, silent: false }),
     };
 
     args.forEach((dictType) => {
@@ -137,7 +136,10 @@ export const getDictAsync = async (
   }
 
   // 从网络加载
-  const success = await dictStore.loadDict(dictType, withConfigOptions(options));
+  const success = await dictStore.loadDict(
+    dictType,
+    withConfigOptions(options)
+  );
   if (success) {
     return dictStore.getDict(dictType) || [];
   }
@@ -159,8 +161,7 @@ export const preloadDictionaries = async (
 
   try {
     await dictStore.loadDicts(dictTypes, {
-      silent: true,
-      ...withConfigOptions(options),
+      ...withConfigOptions({ ...options, silent: true }),
     });
   } catch (error) {
     console.warn("预加载字典失败:", error);

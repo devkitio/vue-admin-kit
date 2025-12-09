@@ -27,11 +27,21 @@ export {
   UploadCard,
   WangeEitor,
   DictHelper,
+  downloadFile,
+  useTableHeightEmitter,
 } from "./PageTemplate/index";
 export { default as Table } from "./Table/index.vue";
 
 // 导出 Hooks
 export { useState } from "./PageTemplate/hooks/useState";
+export {
+  defineSearchConfig,
+  defineFormConfig,
+  defineColumnsConfig,
+  defineOptionsColumns,
+  defineApiConfig,
+  definePermissions,
+} from "./PageTemplate/hooks/useState";
 export { useAppStore } from "@/store/modules/app";
 
 // 导出字典管理
@@ -73,6 +83,7 @@ export type { DictAdapterConfig } from "./shared/utils/dictAdapters";
 export type * from "./Table/types";
 export type { PageTemplateConfig } from "./PageTemplate/config";
 export type { PageTemplateExposed } from "./PageTemplate/types/exposed";
+export type { ConfigOptions } from "./PageTemplate/hooks/useState";
 
 // 全局安装函数
 import PageTemplateComponent from "./PageTemplate/index.vue";

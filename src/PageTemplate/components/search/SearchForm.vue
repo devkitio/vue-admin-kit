@@ -14,17 +14,16 @@
           <div flex-1>
             <el-row :gutter="searchOptions.gutter || 40">
               <el-col
+                flex
+                items-center
                 v-for="(item, index) in primarySearchItems"
                 :key="item.prop ?? index"
                 :span="item.span || 8"
               >
                 <div flex w-full items-center>
                   <div
-                    :style="{
-                      width: formatLabelWidth(
-                        searchOptions.labelWidth || '120px'
-                      ),
-                    }"
+                    :style="getLabelStyle(item)"
+                    class="search-form__label"
                     text-3.5
                   >
                     {{ item.label }}：
@@ -100,12 +99,9 @@
               >
                 <div flex w-full items-center pb-3>
                   <div
-                    :style="{
-                      width: formatLabelWidth(
-                        searchOptions.labelWidth || '120px'
-                      ),
-                    }"
-                    text-3.6
+                    :style="getLabelStyle(item)"
+                    class="search-form__label"
+                    text-3.5
                   >
                     {{ item.label }}：
                   </div>
@@ -127,7 +123,7 @@
 </template>
 
 <script lang="ts" setup>
-import { ref, inject, computed, onMounted,nextTick } from "vue";
+import { ref, inject, computed, onMounted, nextTick } from "vue";
 import type { pageDataType } from "@/Table/types";
 import type { SearchConfigItem } from "../../types/index";
 import { getComponent } from "../../utils/componentMap";
@@ -144,15 +140,20 @@ const props = defineProps<{
 
 const emit = defineEmits(["search", "reset", "setTableHeight"]);
 const showMoreSearch = ref(false);
-const pageData: pageDataType = inject("pageData");
+const pageData: pageDataType = inject("pageData")!;
 const initialParams = JSON.parse(JSON.stringify(pageData?.params || {})); // 初始参数
 const searchButtonElWidth = ref(0); // 搜索按钮宽度
 
-onMounted(async () => {
+const updateSearchButtonWidth = () => {
   const searchButtonWidth =
     (document.getElementById("search-form-el") as HTMLElement)?.offsetWidth ||
     0;
   searchButtonElWidth.value = searchButtonWidth;
+};
+
+onMounted(async () => {
+  await nextTick();
+  updateSearchButtonWidth();
 });
 
 // 兼容点号路径与括号路径：如 a.b 或 a[0].b
@@ -180,7 +181,7 @@ const setByPath = (obj: any, path: string, value: any) => {
 function isShowSearchItem(item: SearchConfigItem) {
   if (!item.show) return true;
   if (typeof item.show === "function") {
-    return item.show(pageData?.params);
+    return item.show(pageData?.params ?? {});
   }
   return !!item.show;
 }
@@ -188,14 +189,14 @@ function isShowSearchItem(item: SearchConfigItem) {
 // 过滤显示的搜索项
 const visibleSearchItems = computed(() => {
   const config = props.searchConfig || [];
-  return config.filter((item) => isShowSearchItem(item));
+  return config.filter((item: SearchConfigItem) => isShowSearchItem(item));
 });
 
 // 筛选出主搜索项
 const primarySearchItems = computed(() => {
-  const array = [];
+  const array: SearchConfigItem[] = [];
   let cont = 0;
-  visibleSearchItems.value.forEach((item, index) => {
+  visibleSearchItems.value.forEach((item: SearchConfigItem) => {
     if (cont < 24) {
       cont += item.span || 8;
       array.push(item);
@@ -213,6 +214,19 @@ const formatLabelWidth = (width: string | number): string => {
     return `${width}px`;
   }
   return width;
+};
+
+const getLabelStyle = (item?: SearchConfigItem) => {
+  const labelWidth = (item?.label?.length ?? 0) * 15 + 20;
+  // 单个设置宽度 > 全局设置宽度 > 计算宽度
+  const rawWidth =
+    item?.labelWidth || props.searchOptions.labelWidth || labelWidth;
+  const width = formatLabelWidth(rawWidth);
+  return {
+    width,
+    minWidth: width,
+    flex: `0 0 ${width}`,
+  };
 };
 
 // 获取组件属性
@@ -268,12 +282,13 @@ const handleSearch = () => {
 
 // 重置
 const handleReset = () => {
-  if (pageData?.params) {
-    Object.keys(pageData.params).forEach((key) => {
+  const params = pageData?.params;
+  if (params) {
+    Object.keys(params).forEach((key) => {
       if (initialParams[key] !== undefined) {
-        pageData.params[key] = initialParams[key];
+        params[key] = initialParams[key];
       } else {
-        pageData.params[key] = "";
+        params[key] = "";
       }
     });
   }
@@ -284,6 +299,7 @@ const handleReset = () => {
 async function moreSearch() {
   showMoreSearch.value = !showMoreSearch.value;
   await nextTick();
+  updateSearchButtonWidth();
   await appStore.setTableHeight();
   await appStore.setTableWidth();
   emit("setTableHeight");
@@ -293,5 +309,9 @@ async function moreSearch() {
 <style scoped>
 .search-form {
   margin-bottom: 10px;
+}
+
+.search-form__label {
+  white-space: nowrap;
 }
 </style>

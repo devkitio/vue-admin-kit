@@ -1,12 +1,10 @@
 <!--
  * @Date: 2025-10-23 13:25:30
- * @LastEditTime: 2025-11-25 10:53:48
- * @FilePath: /ruoyi-36000Mng/src/components/Table/index.vue
+ * @LastEditTime: 2025-12-09 17:24:59
+ * @FilePath: /ruoyi/PageTemplate/src/Table/index.vue
  * @Description: 表格组件
 -->
 <template>
-  <!-- <el-card shadow="hover"> -->
-  <!-- 表格 -->
   <vxe-grid ref="gridRef" v-bind="gridProps" v-on="gridEventListeners">
     <!-- 父组件传入的命名插槽 -->
     <template
@@ -22,10 +20,10 @@
         <tableOperation
           :tableOperationConfig="
             tableOperationConfig.filter(
-              (item) => item.fixed && item.fixed == 'left'
+              (item: any) => item.fixed && item.fixed == 'left'
             )
           "
-          :formItemSize="resolvedFormItemSize"
+          :formItemSize="formItemSize"
         ></tableOperation>
       </div>
     </template>
@@ -56,7 +54,6 @@
       </div>
     </template>
   </vxe-grid>
-  <!-- </el-card> -->
 </template>
 
 <script setup lang="ts">
@@ -67,7 +64,7 @@ import {
   inject,
   onMounted,
   useAttrs,
-  unref,
+  type Ref,
 } from "vue";
 import RightTableToolbar from "./components/RightTableToolbar.vue";
 import type { pageDataType } from "./types";
@@ -81,37 +78,16 @@ import {
 } from "./hooks/useGridEventListeners";
 import { useAppStore } from "@/store/modules/app";
 import { usePermissionCheck } from "./hooks/usePermissionCheck";
-import { useInjectedFormItemSize } from "@/shared/hooks/useFormItemSize";
 
 const appStore = useAppStore();
-const injectedPageData = inject<pageDataType>("pageData");
-if (!injectedPageData) {
-  throw new Error("[PageTemplate Table] pageData injection not found.");
-}
-if (!injectedPageData.params || !injectedPageData.paginationConfig) {
-  throw new Error(
-    "[PageTemplate Table] pageData injection is missing params or paginationConfig."
-  );
-}
-type PageDataWithRequired = pageDataType & {
-  params: NonNullable<pageDataType["params"]>;
-  paginationConfig: NonNullable<pageDataType["paginationConfig"]>;
-};
-const pageData = injectedPageData as PageDataWithRequired;
-const searchDataSuccessCallback = inject("searchDataSuccessCallback", () => {});
+const pageData: pageDataType = inject("pageData")!;
+const searchDataSuccessCallback = inject("searchDataSuccessCallback");
 const emit = defineEmits<{
   (event: "checkbox", records: unknown[]): void;
   (event: "getData"): void;
   (event: string, ...args: any[]): void;
 }>();
-const formItemSize = useInjectedFormItemSize("");
-const resolvedFormItemSize = computed(() => {
-  const size = unref(formItemSize);
-  if (size === "small" || size === "default" || size === "large") {
-    return size;
-  }
-  return "";
-});
+const formItemSize = inject<"small" | "default" | "large" | "">("formItemSize");
 
 async function setTableHeight() {
   await appStore.setTableHeight();
@@ -133,7 +109,7 @@ const { processedColumns } = useDictColumns(pageData);
 const { baseTableOptions, finalColumns } = useTableConfig(
   pageData,
   checkPermission,
-  unref(resolvedFormItemSize),
+  formItemSize,
   processedColumns
 );
 
@@ -153,7 +129,7 @@ const tableOptions = computed(() => {
   return {
     ...baseTableOptions.value,
     columns: finalColumns.value,
-    height: unref(appStore.tableHeight),
+    height: appStore.tableHeight.value,
   };
 });
 
@@ -173,19 +149,13 @@ function handleCheckboxChange() {
 }
 
 //刷新列配置
-async function reloadColumn() {
+function reloadColumn() {
   const $grid = gridRef.value;
   if (!$grid) {
     console.error("没有获取到表格实例");
     return;
   }
-
-  // 使用 refreshColumn 重新计算列配置，避免清空现有数据
-  if ($grid.refreshColumn) {
-    await $grid.refreshColumn(true);
-  } else if ($grid.reloadColumn) {
-    await $grid.reloadColumn(finalColumns.value || []);
-  }
+  $grid.reloadColumn();
 }
 
 const attrs = useAttrs();
@@ -217,7 +187,7 @@ const { gridEventListeners } = useGridEventListeners(
 defineExpose({ gridRef });
 </script>
 
-<style scoped>
+<style scoped lang="scss">
 :deep(.vxe-toolbar) {
   padding-top: 0;
 }

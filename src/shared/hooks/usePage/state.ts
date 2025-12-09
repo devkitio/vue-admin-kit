@@ -36,10 +36,12 @@ export function useState({
       ? searchConfig
       : searchConfig.config;
     if (actualSearchConfig?.length) {
-      actualSearchConfig.forEach((item) => {
-        autoParams[item.prop] =
-          item.defaultValue !== undefined ? item.defaultValue : null;
-      });
+      actualSearchConfig.forEach(
+        (item: { prop: string; defaultValue?: any }) => {
+          autoParams[item.prop] =
+            item.defaultValue !== undefined ? item.defaultValue : null;
+        }
+      );
     }
   }
 
@@ -64,10 +66,9 @@ export function useState({
         resizable: true,
       },
       seqConfig: {
-        seqMethod({ rowIndex }) {
-          return (
-            data.params.pageSize * (data.params.pageNum - 1) + rowIndex + 1
-          );
+        seqMethod({ rowIndex }: { rowIndex: number }) {
+          const params = data.params!;
+          return params.pageSize * (params.pageNum - 1) + rowIndex + 1;
         },
       },
       toolbarConfig: {
@@ -103,7 +104,7 @@ export function useState({
       return;
     }
 
-    data.tableOptions.loading = true;
+    data.tableOptions!.loading = true;
     try {
       const res = await api(data.params);
 
@@ -112,7 +113,7 @@ export function useState({
           callbackFn({ res, params: data.params });
         }
 
-        data.tableOptions.data = res.rows || [];
+        data.tableOptions!.data = res.rows || [];
         data.total = res.total || 0;
 
         if (!res.rows || res.rows.length === 0) {
@@ -121,10 +122,10 @@ export function useState({
       }
     } catch (error) {
       console.error("数据请求失败:", error);
-      data.tableOptions.data = [];
+      data.tableOptions!.data = [];
       data.total = 0;
     }
-    data.tableOptions.loading = false;
+    data.tableOptions!.loading = false;
   }
 
   async function delData(
@@ -147,8 +148,10 @@ export function useState({
       let confirmMessage = "确认删除已选中的数据？";
       if (row) {
         confirmMessage = "确认删除该条数据？";
-      } else if (data.checkTableData?.length > 0) {
-        confirmMessage = `确认删除选中的 ${data.checkTableData.length} 条数据？`;
+      } else if ((data.checkTableData?.length ?? 0) > 0) {
+        confirmMessage = `确认删除选中的 ${
+          data.checkTableData!.length
+        } 条数据？`;
       } else {
         ElMessage.warning("请选择要删除的数据");
         return;
@@ -178,8 +181,8 @@ export function useState({
           ElMessage.warning("请选择要删除的数据");
           return;
         }
-        params = data.checkTableData
-          .map((item) => {
+        params = data
+          .checkTableData!.map((item: any) => {
             const value = item[key];
             if (!value) {
               console.warn(`数据项缺少字段：${key}`, item);
@@ -221,8 +224,8 @@ export function useState({
         resetParams[key] = "";
       }
     });
-    Object.assign(data.params, resetParams);
-    data.params.pageNum = 1;
+    Object.assign(data.params!, resetParams);
+    data.params!.pageNum = 1;
   }
 
   function autoIntegrateOperations(
@@ -235,15 +238,15 @@ export function useState({
       permissions,
     });
 
-    if (!data.tableOptions.operateColumns) {
-      data.tableOptions.operateColumns = [];
+    if (!data.tableOptions!.operateColumns) {
+      data.tableOptions!.operateColumns = [];
     }
 
-    if (!data.tableOptions.tableOperationConfig) {
-      data.tableOptions.tableOperationConfig = [];
+    if (!data.tableOptions!.tableOperationConfig) {
+      data.tableOptions!.tableOperationConfig = [];
     }
 
-    const existingTitles = data.tableOptions.operateColumns.map(
+    const existingTitles = data.tableOptions!.operateColumns.map(
       (col: any) => col.title
     );
 
@@ -253,7 +256,7 @@ export function useState({
       permissions?.detail &&
       checkPagePermi(permissions?.detail)
     ) {
-      data.tableOptions.operateColumns.unshift({
+      data.tableOptions!.operateColumns.unshift({
         type: "info",
         title: "查看",
         size: "small",
@@ -269,7 +272,7 @@ export function useState({
       permissions?.edit &&
       checkPagePermi(permissions?.edit)
     ) {
-      data.tableOptions.operateColumns.push({
+      data.tableOptions!.operateColumns.push({
         type: "primary",
         title: "编辑",
         size: "small",
@@ -285,7 +288,7 @@ export function useState({
       permissions?.delete &&
       checkPagePermi(permissions?.delete)
     ) {
-      data.tableOptions.operateColumns.push({
+      data.tableOptions!.operateColumns.push({
         type: "danger",
         title: "删除",
         size: "small",
@@ -295,7 +298,7 @@ export function useState({
       });
     }
 
-    const existingOperationTitles = data.tableOptions.tableOperationConfig.map(
+    const existingOperationTitles = data.tableOptions!.tableOperationConfig.map(
       (col: any) => col.title
     );
 
@@ -304,7 +307,7 @@ export function useState({
       !existingOperationTitles.includes("新增") &&
       checkPagePermi(permissions?.add)
     ) {
-      data.tableOptions.tableOperationConfig.unshift({
+      data.tableOptions!.tableOperationConfig.unshift({
         type: "primary",
         title: "新增",
         icon: "Plus",
@@ -318,14 +321,14 @@ export function useState({
       !existingOperationTitles.includes("批量删除") &&
       checkPagePermi(permissions?.batchDelete || permissions?.delete)
     ) {
-      data.tableOptions.tableOperationConfig.push({
+      data.tableOptions!.tableOperationConfig.push({
         type: "danger",
         title: "批量删除",
         icon: "Delete",
         hasPermi: permissions?.batchDelete || permissions?.delete,
-        disabled: () => data.checkTableData?.length === 0,
+        disabled: () => (data.checkTableData?.length ?? 0) === 0,
         onClick: () => {
-          const ids = data.checkTableData.map((item) => item.id);
+          const ids = data.checkTableData!.map((item: any) => item.id);
           pageTemplateRef.value?.handleDelete(ids);
         },
       });

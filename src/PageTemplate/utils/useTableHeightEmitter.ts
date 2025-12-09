@@ -1,12 +1,13 @@
 /*
  * @Date: 2025-11-10 21:05:00
- * @FilePath: /ruoyi-36000Mng/src/components/PageTemplate/utils/useTableHeightEmitter.ts
+ * @LastEditTime: 2025-12-09 10:00:00
+ * @FilePath: /PageTemplate/src/PageTemplate/utils/useTableHeightEmitter.ts
  * @Description: 统一触发表格高度更新事件
  */
-import { watch, onBeforeUnmount } from 'vue';
-import { useAppStore } from '@/store/modules/app';
+import { watch, onBeforeUnmount } from "vue";
+import { useAppStore } from "@/store/modules/app";
 
-type EmitFn = (event: 'setTableHeight') => void;
+type EmitFn = (event: "setTableHeight") => void;
 
 /**
  * 用于在 PageTemplate 内部统一触发表格高度更新事件
@@ -17,14 +18,14 @@ export function useTableHeightEmitter(emit: EmitFn) {
   let setTableHeightRafId: number | null = null;
 
   const emitSetTableHeight = () => {
-    if (typeof window === 'undefined') {
-      emit('setTableHeight');
+    if (typeof window === "undefined") {
+      emit("setTableHeight");
       return;
     }
     if (setTableHeightRafId !== null) return;
     setTableHeightRafId = window.requestAnimationFrame(() => {
       setTableHeightRafId = null;
-      emit('setTableHeight');
+      emit("setTableHeight");
     });
   };
 
@@ -36,13 +37,13 @@ export function useTableHeightEmitter(emit: EmitFn) {
   );
 
   onBeforeUnmount(() => {
-    if (setTableHeightRafId !== null && typeof window !== 'undefined') {
+    if (setTableHeightRafId !== null && typeof window !== "undefined") {
       cancelAnimationFrame(setTableHeightRafId);
       setTableHeightRafId = null;
     }
   });
 
   return {
-    emitSetTableHeight
+    emitSetTableHeight,
   };
 }

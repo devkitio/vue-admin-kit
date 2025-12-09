@@ -136,8 +136,10 @@ export const getAutoParams = (config?: MaybeConfig<SearchConfigItem[]>) => {
 
   const actualConfig = Array.isArray(config) ? config : config.config;
   actualConfig?.forEach((item) => {
-    autoParams[item.prop] =
-      item.defaultValue !== undefined ? item.defaultValue : null;
+    if (item.prop) {
+      autoParams[item.prop] =
+        item.defaultValue !== undefined ? item.defaultValue : null;
+    }
   });
   return autoParams;
 };

@@ -1,6 +1,6 @@
 /*
  * @Date: 2025-10-23 13:25:30
- * @LastEditTime: 2025-11-26
+ * @LastEditTime: 2025-12-09 16:59:15
  * @FilePath: /ruoyi/PageTemplate/src/Table/hooks/useDictColumns.ts
  * @Description: 基于字典配置的表格列渲染与过滤增强
  */
@@ -8,9 +8,9 @@ import { computed, h, ref, watch } from "vue";
 import { DictHelper } from "@/PageTemplate";
 import type { ColumnConfigItem } from "@/PageTemplate/types/index";
 import type { pageDataType } from "../types";
-import { getDictManager } from "@/shared/utils/DictManager";
-import { useDictReactive } from "@/shared/hooks/useDict";
+import { preloadDicts, useDictReactive } from "@/shared/hooks/useDict";
 import type { DictDataOption } from "@/shared/types/dict";
+import { useDictStore } from "@/shared/hooks/useDictStore";
 
 /**
  * 字典列增强：字典渲染与筛选，随加载同步
@@ -45,12 +45,10 @@ export function useDictColumns(pageData: pageDataType) {
   // 预加载字典
   const loadedSnapshot = new Set<string>();
   const dictRefreshTick = ref(0); // 异步加载完成后触发重算
-  const dictManager = getDictManager();
-
   const ensureDictsLoaded = async (types: string[]) => {
     const needLoad = types.filter((t) => !loadedSnapshot.has(t));
     if (needLoad.length === 0) return;
-    await dictManager.preload(needLoad);
+    await preloadDicts(needLoad);
     needLoad.forEach((t) => loadedSnapshot.add(t));
     // 触发刷新
     dictRefreshTick.value++;
@@ -95,6 +93,7 @@ export function useDictColumns(pageData: pageDataType) {
   };
 
   // 构建筛选项（随字典变化）
+  const dictStore = useDictStore();
   const buildFilterOptionsFromDict = (
     dictType: string
   ): { label: string; value: string | number }[] => {
@@ -103,7 +102,7 @@ export function useDictColumns(pageData: pageDataType) {
     const list =
       reactiveList && reactiveList.length > 0
         ? reactiveList
-        : dictManager.get(dictType) || [];
+        : dictStore.getDict(dictType) || [];
     return list.map((d) => ({ label: d.label, value: d.value }));
   };
 

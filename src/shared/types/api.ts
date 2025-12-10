@@ -29,14 +29,14 @@ export interface OssApi {
    * @param file 文件对象或表单数据
    * @returns Promise<OssUploadResult>
    */
-  uploadOss(file: File | FormData): Promise<OssUploadResult>;
+  uploadOSS(file: File | FormData): Promise<OssUploadResult>;
 
   /**
    * 删除 OSS 文件
    * @param ossId OSS 文件 ID
    * @returns Promise<ApiResponse>
    */
-  delOss(ossId: string | number): Promise<ApiResponse>;
+  deleteOSS(ossId: string | number): Promise<ApiResponse>;
 }
 
 /**
@@ -51,8 +51,8 @@ export interface ComponentLibraryApis {
  * 实际使用时需要替换为真实的 API
  */
 export const defaultOssApi: OssApi = {
-  async uploadOss(file: File | FormData): Promise<OssUploadResult> {
-    console.warn("请提供真实的 uploadOss 实现");
+  async uploadOSS(file: File | FormData): Promise<OssUploadResult> {
+    console.warn("请提供真实的 uploadOSS 实现");
     const actualFile =
       file instanceof FormData ? (file.get("file") as File) : file;
     return {
@@ -61,8 +61,8 @@ export const defaultOssApi: OssApi = {
     };
   },
 
-  async delOss(_ossId: string | number): Promise<ApiResponse> {
-    console.warn("请提供真实的 delOss 实现");
+  async deleteOSS(_ossId: string | number): Promise<ApiResponse> {
+    console.warn("请提供真实的 deleteOSS 实现");
     return { code: 200, msg: "删除成功" };
   },
 };

@@ -1,11 +1,11 @@
 <!--
  * @Date: 2025-10-11 17:39:09
- * @LastEditTime: 2025-12-09 10:00:00
- * @FilePath: /PageTemplate/src/PageTemplate/index.vue
+ * @LastEditTime: 2025-12-10 14:02:24
+ * @FilePath: /ruoyi/PageTemplate/src/PageTemplate/index.vue
  * @Description: 页面模板组件
 -->
 <template>
-  <div class="page-template">
+  <div class="admin-kit-page-template">
     <div id="page-template-header">
       <slot name="header" />
 
@@ -84,9 +84,7 @@ import { useTableHeightEmitter } from "./utils/useTableHeightEmitter";
 import { applyDefaultValues } from "./utils/applyDefaultValues";
 import { useCrudOperations } from "./hooks/useCrudOperations";
 
-// 注入表单项尺寸
-const { formItemSize } = useSize();
-provide("formItemSize", formItemSize);
+type FormItemSizeType = "small" | "default" | "large";
 
 const props = withDefaults(
   defineProps<{
@@ -95,6 +93,8 @@ const props = withDefaults(
     autoIntegration?: boolean;
     autoGetList?: boolean;
     provideName?: string;
+    /** 表单项尺寸，不传则从全局 store 获取 */
+    size?: FormItemSizeType;
   }>(),
   {
     autoIntegration: true,
@@ -102,6 +102,13 @@ const props = withDefaults(
     provideName: "pageData",
   }
 );
+
+// 表单项尺寸：优先使用 props 传入，否则从 store 获取
+const { formItemSize: storeSize } = useSize();
+const formItemSize = computed<FormItemSizeType>(() => {
+  return props.size || storeSize.value;
+});
+provide("formItemSize", formItemSize);
 
 // 获取注入数据的名称  可共存多个实例
 const provideName = props.provideName;
@@ -141,7 +148,9 @@ const emit = defineEmits([
   "setTableHeight",
 ]);
 
-const { emitSetTableHeight } = useTableHeightEmitter(emit);
+const { emitSetTableHeight } = useTableHeightEmitter(
+  emit as (event: string, ...args: any[]) => void
+);
 
 // 提交成功事件
 function submitDataSuccess() {
@@ -168,8 +177,9 @@ const actualSearchConfig = computed(() => {
 
 // 搜索表单选项
 const searchOptions = computed(() => {
-  if (!rawSearchConfig.value || Array.isArray(rawSearchConfig.value)) return {};
-  return rawSearchConfig.value.options;
+  if (!rawSearchConfig.value || Array.isArray(rawSearchConfig.value))
+    return { labelWidth: undefined };
+  return rawSearchConfig.value.options || { labelWidth: undefined };
 });
 
 // 表单配置
@@ -181,8 +191,9 @@ const actualFormConfig = computed(() => {
 
 // 表单选项
 const formOptions = computed(() => {
-  if (!pageData.formConfig || Array.isArray(pageData.formConfig)) return {};
-  return pageData.formConfig.options;
+  if (!pageData.formConfig || Array.isArray(pageData.formConfig))
+    return { labelWidth: undefined };
+  return pageData.formConfig.options || { labelWidth: undefined };
 });
 
 // 提供搜索数据成功回调 可以修改接口返回的数据
@@ -206,12 +217,16 @@ const {
   handleSubmit,
   handleDelete,
   handleDetailClose,
-} = useCrudOperations(pageData, emit, {
-  autoIntegration: toRef(props, "autoIntegration"),
-  formOptions,
-  actualFormConfig,
-  searchDataSuccess,
-});
+} = useCrudOperations(
+  pageData,
+  emit as (event: string, ...args: any[]) => void,
+  {
+    autoIntegration: toRef(props, "autoIntegration"),
+    formOptions,
+    actualFormConfig,
+    searchDataSuccess,
+  }
+);
 
 // 设置搜索参数默认值
 const setDefaultValues = () => {
@@ -273,12 +288,12 @@ function drawerClose() {
 }
 </script>
 
-<style scoped>
-.page-template {
+<style>
+.admin-kit-page-template {
   padding-right: 16px;
 }
 
-.table-section {
+.admin-kit-page-template .table-section {
   background: #fff;
   border-radius: 8px;
 }

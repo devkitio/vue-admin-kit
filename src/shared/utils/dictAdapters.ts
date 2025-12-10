@@ -1,8 +1,13 @@
 /*
+ * @Date: 2025-11-07 09:29:39
+ * @LastEditTime: 2025-12-10 13:41:36
+ * @FilePath: /ruoyi/PageTemplate/src/shared/utils/dictAdapters.ts
+ * @Description:
+ */
+/*
  * 字典自定义适配器与转换工具
  *
- * 这是一个空的适配器配置文件，用于组件库编译。
- * 实际使用时，应用项目需要提供自己的 dictAdapters 实现。
+ * 适配器通过 setupPageTemplate 配置注入，组件内部通过 getCustomAdapter 获取
  */
 
 import type { DictDataOption } from "../types/dict";
@@ -14,9 +19,37 @@ export interface DictAdapterConfig {
   transform: (data: any) => DictDataOption[];
 }
 
-// 自定义适配器映射（空实现）
-// 使用组件库的项目应该在自己的代码中提供这个配置
-export const CUSTOM_ADAPTERS: Record<string, DictAdapterConfig> = {};
+// 内部存储，由 setupPageTemplate 注入
+let _customAdapters: Record<string, DictAdapterConfig> = {};
 
-// 导出字典类型常量（空实现）
-export const CUSTOM_DICT_TYPES = {} as const;
+/**
+ * 注册自定义适配器（由 setupPageTemplate 内部调用）
+ */
+export function registerCustomAdapters(
+  adapters: Record<string, DictAdapterConfig>
+) {
+  _customAdapters = { ...adapters };
+}
+
+/**
+ * 获取指定类型的自定义适配器
+ */
+export function getCustomAdapter(
+  dictType: string
+): DictAdapterConfig | undefined {
+  return _customAdapters[dictType];
+}
+
+/**
+ * 获取所有自定义适配器
+ */
+export function getAllCustomAdapters(): Record<string, DictAdapterConfig> {
+  return _customAdapters;
+}
+
+/**
+ * 检查是否存在指定类型的自定义适配器
+ */
+export function hasCustomAdapter(dictType: string): boolean {
+  return dictType in _customAdapters;
+}

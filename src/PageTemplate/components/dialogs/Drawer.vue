@@ -1,8 +1,14 @@
 <script lang="ts" setup name="Drawer">
-import { computed, ref } from 'vue';
+import { computed, ref } from "vue";
+import { ElDrawer } from "element-plus";
 
-const props = defineProps(['modelValue', 'formOptions', 'handleClose', 'title']);
-const emit = defineEmits(['update:modelValue']);
+const props = defineProps([
+  "modelValue",
+  "formOptions",
+  "handleClose",
+  "title",
+]);
+const emit = defineEmits(["update:modelValue"]);
 
 const innerValue = ref(false);
 
@@ -12,16 +18,16 @@ const show = computed({
   },
   set: (val) => {
     if (props.modelValue !== undefined) {
-      emit('update:modelValue', val);
+      emit("update:modelValue", val);
     } else {
       innerValue.value = val;
     }
-  }
+  },
 });
 
 // 格式化宽度
 const formatWidth = (width: string | number): string => {
-  return typeof width === 'number' ? `${width}px` : width;
+  return typeof width === "number" ? `${width}px` : width;
 };
 
 function open() {
@@ -33,7 +39,7 @@ function close() {
 
 defineExpose({
   open,
-  close
+  close,
 });
 </script>
 
@@ -51,7 +57,9 @@ defineExpose({
     <template #header>
       <div class="drawerTitle">
         {{ title }}
-        <div absolute class="close-button" @click="show = false" v-if="show">关闭</div>
+        <div absolute class="close-button" @click="show = false" v-if="show">
+          关闭
+        </div>
       </div>
     </template>
     <slot />

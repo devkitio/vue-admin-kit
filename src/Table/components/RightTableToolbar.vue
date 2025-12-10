@@ -1,7 +1,7 @@
 <!--
  * @Date: 2025-10-23 13:25:30
- * @LastEditTime: 2025-12-09 10:00:00
- * @FilePath: /PageTemplate/src/Table/components/RightTableToolbar.vue
+ * @LastEditTime: 2025-12-10 10:12:40
+ * @FilePath: /ruoyi/PageTemplate/src/Table/components/RightTableToolbar.vue
  * @Description: 右侧工具栏
 -->
 <template>
@@ -39,7 +39,7 @@
         <div v-if="alignDropdownVisible" class="align-dropdown" @click.stop>
           <div flex justify-center>
             <el-segmented
-              v-model="appStore.tableAlign"
+              :model-value="String(appStore.tableAlign)"
               :options="[
                 { name: '居左', value: 'left' },
                 { name: '居中', value: 'center' },
@@ -65,7 +65,7 @@
       :content="item.title"
       placement="top"
     >
-      <el-button circle :icon="item.icon" @click="item.onClick(pageData)" />
+      <el-button circle :icon="item.icon" @click="item.onClick?.(pageData)" />
     </el-tooltip>
 
     <div w-10px></div>
@@ -74,6 +74,7 @@
 
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, ref, computed, inject } from "vue";
+import { ElTooltip, ElButton, ElSegmented } from "element-plus";
 import { pageDataType } from "../types";
 import { usePermissionCheck } from "../hooks/usePermissionCheck";
 import tableOperation from "./tableOperation";
@@ -154,7 +155,10 @@ const isHasSearchData = computed(() => {
 });
 
 //切换对齐方式加载列配置 避免操作列宽度异常
-function changeSegmented(value: string) {
+function changeSegmented(value: string | number | boolean) {
+  if (value === "left" || value === "center" || value === "right") {
+    appStore.tableAlign.value = value;
+  }
   emits("reloadColumn");
 }
 </script>

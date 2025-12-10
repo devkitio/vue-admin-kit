@@ -9,7 +9,18 @@ const emit = defineEmits(["update:modelValue", "getLocalData"]);
 import type { SelectChange, SelectComponentDictType } from "../../types/index";
 import type { pageDataType } from "@/Table/types";
 import type { DictDataOption } from "@/shared/types/dict";
-import { ElMessage } from "element-plus";
+import {
+  ElMessage,
+  ElInput,
+  ElButton,
+  ElRadioGroup,
+  ElRadio,
+  ElLoading,
+} from "element-plus";
+import { getCustomAdapter } from "@/shared/utils/dictAdapters";
+
+// 注册 v-loading 指令
+const vLoading = ElLoading.directive;
 import { useInjectedFormItemSize } from "@/shared/hooks/useFormItemSize";
 import { ref, inject, onMounted, computed } from "vue";
 
@@ -58,7 +69,6 @@ async function search() {
   }
 
   loading.value = true; // 开始加载
-  const { CUSTOM_ADAPTERS } = await import("@/shared/utils/dictAdapters");
   const dictType = (
     "dictType" in props.item ? props.item.dictType : undefined
   ) as string | undefined;
@@ -67,9 +77,10 @@ async function search() {
     loading.value = false;
     return;
   }
-  const adapter = CUSTOM_ADAPTERS[dictType];
+  const adapter = getCustomAdapter(dictType);
   if (!adapter) {
     console.error(`未找到自定义适配器: ${dictType}`);
+    loading.value = false;
     return;
   }
   const params =

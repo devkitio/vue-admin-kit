@@ -26,8 +26,9 @@
 </template>
 
 <script setup lang="ts">
+import { ElInput } from "element-plus";
 import { useInjectedFormItemSize } from "@/shared/hooks/useFormItemSize";
-const formItemSize = useInjectedFormItemSize('');
+const formItemSize = useInjectedFormItemSize("");
 
 const props = defineProps({
   modelValue: {

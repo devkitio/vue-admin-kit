@@ -8,7 +8,14 @@
 <template>
   <div flex w-full gap-4>
     <div flex-1 flex-col>
-      <div v-for="(item, index) in displayItems" :key="index" flex items-center gap-3 mb-2>
+      <div
+        v-for="(item, index) in displayItems"
+        :key="index"
+        flex
+        items-center
+        gap-3
+        mb-2
+      >
         <el-input
           class="flex-1"
           :model-value="item"
@@ -18,20 +25,33 @@
           @keyup.enter="emit('enter')"
           :size="formItemSize || ''"
         />
-        <el-button v-if="displayItems.length > minItemCount" link type="danger" :size="formItemSize || ''" @click="removeValue(index)">
+        <el-button
+          v-if="displayItems.length > minItemCount"
+          link
+          type="danger"
+          :size="formItemSize || ''"
+          @click="removeValue(index)"
+        >
           删除
         </el-button>
       </div>
     </div>
-    <el-button type="primary" plain :size="formItemSize || ''" @click="appendValue">增加</el-button>
+    <el-button
+      type="primary"
+      plain
+      :size="formItemSize || ''"
+      @click="appendValue"
+      >增加</el-button
+    >
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue';
-import { useInjectedFormItemSize } from '@/shared/hooks/useFormItemSize';
+import { computed, ref, watch } from "vue";
+import { ElInput, ElButton } from "element-plus";
+import { useInjectedFormItemSize } from "@/shared/hooks/useFormItemSize";
 
-const formItemSize = useInjectedFormItemSize('');
+const formItemSize = useInjectedFormItemSize("");
 
 const props = withDefaults(
   defineProps<{
@@ -41,28 +61,30 @@ const props = withDefaults(
     minCount?: number;
   }>(),
   {
-    modelValue: '',
-    separator: ',',
-    minCount: 1
+    modelValue: "",
+    separator: ",",
+    minCount: 1,
   }
 );
 
 const emit = defineEmits<{
-  'update:modelValue': [value: string | string[]];
+  "update:modelValue": [value: string | string[]];
   enter: [];
 }>();
 
 // 当前值类型标记（字符串拼接或数组）
-const modelFormat = ref<'string' | 'array'>(Array.isArray(props.modelValue) ? 'array' : 'string');
+const modelFormat = ref<"string" | "array">(
+  Array.isArray(props.modelValue) ? "array" : "string"
+);
 // 最少展示的输入框数量
 const minItemCount = computed(() => Math.max(1, props.minCount || 1));
 
 // 将外部值转换为字符串数组
 const normalizeValues = (input: string | string[] | undefined): string[] => {
   if (Array.isArray(input)) {
-    return input.map((item) => (item ?? '').toString());
+    return input.map((item) => (item ?? "").toString());
   }
-  if (typeof input === 'string') {
+  if (typeof input === "string") {
     if (!input) return [];
     return input.split(props.separator).map((item) => item.trim());
   }
@@ -77,7 +99,9 @@ const items = ref<string[]>([]);
 // 初始化/重置渲染数据
 const syncItems = (source?: string | string[]) => {
   const parsed = normalizeValues(source ?? props.modelValue);
-  items.value = (parsed.length ? parsed : new Array(minItemCount.value).fill('')).map((item) => item ?? '');
+  items.value = (
+    parsed.length ? parsed : new Array(minItemCount.value).fill("")
+  ).map((item) => item ?? "");
 };
 
 syncItems();
@@ -86,10 +110,12 @@ watch(
   () => props.modelValue,
   (val) => {
     if (Array.isArray(val)) {
-      modelFormat.value = 'array';
+      modelFormat.value = "array";
     }
     const parsed = normalizeValues(val);
-    const normalized = (parsed.length ? parsed : new Array(minItemCount.value).fill('')).map((item) => item ?? '');
+    const normalized = (
+      parsed.length ? parsed : new Array(minItemCount.value).fill("")
+    ).map((item) => item ?? "");
     if (!arraysEqual(normalized, items.value)) {
       items.value = normalized;
     }
@@ -100,13 +126,13 @@ const displayItems = computed(() => items.value);
 
 // 将内部数组回写给父组件
 function emitValue(list = items.value) {
-  const sanitized = list.map((item) => (item ?? '').trim());
-  const allEmpty = sanitized.every((item) => item === '');
+  const sanitized = list.map((item) => (item ?? "").trim());
+  const allEmpty = sanitized.every((item) => item === "");
 
-  if (modelFormat.value === 'array') {
-    emit('update:modelValue', allEmpty ? [] : sanitized);
+  if (modelFormat.value === "array") {
+    emit("update:modelValue", allEmpty ? [] : sanitized);
   } else {
-    emit('update:modelValue', allEmpty ? '' : sanitized.join(props.separator));
+    emit("update:modelValue", allEmpty ? "" : sanitized.join(props.separator));
   }
 }
 
@@ -118,14 +144,14 @@ function updateValue(index: number, val: string) {
 }
 
 function appendValue() {
-  items.value = [...items.value, ''];
+  items.value = [...items.value, ""];
 }
 
 // 删除指定输入框（保留最小数量）
 function removeValue(index: number) {
   if (items.value.length <= minItemCount.value) return;
   const next = items.value.filter((_, idx) => idx !== index);
-  items.value = next.length ? next : new Array(minItemCount.value).fill('');
+  items.value = next.length ? next : new Array(minItemCount.value).fill("");
   emitValue(items.value);
 }
 

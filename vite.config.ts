@@ -1,10 +1,22 @@
+/*
+ * @Date: 2025-11-07 09:29:39
+ * @LastEditTime: 2025-12-10 10:22:03
+ * @FilePath: /ruoyi/PageTemplate/vite.config.ts
+ * @Description:
+ */
 import { defineConfig } from "vite";
 import vue from "@vitejs/plugin-vue";
 import vueJsx from "@vitejs/plugin-vue-jsx";
+import UnoCSS from "unocss/vite";
 import { resolve } from "path";
 
 export default defineConfig({
-  plugins: [vue(), vueJsx()],
+  plugins: [
+    vue(),
+    vueJsx(),
+    // UnoCSS 插件 - 将原子类编译到输出的 CSS 中
+    UnoCSS(),
+  ],
 
   // 开发服务器配置
   server: {
@@ -34,6 +46,7 @@ export default defineConfig({
       external: [
         "vue",
         "element-plus",
+        /^element-plus\/.*/, // 匹配所有 element-plus 子路径
         "vxe-table",
         "@vueuse/core",
         "dayjs",
@@ -57,22 +70,30 @@ export default defineConfig({
         },
         // 使用命名导出，避免 default 导出警告
         exports: "named",
+        // CSS 文件名
+        assetFileNames: "admin-kit.[ext]",
         // 为每个外部模块添加注释
-        banner: "/* @devkitio/admin-kit v1.0.0 | MIT License */",
+        banner: "/* @devkitio/admin-kit | MIT License */",
       },
     },
     // 输出目录
     outDir: "dist",
     // 清空输出目录
     emptyOutDir: true,
-    // 生成 sourcemap
-    sourcemap: true,
+    // CSS 合并到一个文件
+    cssCodeSplit: false,
+    // 生产环境不需要 sourcemap
+    sourcemap: false,
     // 压缩选项
     minify: "terser",
     terserOptions: {
       compress: {
-        drop_console: false,
+        drop_console: true,
         drop_debugger: true,
+        pure_funcs: ["console.log", "console.info"],
+      },
+      format: {
+        comments: false,
       },
     },
     // chunk 大小警告限制

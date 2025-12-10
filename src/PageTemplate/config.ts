@@ -4,6 +4,10 @@
  */
 import type { OssApi } from "@/shared/types/api";
 import type { DictLoadOptions, DictLoadResult } from "@/shared/types/dict";
+import {
+  type DictAdapterConfig,
+  registerCustomAdapters,
+} from "@/shared/utils/dictAdapters";
 
 export interface PageTemplateDependencies {
   oss?: OssApi;
@@ -18,6 +22,8 @@ export interface PageTemplateDependencies {
   tableWidthResolver?: (options?: {
     waitForVisible?: boolean;
   }) => Promise<number> | number;
+  /** 自定义字典适配器映射 */
+  customAdapters?: Record<string, DictAdapterConfig>;
 }
 
 export interface PageTemplateDictOptions extends DictLoadOptions {
@@ -29,14 +35,26 @@ export interface PageTemplateDictOptions extends DictLoadOptions {
   cacheTime?: number;
 }
 
+export type FormItemSizeType = "small" | "default" | "large";
+
+export interface PageTemplateUIOptions {
+  /** 表单项尺寸，支持静态值或 getter 函数（响应式） */
+  formItemSize?: FormItemSizeType | (() => FormItemSizeType);
+}
+
 export interface PageTemplateConfig {
   dict?: PageTemplateDictOptions;
   dependencies?: PageTemplateDependencies;
+  /** UI 配置 */
+  ui?: PageTemplateUIOptions;
 }
 
 interface InternalConfig {
   dict: PageTemplateDictOptions;
   dependencies: PageTemplateDependencies;
+  ui: {
+    formItemSize: FormItemSizeType | (() => FormItemSizeType);
+  };
 }
 
 const createDefaultConfig = (): InternalConfig => ({
@@ -48,6 +66,9 @@ const createDefaultConfig = (): InternalConfig => ({
     commonTypes: [],
   },
   dependencies: {},
+  ui: {
+    formItemSize: "default",
+  },
 });
 
 let internalConfig: InternalConfig = createDefaultConfig();
@@ -72,6 +93,13 @@ const mergeConfig = (
 export function providePageTemplateConfig(config: PageTemplateConfig = {}) {
   mergeConfig(internalConfig.dict, config.dict);
   mergeConfig(internalConfig.dependencies, config.dependencies);
+  mergeConfig(internalConfig.ui, config.ui);
+
+  // 注册自定义字典适配器
+  if (config.dependencies?.customAdapters) {
+    registerCustomAdapters(config.dependencies.customAdapters);
+  }
+
   return internalConfig;
 }
 

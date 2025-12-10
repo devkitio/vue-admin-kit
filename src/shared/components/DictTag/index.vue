@@ -41,6 +41,7 @@
 
 <script setup lang="ts">
 import { computed } from "vue";
+import { ElTag } from "element-plus";
 import type { DictDataOption } from "@/shared/types/dict";
 
 interface Props {

@@ -1,6 +1,6 @@
 <!--
  * @Date: 2025-10-16 15:55:55
- * @LastEditTime: 2025-11-26 15:21:41
+ * @LastEditTime: 2025-12-10 13:40:15
  * @FilePath: /ruoyi/PageTemplate/src/PageTemplate/components/formControls/Select.vue
  * @Description: 下拉选择组件
 -->
@@ -30,11 +30,13 @@
 
 <script setup lang="ts">
 import { ref, watchEffect, inject, computed, onUnmounted } from "vue";
+import { ElSelect, ElOption } from "element-plus";
 import { useInjectedFormItemSize } from "@/shared/hooks/useFormItemSize";
 import type { SelectType, SelectComponentDictType } from "../../types/index";
 import { useDictReactive } from "@/shared/hooks/useDict";
 import type { DictDataOption } from "@/shared/types/dict";
 import type { pageDataType } from "@/Table/types";
+import { getCustomAdapter } from "@/shared/utils/dictAdapters";
 
 const formItemSize = useInjectedFormItemSize("");
 const pageData = inject<pageDataType>("pageData");
@@ -125,7 +127,6 @@ async function remoteMethod(query: string) {
   }
 
   loading.value = true; // 开始加载
-  const { CUSTOM_ADAPTERS } = await import("@/shared/utils/dictAdapters");
   const dictType = (
     "dictType" in props.item ? props.item.dictType : undefined
   ) as string | undefined;
@@ -134,9 +135,10 @@ async function remoteMethod(query: string) {
     loading.value = false;
     return;
   }
-  const adapter = CUSTOM_ADAPTERS[dictType];
+  const adapter = getCustomAdapter(dictType);
   if (!adapter) {
     console.error(`未找到自定义适配器: ${dictType}`);
+    loading.value = false;
     return;
   }
   const params =

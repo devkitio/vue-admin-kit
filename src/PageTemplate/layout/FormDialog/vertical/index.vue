@@ -1,18 +1,19 @@
 <!--
  * @Date: 2025-10-31 16:20:00
- * @FilePath: /ruoyi-36000Mng/src/components/PageTemplate/layout/FormDialog/vertical/index.vue
+ * @FilePath: /ruoyi/PageTemplate/src/PageTemplate/layout/FormDialog/vertical/index.vue
  * @Description: 竖向排列的表单项渲染区域（按列数垂直分配：i % columns）
 -->
 <script lang="ts" setup name="VerticalFormDialog">
-import { computed, onBeforeUpdate, onUnmounted } from 'vue';
-import type { FormDialogConfigItem } from '@/PageTemplate/types';
+import { computed, onBeforeUpdate, onUnmounted } from "vue";
+import { ElRow, ElCol, ElFormItem } from "element-plus";
+import type { FormDialogConfigItem } from "@/PageTemplate/types";
 
 const props = defineProps<{
   // 表单配置（已过滤可见项）
   resolvedFormConfig: FormDialogConfigItem[];
   // 标签宽度/位置
   labelWidth: string;
-  labelPosition?: 'left' | 'right' | 'top';
+  labelPosition?: "left" | "right" | "top";
 
   // 列数（建议传入能整除 24 的值：1/2/3/4/6/8/12/24）
   columns?: number;
@@ -39,7 +40,10 @@ const colSpan = computed(() => {
 
 // 将线性数据按列数进行竖向分配：第 i 条落在 i % columns 列
 const columnsData = computed(() => {
-  const cols = Array.from({ length: colCount.value }, () => [] as FormDialogConfigItem[]);
+  const cols = Array.from(
+    { length: colCount.value },
+    () => [] as FormDialogConfigItem[]
+  );
   (props.resolvedFormConfig || []).forEach((item, index) => {
     const colIndex = index % colCount.value;
     cols[colIndex].push(item);
@@ -101,7 +105,11 @@ const internalRegisterUploadRef = (el: any | null) => {
 
           <!-- 其他常规表单项 -->
           <template v-else>
-            <el-form-item :label="item.label" :prop="item.prop" style="width: 100%">
+            <el-form-item
+              :label="item.label"
+              :prop="item.prop"
+              style="width: 100%"
+            >
               <component
                 :is="getComponent(item.type)"
                 v-bind="getComponentProps(item)"

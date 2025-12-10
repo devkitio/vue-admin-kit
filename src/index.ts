@@ -1,3 +1,13 @@
+/*
+ * @Date: 2025-11-07 09:29:39
+ * @LastEditTime: 2025-12-10 13:30:35
+ * @FilePath: /ruoyi/PageTemplate/src/index.ts
+ * @Description: 包导出方内容
+ */
+
+// UnoCSS 虚拟模块 - 构建时会扫描组件中的原子类并生成 CSS
+import "virtual:uno.css";
+
 import type { App } from "vue";
 import type { PageTemplateConfig } from "./PageTemplate/config";
 import { providePageTemplateConfig } from "./PageTemplate/config";
@@ -42,7 +52,10 @@ export {
   defineApiConfig,
   definePermissions,
 } from "./PageTemplate/hooks/useState";
-export { useAppStore } from "@/store/modules/app";
+export {
+  useAppStore,
+  useAppStore as usePackageAppStore,
+} from "@/store/modules/app";
 
 // 导出列配置工具
 export {
@@ -81,7 +94,11 @@ export {
   getDictManager,
   resetDictManager,
 } from "./shared/utils/DictManager";
-export { CUSTOM_ADAPTERS } from "./shared/utils/dictAdapters";
+export {
+  getCustomAdapter,
+  getAllCustomAdapters,
+  hasCustomAdapter,
+} from "./shared/utils/dictAdapters";
 export {
   useDict,
   useDictReactive,
@@ -128,9 +145,6 @@ export default {
     app.component("Table", TableComponent);
   },
 };
-
-// 版本号
-export const version = "1.0.0";
 
 /**
  * PageTemplate 全局初始化

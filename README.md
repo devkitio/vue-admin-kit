@@ -1,267 +1,686 @@
+<!--
+ * @Date: 2025-11-25 15:31:18
+ * @LastEditTime: 2025-12-10 14:16:12
+ * @FilePath: /ruoyi/PageTemplate/README.md
+ * @Description:
+-->
+
 # @devkitio/admin-kit
 
-Vue 3 + TypeScript 组件套件，围绕 PageTemplate 与 Table 两大核心组件，帮助你在数分钟内搭建拥有搜索、列表、表单、权限与数据字典能力的后台页面。仓库已完成从 RuoYi 模板的迁移与二次优化，适合直接发布到 npm 或作为团队内部基础库。
+企业级 Vue3 后台管理系统组件工具套件，基于 Element Plus 和 VXE-Table，提供开箱即用的 CRUD 页面模板。
 
-## 核心特性
+## 特性
 
-- **全链路 CRUD**：`PageTemplate` + `useState` 提供查询、分页、导出、批量操作与弹窗流程的一站式封装。
-- **类型先行**：配置助手、回调上下文、API 约定与权限检查均具备完善的 TypeScript 推导。
-- **灵活扩展**：按需导入 Table、hooks、工具函数，自定义日志、错误处理与接口行为，支持 `/page-template`、`/table` 与 `/lazy` 等导出入口。
-- **示例齐备**：`examples/demo` 提供从基础到组合的示例，并通过统一的 mock 层模拟真实接口。
-- **工程化加固**：Vite 构建、`vue-tsc` 类型导出、ESLint / Prettier 配置与脚本化构建流程一应俱全。
-- **上传增强**：上传组件核心逻辑抽象为 Hook，可快速接入自定义校验、同步状态与多端适配。
+- 🚀 **配置驱动** - 通过 JSON 配置快速生成搜索表单、数据表格、详情弹窗、编辑表单
+- 📦 **开箱即用** - 内置常用表单控件、字典管理、文件上传等功能
+- 🎨 **高度可定制** - 支持自定义组件、字典适配器、权限控制
+- 📱 **响应式设计** - 支持根据屏幕尺寸自动调整表单项大小
+- 🔧 **TypeScript** - 完整的类型定义，提供良好的开发体验
 
 ## 安装
 
-### 依赖要求
-
-项目依赖 Vue 3 生态与 Element Plus、VXE Table 组合，请确保宿主项目安装以下 peer dependency：
-
-```
-pnpm add vue@^3.4.0 element-plus@^2.0.0 vxe-table@^4.0.0 \
-  @vueuse/core@^10.0.0 dayjs@^1.11.0 dompurify@^3.0.0 \
-  @element-plus/icons-vue@^2.0.0
-```
-
-富文本能力可选：
-
-```
-pnpm add @wangeditor/editor @wangeditor/editor-for-vue
-```
-
-### 安装组件库
-
-```
+```bash
+npm install @devkitio/admin-kit
+# 或
 pnpm add @devkitio/admin-kit
 ```
 
-> 使用 npm、yarn 时命令保持一致。
+## 依赖要求
 
-## 快速上手
-
-```ts
-import { createApp } from "vue";
-import ElementPlus from "element-plus";
-import "element-plus/dist/index.css";
-import AdminKit from "@devkitio/admin-kit";
-import "@devkitio/admin-kit/dist/style.css";
-
-const app = createApp(App);
-app.use(ElementPlus);
-app.use(AdminKit); // 自动注册 PageTemplate、Table 及内置的 Element Plus 组件
-app.mount("#app");
+```json
+{
+  "vue": "^3.4.0",
+  "element-plus": "^2.0.0",
+  "vxe-table": "^4.0.0",
+  "@element-plus/icons-vue": "^2.0.0",
+  "@vueuse/core": "^10.0.0",
+  "dayjs": "^1.11.0"
+}
 ```
 
-`useState` 负责驱动分页、表格数据与操作回调：
+## 快速开始
 
-```ts
-import {
-  defineApiConfig,
-  defineColumnsConfig,
-  defineFormConfig,
-  definePermissions,
-  defineSearchConfig,
-  useState,
-} from "@devkitio/admin-kit";
+### 1. 引入样式
 
-const api = defineApiConfig({
-  list: (params) => http.get("/customer", { params }),
-  add: (payload) => http.post("/customer", payload),
-  update: (payload) => http.put("/customer/" + payload.id, payload),
-  delete: (ids) => http.delete("/customer", { data: ids }),
+```typescript
+// main.ts
+import "@devkitio/admin-kit/style.css";
+```
+
+### 2. 初始化配置
+
+```typescript
+// src/config/pageTemplate/index.ts
+import { setupPageTemplate } from "@devkitio/admin-kit";
+import { getDicts } from "@/api/system/dict/data";
+import { uploadOss, delOss } from "@/api/system/oss";
+
+export function setupPageTemplateConfig() {
+  setupPageTemplate({
+    ui: {
+      formItemSize: "default", // 'small' | 'default' | 'large'
+    },
+    dependencies: {
+      // 字典加载器
+      dictLoader: async (dictType) => {
+        const res = await getDicts(dictType);
+        const data = (res.data || []).map((item: any) => ({
+          label: item.dictLabel,
+          value: item.dictValue,
+          elTagType: item.listClass,
+          raw: item,
+        }));
+        return { success: true, data, fromCache: false, loadTime: 0 };
+      },
+      // OSS 文件上传/删除 API（Upload 组件需要）
+      oss: {
+        uploadOSS: async (file: File | FormData) => {
+          const formData =
+            file instanceof FormData
+              ? file
+              : (() => {
+                  const fd = new FormData();
+                  fd.append("files", file);
+                  return fd;
+                })();
+          const res = await uploadOss(formData);
+          return {
+            url: res.data?.url || "",
+            fileName: res.data?.fileName || "",
+            ossId: res.data?.ossId || "",
+          };
+        },
+        deleteOSS: async (ossId: string | number) => {
+          const res = await delOss(ossId);
+          return { code: res.code, msg: res.msg };
+        },
+      },
+      // 表格高度计算（可选）
+      tableHeightResolver: () => window.innerHeight - 300,
+      // 自定义字典适配器（可选）
+      customAdapters: {},
+    },
+  });
+}
+```
+
+### 3. 在 main.ts 中调用
+
+```typescript
+// main.ts
+import { setupPageTemplateConfig } from "@/config/pageTemplate";
+
+// 在 app.use(store) 之后调用
+setupPageTemplateConfig();
+```
+
+## 基础用法
+
+### 创建 CRUD 页面
+
+```vue
+<script setup lang="ts">
+import { useState, PageTemplate, Table } from "@devkitio/admin-kit";
+import type { PageTemplateExposed } from "@devkitio/admin-kit";
+
+const pageTemplateRef = ref<PageTemplateExposed>();
+
+// 定义页面状态
+useState({
+  // API 配置
+  api: {
+    list: (params) => getList(params),
+    add: (data) => addItem(data),
+    edit: (data) => updateItem(data),
+    delete: (id) => deleteItem(id),
+    detail: (id) => getDetail(id),
+  },
+  // 搜索配置
+  searchConfig: [
+    { type: "input", prop: "name", label: "名称" },
+    { type: "select", prop: "status", label: "状态", dictType: "sys_status" },
+  ],
+  // 表单配置
+  formConfig: [
+    { type: "input", prop: "name", label: "名称", required: true },
+    { type: "select", prop: "status", label: "状态", dictType: "sys_status" },
+  ],
+  // 列配置
+  columnsConfig: [
+    { field: "name", title: "名称" },
+    { field: "status", title: "状态", dictType: "sys_status" },
+  ],
+  // 表格选项
+  tableOptions: {
+    operateColumns: [
+      {
+        title: "编辑",
+        onClick: (row) => pageTemplateRef.value?.handleEdit(row),
+      },
+      {
+        title: "删除",
+        onClick: (row) => pageTemplateRef.value?.handleDelete(row),
+      },
+    ],
+  },
 });
+</script>
+
+<template>
+  <PageTemplate ref="pageTemplateRef">
+    <template #table>
+      <Table />
+    </template>
+  </PageTemplate>
+</template>
+```
+
+## 配置详解
+
+### 搜索配置 (searchConfig)
+
+```typescript
+import { defineSearchConfig } from "@devkitio/admin-kit";
 
 const searchConfig = defineSearchConfig([
-  { prop: "name", label: "客户名称", type: "Input" },
   {
+    type: "input", // 组件类型
+    prop: "name", // 字段名
+    label: "名称", // 标签
+    span: 8, // 栅格占比 (24栅格)
+    placeholder: "请输入名称",
+  },
+  {
+    type: "select",
     prop: "status",
     label: "状态",
-    type: "Select",
+    dictType: "sys_status", // 使用字典
+    filterable: true, // 可搜索
+  },
+  {
+    type: "date",
+    prop: "createTime",
+    label: "创建时间",
+    dateType: "daterange", // 日期范围
+  },
+]);
+```
+
+### 表单配置 (formConfig)
+
+```typescript
+import { defineFormConfig } from "@devkitio/admin-kit";
+
+const formConfig = defineFormConfig([
+  {
+    type: "input",
+    prop: "name",
+    label: "名称",
+    required: true,
+    rules: [{ min: 2, max: 50, message: "长度在 2 到 50 个字符" }],
+  },
+  {
+    type: "number",
+    prop: "price",
+    label: "价格",
+    min: 0,
+    precision: 2,
+    suffix: "元",
+  },
+  {
+    type: "select",
+    prop: "category",
+    label: "分类",
+    options: [
+      { label: "分类A", value: "a" },
+      { label: "分类B", value: "b" },
+    ],
+    multiple: true,
+  },
+  {
+    type: "upload",
+    prop: "files",
+    label: "附件",
+    uploadConfigList: [
+      { prop: "attachment", label: "上传附件", bizType: "attachment" },
+    ],
+  },
+  {
+    type: "editor",
+    prop: "content",
+    label: "内容",
+    span: 24,
+  },
+  {
+    type: "line",
+    label: "其他信息", // 分割线
+  },
+]);
+```
+
+### 列配置 (columnsConfig)
+
+```typescript
+import { defineColumnsConfig } from "@devkitio/admin-kit";
+
+const columnsConfig = defineColumnsConfig([
+  { type: "checkbox", width: 50 },
+  { type: "seq", title: "序号", width: 60 },
+  { field: "name", title: "名称", minWidth: 120 },
+  {
+    field: "status",
+    title: "状态",
+    dictType: "sys_status",
+    displayType: "tag", // 'text' | 'tag'
+  },
+  { field: "createTime", title: "创建时间", width: 160 },
+]);
+```
+
+### API 配置
+
+```typescript
+import { defineApiConfig } from "@devkitio/admin-kit";
+
+const api = defineApiConfig({
+  list: (params) => request.get("/api/list", { params }),
+  add: (data) => request.post("/api/add", data),
+  edit: (data) => request.put("/api/edit", data),
+  delete: (id) => request.delete(`/api/delete/${id}`),
+  detail: (id) => request.get(`/api/detail/${id}`),
+  batchDelete: (ids) => request.delete("/api/batch", { data: { ids } }),
+  export: (params) =>
+    request.get("/api/export", { params, responseType: "blob" }),
+  import: (file) => request.post("/api/import", file),
+});
+```
+
+## 组件类型
+
+| 类型           | 说明         | 特有属性                                                  |
+| -------------- | ------------ | --------------------------------------------------------- |
+| `input`        | 输入框       | `suffix`, `suffixType`                                    |
+| `textarea`     | 多行输入     | `rows`                                                    |
+| `number`       | 数字输入     | `min`, `max`, `precision`, `step`                         |
+| `select`       | 下拉选择     | `options`, `dictType`, `multiple`, `filterable`, `remote` |
+| `radio`        | 单选         | `options`, `dictType`                                     |
+| `date`         | 日期选择     | `dateType`: `date`/`datetime`/`daterange`/`datetimerange` |
+| `time`         | 时间选择     | `timeFormat`: `HH:mm:ss`/`HH:mm`                          |
+| `upload`       | 文件上传     | `uploadConfigList`                                        |
+| `uploadCard`   | 卡片上传     | `uploadConfigList`                                        |
+| `editor`       | 富文本编辑器 | -                                                         |
+| `line`         | 分割线       | `btnClick`, `btnTitle`                                    |
+| `inputGroup`   | 输入组       | `children`                                                |
+| `selectChange` | 搜索选择     | `dictType`, `change`, `mounted`                           |
+
+## 字典管理
+
+### 使用字典
+
+```typescript
+import { useDict, useDictLabel, getDictLabel } from "@devkitio/admin-kit";
+
+// 响应式获取字典数据
+const { dictData, loaded } = useDict("sys_status");
+
+// 获取字典标签
+const statusLabel = useDictLabel("sys_status", "1");
+
+// 同步获取（需确保已加载）
+const label = getDictLabel("sys_status", "1");
+```
+
+### 自定义字典适配器
+
+```typescript
+// src/utils/dictAdapters.ts
+import type { DictAdapterConfig } from "@devkitio/admin-kit";
+
+export const CUSTOM_ADAPTERS: Record<string, DictAdapterConfig> = {
+  // 自定义适配器：保险专员
+  insurance_commissioner: {
+    api: () => getCommissionerList(),
+    params: () => ({ roleCode: "commissioner" }),
+    transform: (response) => {
+      const data = response?.data || response;
+      return data.map((item: any) => ({
+        label: item.name,
+        value: String(item.id),
+      }));
+    },
+  },
+};
+
+// 在配置中注册
+setupPageTemplate({
+  dependencies: {
+    customAdapters: CUSTOM_ADAPTERS,
+  },
+});
+```
+
+## OSS 文件上传配置
+
+Upload 和 UploadCard 组件需要配置 OSS API 才能正常工作。
+
+### 配置 OSS API
+
+```typescript
+import { setupPageTemplate } from "@devkitio/admin-kit";
+import { uploadOss, delOss } from "@/api/system/oss";
+
+setupPageTemplate({
+  dependencies: {
+    oss: {
+      // 上传文件
+      uploadOSS: async (file: File | FormData) => {
+        const formData =
+          file instanceof FormData
+            ? file
+            : (() => {
+                const fd = new FormData();
+                fd.append("files", file);
+                return fd;
+              })();
+        const res = await uploadOss(formData);
+        // 返回格式必须包含 url, fileName, ossId
+        return {
+          url: res.data?.url || "",
+          fileName: res.data?.fileName || res.data?.originalName || "",
+          ossId: res.data?.ossId || "",
+        };
+      },
+      // 删除文件
+      deleteOSS: async (ossId: string | number) => {
+        const res = await delOss(ossId);
+        return { code: res.code, msg: res.msg };
+      },
+    },
+  },
+});
+```
+
+### OSS API 接口类型
+
+```typescript
+interface OssApi {
+  /**
+   * 上传文件到 OSS
+   * @param file 文件对象或 FormData
+   * @returns Promise<{ url: string; fileName: string; ossId?: string }>
+   */
+  uploadOSS(file: File | FormData): Promise<{
+    url: string;
+    fileName: string;
+    ossId?: string | number;
+  }>;
+
+  /**
+   * 删除 OSS 文件
+   * @param ossId 文件 ID
+   * @returns Promise<{ code: number; msg?: string }>
+   */
+  deleteOSS(ossId: string | number): Promise<{
+    code: number;
+    msg?: string;
+  }>;
+}
+```
+
+### Upload 组件使用示例
+
+```typescript
+const formConfig = [
+  {
+    type: "upload",
+    prop: "attachments",
+    label: "附件",
+    uploadConfigList: [
+      {
+        prop: "files",
+        label: "上传文件",
+        bizType: "attachment", // 业务类型，会传给后端
+        limit: 5, // 最大文件数
+        accept: ".pdf,.doc,.docx,.xls,.xlsx", // 允许的文件类型
+      },
+    ],
+  },
+  {
+    type: "uploadCard",
+    prop: "images",
+    label: "图片",
+    uploadConfigList: [
+      {
+        prop: "coverImage",
+        label: "封面图",
+        bizType: "cover",
+        limit: 1,
+        accept: ".jpg,.jpeg,.png,.gif",
+      },
+    ],
+  },
+];
+```
+
+## PageTemplate 组件
+
+### Props
+
+| 属性              | 类型                        | 默认值       | 说明                   |
+| ----------------- | --------------------------- | ------------ | ---------------------- |
+| `autoIntegration` | `boolean`                   | `true`       | 是否自动集成 CRUD 操作 |
+| `autoGetList`     | `boolean`                   | `true`       | 是否自动获取列表数据   |
+| `provideName`     | `string`                    | `'pageData'` | provide 注入名称       |
+| `size`            | `'small'/'default'/'large'` | -            | 表单项尺寸             |
+
+### Events
+
+| 事件                | 参数       | 说明         |
+| ------------------- | ---------- | ------------ |
+| `search`            | -          | 搜索时触发   |
+| `reset`             | -          | 重置时触发   |
+| `getDataSuccess`    | `response` | 获取数据成功 |
+| `submitDataSuccess` | -          | 提交成功     |
+| `drawerClose`       | -          | 抽屉关闭     |
+
+### Exposed Methods
+
+```typescript
+interface PageTemplateExposed {
+  handleAdd: (data?: object, row?: object) => void;
+  handleEdit: (row: object) => void;
+  handleDetail: (row: object) => void;
+  handleDelete: (row: object | object[]) => void;
+  handleSearch: () => void;
+  handleReset: () => void;
+  importFile: (api, templateName, successCallback?) => void;
+  downloadFile: (api, fileName) => void;
+}
+```
+
+### Slots
+
+| 插槽     | 说明             |
+| -------- | ---------------- |
+| `header` | 页面头部         |
+| `search` | 自定义搜索区域   |
+| `table`  | 表格区域（必须） |
+| `form`   | 自定义表单内容   |
+| `detail` | 自定义详情内容   |
+
+## 配置工具函数
+
+### 列配置工具
+
+```typescript
+import {
+  col,
+  getColumnConfig,
+  registerColumnConfig,
+  withUnit,
+} from "@devkitio/admin-kit";
+
+// 注册通用列配置
+registerColumnConfig("money", {
+  align: "right",
+  formatter: ({ cellValue }) => withUnit(cellValue, "元"),
+});
+
+// 使用
+const columns = [
+  col("money", { field: "price", title: "价格" }),
+  getColumnConfig("money", { field: "amount", title: "金额" }),
+];
+```
+
+### 表单配置工具
+
+```typescript
+import { formCol, registerFormConfig } from "@devkitio/admin-kit";
+
+// 注册通用表单配置
+registerFormConfig("phone", {
+  type: "input",
+  rules: [{ pattern: /^1[3-9]\d{9}$/, message: "请输入正确的手机号" }],
+});
+
+// 使用
+const formConfig = [formCol("phone", { prop: "mobile", label: "手机号" })];
+```
+
+## 响应式尺寸
+
+```typescript
+import { computed } from "vue";
+import { useScreenSizeStore } from "@/store/modules/screen";
+
+setupPageTemplate({
+  ui: {
+    // 传入 getter 函数实现响应式
+    formItemSize: () => {
+      const screenStore = useScreenSizeStore();
+      return screenStore.isLargeScreen ? "large" : "default";
+    },
+  },
+});
+```
+
+## 完整示例
+
+```vue
+<script setup lang="ts" name="UserManagement">
+import { ref } from "vue";
+import {
+  useState,
+  PageTemplate,
+  Table,
+  defineSearchConfig,
+  defineFormConfig,
+  defineColumnsConfig,
+  defineApiConfig,
+  definePermissions,
+} from "@devkitio/admin-kit";
+import type { PageTemplateExposed } from "@devkitio/admin-kit";
+import { listUser, addUser, updateUser, deleteUser, getUser } from "@/api/user";
+
+const pageTemplateRef = ref<PageTemplateExposed>();
+
+const searchConfig = defineSearchConfig([
+  { type: "input", prop: "userName", label: "用户名" },
+  { type: "input", prop: "phone", label: "手机号" },
+  {
+    type: "select",
+    prop: "status",
+    label: "状态",
     dictType: "sys_normal_disable",
   },
 ]);
 
 const formConfig = defineFormConfig([
-  { prop: "name", label: "客户名称", type: "Input", required: true },
-  { prop: "contact", label: "联系方式", type: "Input" },
+  { type: "input", prop: "userName", label: "用户名", required: true },
+  { type: "input", prop: "nickName", label: "昵称", required: true },
+  { type: "input", prop: "phone", label: "手机号" },
+  { type: "input", prop: "email", label: "邮箱" },
+  { type: "radio", prop: "sex", label: "性别", dictType: "sys_user_sex" },
+  {
+    type: "radio",
+    prop: "status",
+    label: "状态",
+    dictType: "sys_normal_disable",
+  },
+  { type: "textarea", prop: "remark", label: "备注", span: 24 },
 ]);
 
 const columnsConfig = defineColumnsConfig([
-  { field: "id", title: "ID", width: 80 },
-  { field: "name", title: "客户名称", minWidth: 160 },
-  { field: "status", title: "状态", dictType: "sys_normal_disable" },
+  { type: "checkbox", width: 50 },
+  { type: "seq", title: "序号", width: 60 },
+  { field: "userName", title: "用户名", minWidth: 100 },
+  { field: "nickName", title: "昵称", minWidth: 100 },
+  { field: "phone", title: "手机号", width: 120 },
+  {
+    field: "status",
+    title: "状态",
+    dictType: "sys_normal_disable",
+    displayType: "tag",
+    width: 80,
+  },
+  { field: "createTime", title: "创建时间", width: 160 },
 ]);
 
-const permissions = definePermissions({
-  add: ["system:customer:add"],
-  edit: ["system:customer:edit"],
-  delete: ["system:customer:remove"],
+const api = defineApiConfig({
+  list: listUser,
+  add: addUser,
+  edit: updateUser,
+  delete: deleteUser,
+  detail: getUser,
 });
 
-const { data, getData, autoIntegrateOperations } = useState({
+const permissions = definePermissions({
+  add: ["system:user:add"],
+  edit: ["system:user:edit"],
+  delete: ["system:user:remove"],
+});
+
+useState({
+  api,
   searchConfig,
   formConfig,
   columnsConfig,
-  params: { status: "0" },
-  requestHandlers: {
-    onError(context) {
-      console.error("请求失败", context);
-    },
-    onSuccess(context) {
-      console.log("请求成功", context);
-    },
+  tableOptions: {
+    tableOperationConfig: [
+      {
+        title: "新增",
+        icon: "Plus",
+        type: "primary",
+        hasPermi: permissions.add,
+        onClick: () => pageTemplateRef.value?.handleAdd(),
+      },
+    ],
+    operateColumns: [
+      {
+        title: "编辑",
+        hasPermi: permissions.edit,
+        onClick: (row) => pageTemplateRef.value?.handleEdit(row),
+      },
+      {
+        title: "删除",
+        hasPermi: permissions.delete,
+        onClick: (row) => pageTemplateRef.value?.handleDelete(row),
+      },
+    ],
   },
 });
-```
-
-在组件中使用：
-
-```vue
-<template>
-  <PageTemplate ref="pageTemplateRef" v-bind="data" />
-</template>
-
-<script setup lang="ts">
-const pageTemplateRef = ref();
-
-onMounted(() => {
-  getData(api.list);
-  autoIntegrateOperations(pageTemplateRef, api, permissions);
-});
 </script>
+
+<template>
+  <PageTemplate ref="pageTemplateRef">
+    <template #table>
+      <Table />
+    </template>
+  </PageTemplate>
+</template>
 ```
 
-### 其他使用方式
+## License
 
-- **按需注册组件**：若不希望 `app.use(AdminKit)`，可以保持对 `PageTemplate`、`Table` 等的按需引入，同时在宿主项目手动执行 `app.use(ElementPlus)` 或注册所需的 Element Plus 组件。
-- **懒加载入口**：结合 `@devkitio/admin-kit/lazy` 与 `asyncComponentMap`，可在大型应用或微前端中延迟加载表单控件，降低首屏体积。
-- **全局初始化**：调用 `setupPageTemplate()` 可注入表格尺寸解析、字典预加载等全局依赖，确保多处实例共享同一套配置。
-
-## 字典与自定义适配器
-
-- **统一加载接口**：通过 `setupPageTemplate` 注入 `dictLoader`，集中处理字典 API。
-
-  ```ts
-  import { setupPageTemplate } from "@devkitio/admin-kit";
-
-  await setupPageTemplate({
-    dict: {
-      preload: true,
-      commonTypes: ["sys_normal_disable", "sys_user_sex"],
-      cacheTime: 6 * 60 * 60 * 1000,
-    },
-    dependencies: {
-      dictLoader: async (dictType, options) => {
-        const res = await http.get(`/system/dict/data/type/${dictType}`, {
-          timeout: options.timeout,
-        });
-        return {
-          success: true,
-          data: res.data.map((item: any) => ({
-            label: item.dictLabel,
-            value: item.dictValue,
-            raw: item,
-          })),
-          fromCache: false,
-          loadTime: 0,
-        };
-      },
-    },
-  });
-  ```
-
-- **组件内使用**：`useDict`、`useDictReactive`、`useDictOptions` 等 Hook 会自动复用缓存。
-
-  ```ts
-  const { dictData, loading } = useDictReactive("sys_user_sex");
-  const { options } = useDictOptions("sys_normal_disable");
-  ```
-
-- **远程搜索适配器**：当表单项开启 `remote` 搜索时，通过 `CUSTOM_ADAPTERS` 注册额外的适配器。
-
-  ```ts
-  import { CUSTOM_ADAPTERS, type DictAdapterConfig } from "@devkitio/admin-kit";
-
-  const supplierAdapter: DictAdapterConfig = {
-    api: (params) => http.get("/supplier/options", { params }),
-    params: ({ searchKey }) => ({ keyword: searchKey }),
-    transform: (res) => res.data.map((item: any) => ({
-      label: item.name,
-      value: item.id,
-    })),
-  };
-
-  CUSTOM_ADAPTERS.supplierList = supplierAdapter;
-  ```
-
-  在 `Select` 或 `SelectChange` 组件中指定 `dictType: "supplierList"` 即可。
-
-## 按需导出与懒加载
-
-- `@devkitio/admin-kit/page-template`：仅引入页面模板及相关配置助手。
-- `@devkitio/admin-kit/table`：只使用表格组件与表格 hook。
-- `@devkitio/admin-kit/lazy`：通过懒加载入口按需注册组件，便于微前端或模块化场景。
-
-上述入口共享主包的类型定义，可与 `unplugin-vue-components` 或手动注册方式结合使用。
-
-## 项目结构
-
-```text
-PageTemplate/
-├── src/
-│   ├── PageTemplate/        # 页面模板组件、hooks、配置助手
-│   ├── Table/               # 表格组件与工具
-│   ├── shared/              # 通用类型、组件、工具
-│   └── index.ts             # 对外入口
-├── examples/demo/          # 组合示例与统一 mock 数据
-├── docs/                   # 文档（guide、api、legacy 等）
-├── scripts/                # 构建与运维脚本
-└── tests/                  # 单元测试入口
-```
-
-历史迁移材料归档在 `docs/legacy/`，保持可追溯同时避免干扰主文档。
-
-## 近期更新
-
-- **仓库迁移**：组织从 `laoda` 切换为 `devkitio`，统一更新仓库链接、包名与文档指向。
-- **构建同步**：对齐 RuoYi 最新 PageTemplate/Table 代码，修复打包流程并新增 `prepublishOnly` 自动构建。
-- **懒加载入口**：增加 `@devkitio/admin-kit/lazy` 导出，优化 DetailDialog 结构与字典选项样式细节。
-- **表单尺寸注入**：统一 `useFormItemSize` 注入逻辑，示例同步为最新调用方式。
-- **上传组件重构**：`Upload` 组件拆分为 Hook + 组件组合，扩展文件限制与状态同步能力。
-- **代码规范**：新增 ESLint 配置，修正事件命名与属性排序，提升提交质量。
-
-## 开发与构建脚本
-
-| 命令               | 说明                   |
-| ------------------ | ---------------------- |
-| `pnpm dev`         | 启动示例站点（Vite）   |
-| `pnpm build`       | 构建产物（ESM + UMD）  |
-| `pnpm build:types` | 导出类型定义并处理别名 |
-| `pnpm build:full`  | 同时执行打包与类型导出 |
-| `pnpm lint`        | ESLint 全量检查        |
-| `pnpm test`        | 运行单元测试脚本       |
-| `pnpm docs:types`  | 基于源代码生成类型报告 |
-
-## 文档导航
-
-- `docs/guide/`：入门说明、最佳实践。
-- `docs/components/`：组件属性、事件与插槽说明。
-- `docs/examples/`：示例代码与截图。
-- `docs/api/`：API 配置与类型定义。
-- `docs/legacy/`：迁移记录、对比分析等历史资料。
-
-## 贡献指南
-
-欢迎通过 Pull Request 或 Issue 参与共建。提交代码前请执行：
-
-```sh
-pnpm lint
-pnpm test
-pnpm build:full
-```
-
-更多规范请参考 `CONTRIBUTING.md` 与 `RELEASE_CHECKLIST.md`。
-
-## 许可协议
-
-MIT License © devkitio
+MIT

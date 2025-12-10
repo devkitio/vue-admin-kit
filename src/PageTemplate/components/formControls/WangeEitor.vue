@@ -5,10 +5,11 @@
  * @Description: 富文本编辑器
 -->
 <script lang="ts" setup name="Editor">
-import '@wangeditor/editor/dist/css/style.css';
-import { onBeforeUnmount, ref, shallowRef, onMounted, computed, h } from 'vue';
-import { Editor, Toolbar } from '@wangeditor/editor-for-vue';
-import { IToolbarConfig } from '@wangeditor/editor';
+import "@wangeditor/editor/dist/css/style.css";
+import { onBeforeUnmount, ref, shallowRef, onMounted, computed, h } from "vue";
+// @ts-ignore
+import { Editor, Toolbar } from "@wangeditor/editor-for-vue";
+import { IToolbarConfig } from "@wangeditor/editor";
 
 const props = defineProps<{
   modelValue: any;
@@ -16,23 +17,26 @@ const props = defineProps<{
 }>();
 
 const emit = defineEmits<{
-  'update:modelValue': [value: any];
+  "update:modelValue": [value: any];
 }>();
 
-const mode = 'simple';
+const mode = "simple";
 
 const editorRef = shallowRef();
 
 const valueHtml = computed({
-  get: () => props.modelValue || '',
+  get: () => props.modelValue || "",
   set: (val) => {
-    emit('update:modelValue', val);
-  }
+    emit("update:modelValue", val);
+  },
 });
 type InsertFnType = (url: string, alt: string, href: string) => void;
 
 const toolbarConfig: Partial<IToolbarConfig> = {};
-const editorConfig = { placeholder: props.placeholder || '请输入内容...', MENU_CONF: {} };
+const editorConfig = {
+  placeholder: props.placeholder || "请输入内容...",
+  MENU_CONF: {},
+};
 // editorConfig.MENU_CONF['uploadImage'] = {
 //   server: '/api/upload',
 //   fieldName: 'file',
@@ -52,7 +56,7 @@ onBeforeUnmount(() => {
   editor.destroy();
 });
 
-const handleCreated = (editor) => {
+const handleCreated = (editor: any) => {
   editorRef.value = editor; // 记录 editor 实例
 };
 
@@ -66,8 +70,19 @@ const handleCreated = (editor) => {
 
 <template>
   <div class="editor-wrapper" w-full>
-    <Toolbar class="editor-toolbar" :editor="editorRef" :defaultConfig="toolbarConfig" :mode="mode" />
-    <Editor style="height: 400px; overflow-y: hidden" v-model="valueHtml" :defaultConfig="editorConfig" :mode="mode" @onCreated="handleCreated" />
+    <Toolbar
+      class="editor-toolbar"
+      :editor="editorRef"
+      :defaultConfig="toolbarConfig"
+      :mode="mode"
+    />
+    <Editor
+      style="height: 400px; overflow-y: hidden"
+      v-model="valueHtml"
+      :defaultConfig="editorConfig"
+      :mode="mode"
+      @onCreated="handleCreated"
+    />
   </div>
 </template>
 

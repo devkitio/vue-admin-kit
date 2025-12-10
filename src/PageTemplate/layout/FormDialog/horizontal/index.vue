@@ -5,8 +5,9 @@
  * @Description: 水平布局的表单项渲染区域
 -->
 <script lang="ts" setup name="HorizontalFormDialog">
-import { onBeforeUpdate, onUnmounted } from 'vue';
-import type { FormDialogConfigItem } from '@/PageTemplate/types';
+import { onBeforeUpdate, onUnmounted } from "vue";
+import { ElRow, ElCol, ElFormItem } from "element-plus";
+import type { FormDialogConfigItem } from "@/PageTemplate/types";
 
 /**
  * - 渲染来自 FormDialog 的数据驱动表单项（水平布局）
@@ -18,7 +19,7 @@ const props = defineProps<{
   // 标签宽度（父组件已调用 formatWidth 处理过）
   labelWidth: string;
   // 标签对齐位置
-  labelPosition?: 'left' | 'right' | 'top';
+  labelPosition?: "left" | "right" | "top";
 
   // 动态组件映射与绑定
   getComponent: (type: string) => any;
@@ -94,7 +95,11 @@ const internalRegisterUploadRef = (el: any | null) => {
       <!--  其他类型表单项（常规 el-form-item 包裹） -->
       <template v-else>
         <el-col :span="item.span || 12">
-          <el-form-item :label="item.label" :prop="item.prop" style="width: 100%">
+          <el-form-item
+            :label="item.label"
+            :prop="item.prop"
+            style="width: 100%"
+          >
             <component
               :is="getComponent(item.type)"
               v-bind="getComponentProps(item)"

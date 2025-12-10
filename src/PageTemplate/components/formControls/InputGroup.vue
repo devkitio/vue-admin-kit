@@ -1,12 +1,13 @@
 <!--
  * @Date: 2025-11-06 09:20:41
- * @LastEditTime: 2025-11-26 16:00:00
+ * @LastEditTime: 2025-12-10 09:27:40
  * @FilePath: /ruoyi/PageTemplate/src/PageTemplate/components/formControls/InputGroup.vue
  * @Description: 可动态增加的输入框组  
  -->
 
 <script lang="ts" setup name="InputGroup">
 import { computed, onMounted } from "vue";
+import { ElForm, ElFormItem, ElButton, ElInput } from "element-plus";
 import { useInjectedFormItemSize } from "@/shared/hooks/useFormItemSize";
 import type { InputGroupProps } from "./types";
 

@@ -6,6 +6,7 @@
 -->
 <script lang="ts" setup name="FileListDialog">
 import { ref, computed } from "vue";
+import { ElDialog, ElTable, ElTableColumn, ElButton } from "element-plus";
 
 const props = defineProps(["modelValue", "fileList", "tablecolumnList"]);
 const emit = defineEmits(["update:modelValue"]);

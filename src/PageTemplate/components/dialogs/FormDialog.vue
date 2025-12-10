@@ -1,6 +1,6 @@
 <!--
  * @Date: 2025-10-17 14:56:56
- * @LastEditTime: 2025-11-26 15:25:23
+ * @LastEditTime: 2025-12-10 10:22:49
  * @FilePath: /ruoyi/PageTemplate/src/PageTemplate/components/dialogs/FormDialog.vue
  * @Description: 表单弹窗组件
 -->
@@ -25,19 +25,19 @@
             ref="formRef"
             :model="localFormData"
             :rules="formRules"
-            :label-width="formatWidth(formOptions.labelWidth || '120px')"
+            :label-width="formatWidth(formOptions?.labelWidth || '120px')"
             :validate-on-rule-change="false"
             :scroll-to-error="true"
-            :label-position="formOptions.labelPosition || 'right'"
+            :label-position="formOptions?.labelPosition || 'right'"
             :size="formItemSize"
           >
             <!-- 竖向排列 -->
-            <template v-if="formOptions.direction === 'vertical'">
+            <template v-if="formOptions?.direction === 'vertical'">
               <VerticalFormDialog
                 :resolvedFormConfig="resolvedFormConfig"
-                :labelWidth="formatWidth(formOptions.labelWidth || '120px')"
-                :labelPosition="formOptions.labelPosition"
-                :columns="formOptions.columns || 1"
+                :labelWidth="formatWidth(formOptions?.labelWidth || '120px')"
+                :labelPosition="formOptions?.labelPosition"
+                :columns="formOptions?.columns || 1"
                 :getComponent="getComponent"
                 :getComponentProps="getComponentProps"
                 :getComponentEvents="getComponentEvents"
@@ -51,8 +51,8 @@
             <template v-else>
               <HorizontalFormDialog
                 :resolvedFormConfig="resolvedFormConfig"
-                :labelWidth="formatWidth(formOptions.labelWidth || '120px')"
-                :labelPosition="formOptions.labelPosition"
+                :labelWidth="formatWidth(formOptions?.labelWidth || '120px')"
+                :labelPosition="formOptions?.labelPosition"
                 :getComponent="getComponent"
                 :getComponentProps="getComponentProps"
                 :getComponentEvents="getComponentEvents"
@@ -87,17 +87,17 @@
 </template>
 
 <script lang="ts" setup>
+import { ref, computed, watch, useSlots, inject, nextTick, provide } from "vue";
 import {
-  ref,
-  computed,
-  watch,
-  useSlots,
-  inject,
-  nextTick,
-  defineExpose,
-  provide,
-} from "vue";
-import { ElMessage } from "element-plus";
+  ElMessage,
+  ElForm,
+  ElFormItem,
+  ElButton,
+  ElLoading,
+} from "element-plus";
+
+// 注册 v-loading 指令
+const vLoading = ElLoading.directive;
 import type { FormInstance } from "element-plus";
 import { FormDialogConfigItem } from "../../types/index";
 import { getComponent } from "../../utils/componentMap";
@@ -342,7 +342,7 @@ const validateUploadComponents = async () => {
 const searchDataSuccessCallback = inject("searchDataSuccessCallback");
 // 更新表单数据方法
 async function updatedFormDataFun() {
-  await pageData.api.update(localFormData.value);
+  await pageData?.api?.update?.(localFormData.value);
 }
 
 // 提供更新资料方法，给上传组件删除文件时候保存
@@ -353,22 +353,22 @@ const submitDataAndClose = async () => {
   submitLoading.value = true;
 
   try {
-    if (props.isEdit && pageData.api.update) {
+    if (props.isEdit && pageData?.api?.update) {
       await updatedFormDataFun();
-      pageData.getData(pageData.api.list, searchDataSuccessCallback);
+      pageData.getData?.(pageData.api?.list, searchDataSuccessCallback);
       ElMessage.success("更新成功");
-    } else if (!props.isEdit && pageData.api.add) {
+    } else if (!props.isEdit && pageData?.api?.add) {
       await pageData.api.add(localFormData.value);
       ElMessage.success("新增成功");
       // 新增成功后根据当前数据总数决定刷新方式
-      if (pageData.total < pageData.params.pageSize) {
+      if ((pageData.total ?? 0) < (pageData.params?.pageSize ?? 10)) {
         // 当前数据总数未满一页，新增后直接刷新当前页
-        pageData.getData(pageData.api.list, searchDataSuccessCallback);
+        pageData.getData?.(pageData.api?.list, searchDataSuccessCallback);
       } else if (
-        pageData.total <
-        pageData.params.pageSize * pageData.params.pageNum
+        (pageData.total ?? 0) <
+        (pageData.params?.pageSize ?? 10) * (pageData.params?.pageNum ?? 1)
       ) {
-        pageData.getData(pageData.api.list, searchDataSuccessCallback);
+        pageData.getData?.(pageData.api?.list, searchDataSuccessCallback);
       }
     }
     emit("submitDataSuccess");

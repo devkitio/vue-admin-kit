@@ -7,7 +7,7 @@
 import { watch, onBeforeUnmount } from "vue";
 import { useAppStore } from "@/store/modules/app";
 
-type EmitFn = (event: "setTableHeight") => void;
+type EmitFn = (event: string, ...args: any[]) => void;
 
 /**
  * 用于在 PageTemplate 内部统一触发表格高度更新事件

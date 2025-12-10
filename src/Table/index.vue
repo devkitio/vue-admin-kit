@@ -68,6 +68,7 @@ import {
   useAttrs,
   type Ref,
 } from "vue";
+import { ElPagination } from "element-plus";
 import RightTableToolbar from "./components/RightTableToolbar.vue";
 import type { pageDataType } from "./types";
 import tableOperation from "./components/tableOperation";

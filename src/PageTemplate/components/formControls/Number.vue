@@ -28,6 +28,7 @@
 </template>
 
 <script setup lang="ts">
+import { ElInputNumber } from "element-plus";
 import { useInjectedFormItemSize } from "@/shared/hooks/useFormItemSize";
 
 const formItemSize = useInjectedFormItemSize("");

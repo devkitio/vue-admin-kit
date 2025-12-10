@@ -1,7 +1,7 @@
 <!--
  * @Date: 2025-11-06 09:20:41
- * @LastEditTime: 2025-11-10 14:59:57
- * @FilePath: /ruoyi-36000Mng/src/components/PageTemplate/components/formControls/Date.vue
+ * @LastEditTime: 2025-12-10 09:27:15
+ * @FilePath: /ruoyi/PageTemplate/src/PageTemplate/components/formControls/Date.vue
  * @Description: 日期选择器
 -->
 <template>
@@ -20,25 +20,26 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
-import { useInjectedFormItemSize } from '@/shared/hooks/useFormItemSize';
+import { computed } from "vue";
+import { ElDatePicker } from "element-plus";
+import { useInjectedFormItemSize } from "@/shared/hooks/useFormItemSize";
 
-const formItemSize = useInjectedFormItemSize('');
+const formItemSize = useInjectedFormItemSize("");
 
 // Element Plus DatePicker 支持的类型
 type DatePickerType =
-  | 'date'
-  | 'year'
-  | 'years'
-  | 'month'
-  | 'months'
-  | 'dates'
-  | 'week'
-  | 'datetime'
-  | 'datetimerange'
-  | 'daterange'
-  | 'monthrange'
-  | 'yearrange';
+  | "date"
+  | "year"
+  | "years"
+  | "month"
+  | "months"
+  | "dates"
+  | "week"
+  | "datetime"
+  | "datetimerange"
+  | "daterange"
+  | "monthrange"
+  | "yearrange";
 
 const props = defineProps<{
   modelValue: any;
@@ -50,22 +51,30 @@ const props = defineProps<{
 }>();
 
 defineEmits<{
-  'update:modelValue': [value: any];
+  "update:modelValue": [value: any];
 }>();
 
 // 支持通过 item.dateType 或 props.dateType 指定日期类型
-const resolvedType = computed(() => (props.item?.dateType || props.dateType || 'date') as DatePickerType);
+const resolvedType = computed(
+  () => (props.item?.dateType || props.dateType || "date") as DatePickerType
+);
 
 // 根据类型选择默认 format
 const resolvedFormat = computed(() => {
   if (props.format) return props.format;
-  return resolvedType.value.includes('time') ? 'YYYY-MM-DD HH:mm:ss' : 'YYYY-MM-DD';
+  return resolvedType.value.includes("time")
+    ? "YYYY-MM-DD HH:mm:ss"
+    : "YYYY-MM-DD";
 });
 
 const resolvedValueFormat = computed(() => {
   if (props.valueFormat) return props.valueFormat;
-  return resolvedType.value.includes('time') ? 'YYYY-MM-DD HH:mm:ss' : 'YYYY-MM-DD';
+  return resolvedType.value.includes("time")
+    ? "YYYY-MM-DD HH:mm:ss"
+    : "YYYY-MM-DD";
 });
 
-const defaultPlaceholder = computed(() => (resolvedType.value.includes('range') ? '请选择日期范围' : '请选择日期'));
+const defaultPlaceholder = computed(() =>
+  resolvedType.value.includes("range") ? "请选择日期范围" : "请选择日期"
+);
 </script>

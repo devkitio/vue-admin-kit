@@ -35,13 +35,13 @@ function dataURItoBlob(dataURI: string) {
 
 export function useUploadManager(props: UploadProps) {
   const pageTemplateConfig = usePageTemplateConfig();
-  const uploadOss = inject(
-    "uploadOss",
-    pageTemplateConfig.dependencies.oss?.uploadOss || defaultOssApi.uploadOss
+  const uploadOSS = inject(
+    "uploadOSS",
+    pageTemplateConfig.dependencies.oss?.uploadOSS || defaultOssApi.uploadOSS
   );
-  const delOss = inject(
-    "delOss",
-    pageTemplateConfig.dependencies.oss?.delOss || defaultOssApi.delOss
+  const deleteOSS = inject(
+    "deleteOSS",
+    pageTemplateConfig.dependencies.oss?.deleteOSS || defaultOssApi.deleteOSS
   );
   const updatedFormDataFun = inject("updatedFormDataFun", () => {});
 
@@ -123,7 +123,7 @@ export function useUploadManager(props: UploadProps) {
             formData.append("files", file.raw);
           });
           uploadRequestArray.push(() =>
-            uploadOss(formData).then((response) => ({
+            uploadOSS(formData).then((response) => ({
               bizType,
               response,
             }))
@@ -245,7 +245,7 @@ export function useUploadManager(props: UploadProps) {
       }
     }
 
-    const res = await delOss(item.ossId);
+    const res = await deleteOSS(item.ossId);
     if (res.code === 200) {
       ElMessage.success("删除成功");
       localFormData.value[item.bizType] = localFormData.value[

@@ -1,21 +1,44 @@
 <!--
  * @Date: 2025-10-21 10:54:03
- * @LastEditTime: 2025-11-26 15:00:18
+ * @LastEditTime: 2025-12-10 14:33:24
  * @FilePath: /ruoyi/PageTemplate/src/PageTemplate/components/formControls/Upload.vue
  * @Description: 上传组件
 -->
 <script lang="ts" setup name="upload">
-import { uploadOss, delOss } from "@/api/views/system/oss";
 import { View, Upload, InfoFilled } from "@element-plus/icons-vue";
-import { ElMessage, ElMessageBox } from "element-plus";
-import { ref, inject, computed, reactive, withDefaults } from "vue";
+import {
+  ElMessage,
+  ElMessageBox,
+  ElForm,
+  ElFormItem,
+  ElRow,
+  ElCol,
+  ElButton,
+  ElDialog,
+  ElTable,
+  ElTableColumn,
+  ElIcon,
+} from "element-plus";
+import { ref, inject, computed, reactive } from "vue";
 import { useInjectedFormItemSize } from "@/shared/hooks/useFormItemSize";
+import { usePageTemplateConfig } from "@/PageTemplate/config";
+import { defaultOssApi } from "@/shared/types/api";
 
-const formItemSize = useInjectedFormItemSize('');
+const pageTemplateConfig = usePageTemplateConfig();
+const uploadOSS = inject(
+  "uploadOSS",
+  pageTemplateConfig.dependencies.oss?.uploadOSS || defaultOssApi.uploadOSS
+);
+const deleteOSS = inject(
+  "deleteOSS",
+  pageTemplateConfig.dependencies.oss?.deleteOSS || defaultOssApi.deleteOSS
+);
+
+const formItemSize = useInjectedFormItemSize("");
 const formRef = ref();
 const localFormData = ref<Record<string, FileItem[]>>({});
 const formRules = computed(() => {
-  const rules = {};
+  const rules: Record<string, any[]> = {};
   props.item.uploadConfigList.forEach((item) => {
     if (item.required) {
       rules[item.bizType] = [
@@ -75,10 +98,10 @@ function compressUpload(image: HTMLImageElement, file: File): Blob {
   canvas.width = width * scale;
   canvas.height = height * scale;
   // 清除画布背景
-  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx?.clearRect(0, 0, canvas.width, canvas.height);
 
   // 绘制图像
-  ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+  ctx?.drawImage(image, 0, 0, canvas.width, canvas.height);
 
   // 进行压缩
   const compressData = canvas.toDataURL(file.type || "image/jpeg", 0.7);
@@ -141,7 +164,7 @@ async function validate() {
     await formRef.value.validate();
 
     // 验证通过，开始生成上传文件任务列表 等待开始上传文件
-    const uploadRequestArray = [];
+    const uploadRequestArray: Array<() => Promise<any>> = [];
     Object.keys(localFormData.value).forEach((bizType) => {
       if (localFormData.value[bizType].length > 0) {
         const formData = new FormData();
@@ -156,7 +179,7 @@ async function validate() {
           formData.append(`files`, file.raw);
         });
         uploadRequestArray.push(() =>
-          uploadOss(formData).then((response) => ({
+          uploadOSS(formData).then((response) => ({
             bizType,
             response,
           }))
@@ -180,10 +203,13 @@ async function validate() {
 
     console.error("上传表单验证失败:", error);
     if (error && typeof error === "object") {
-      const errArray = [];
+      const errArray: string[] = [];
       for (const key in error) {
-        if (Array.isArray(error[key]) && error[key].length > 0) {
-          error[key].forEach((err) => {
+        if (
+          Array.isArray((error as Record<string, any>)[key]) &&
+          (error as Record<string, any>)[key].length > 0
+        ) {
+          (error as Record<string, any>)[key].forEach((err: any) => {
             errArray.push(err.message);
           });
         }
@@ -198,7 +224,7 @@ async function validate() {
 
 //设置文件信息
 function setFileList(fileList: FileItem[]) {
-  const newFormData = {};
+  const newFormData: Record<string, FileItem[]> = {};
 
   if (!fileList || fileList.length === 0) {
     props.item.uploadConfigList?.forEach((config) => {
@@ -227,19 +253,18 @@ function setFileList(fileList: FileItem[]) {
 // 下载文件
 function handleDownload(item: FileItem) {
   const ossId = item.ossId;
+  const currentBizType = uploadDialogData.currentItem?.bizType;
 
   if (
     pendingUploads.value &&
-    pendingUploads.value[uploadDialogData.currentItem.bizType]
+    currentBizType &&
+    pendingUploads.value[currentBizType]
   ) {
-    const paddingUploadIndex = pendingUploads.value[
-      uploadDialogData.currentItem.bizType
-    ].findIndex((f) => f.ossId === ossId);
+    const paddingUploadIndex = pendingUploads.value[currentBizType].findIndex(
+      (f) => f.ossId === ossId
+    );
     if (paddingUploadIndex !== -1) {
-      const file =
-        pendingUploads.value[uploadDialogData.currentItem.bizType][
-          paddingUploadIndex
-        ];
+      const file = pendingUploads.value[currentBizType][paddingUploadIndex];
       const url = file.url;
       if (url) {
         window.open(url, "_blank");
@@ -275,25 +300,24 @@ async function handleRemove(item: FileItem) {
   }
   const ossId = item.ossId;
 
+  const currentBizType = uploadDialogData.currentItem?.bizType;
   if (
     pendingUploads.value &&
-    pendingUploads.value[uploadDialogData.currentItem.bizType]
+    currentBizType &&
+    pendingUploads.value[currentBizType]
   ) {
-    const paddingUploadIndex = pendingUploads.value[
-      uploadDialogData.currentItem.bizType
-    ].findIndex((f) => f.ossId === ossId);
+    const paddingUploadIndex = pendingUploads.value[currentBizType].findIndex(
+      (f) => f.ossId === ossId
+    );
     if (paddingUploadIndex !== -1) {
       // 如果在待上传列表中，直接移除
-      pendingUploads.value[uploadDialogData.currentItem.bizType].splice(
-        paddingUploadIndex,
-        1
-      );
+      pendingUploads.value[currentBizType].splice(paddingUploadIndex, 1);
       return;
     }
   }
 
   // 否则调用删除接口
-  const res = await delOss(ossId);
+  const res = await deleteOSS(ossId);
   if (res.code === 200) {
     ElMessage.success("删除成功");
     localFormData.value[item.bizType] = localFormData.value[
@@ -340,7 +364,7 @@ function handleFileSelect() {
 
   const input = document.createElement("input");
   input.type = "file";
-  input.multiple = uploadDialogData.currentItem.limit > 1;
+  input.multiple = (uploadDialogData.currentItem.limit ?? 1) > 1;
   input.accept = uploadDialogData.currentItem.accept || "*/*";
   input.onchange = async (event) => {
     const target = event.target as HTMLInputElement;
@@ -369,7 +393,7 @@ function handleFileSelect() {
       // 增加文件验证
       const invalidFiles = filesToAdd.filter((file) => {
         const maxSize =
-          uploadDialogData.currentItem.maxSize || 30 * 1024 * 1024; // 默认30MB
+          uploadDialogData.currentItem?.maxSize || 30 * 1024 * 1024; // 默认30MB
         if (file.size > maxSize) {
           ElMessage.error(
             `文件 ${file.name} 超过大小限制 ${(maxSize / 1024 / 1024).toFixed(
@@ -395,7 +419,7 @@ function handleFileSelect() {
         ossId: `${Date.now()}-${Math.random().toString(36).substring(2, 11)}`,
         status: "ready" as const,
         raw: file,
-        bizType: uploadDialogData.currentItem.bizType,
+        bizType: uploadDialogData.currentItem!.bizType,
         size:
           file.size / 1024 / 1024 > 1
             ? (file.size / 1024 / 1024).toFixed(2) + " MB"
@@ -405,7 +429,7 @@ function handleFileSelect() {
       }));
 
       // 是否需要压缩
-      if (uploadDialogData.currentItem.compress) {
+      if (uploadDialogData.currentItem?.compress) {
         for (const task of validFiles) {
           console.log("压缩前文件大小", task.name, task.size / 1024, "KB");
           if (task.type.startsWith("image/")) {
@@ -474,13 +498,12 @@ function handleFileSelect() {
         // ElMessage.success('文件处理完成');
       }
 
-      if (!pendingUploads.value[uploadDialogData.currentItem.bizType]) {
-        pendingUploads.value[uploadDialogData.currentItem.bizType] = [];
+      const currentBizType = uploadDialogData.currentItem!.bizType;
+      if (!pendingUploads.value[currentBizType]) {
+        pendingUploads.value[currentBizType] = [];
       }
 
-      pendingUploads.value[uploadDialogData.currentItem.bizType].push(
-        ...newFiles
-      );
+      pendingUploads.value[currentBizType].push(...newFiles);
       // uploadDialogData.visible = true;
     }
   };
@@ -626,7 +649,7 @@ defineExpose({
       </div>
 
       <el-table
-        :data="allFilesList[uploadDialogData.currentItem?.bizType]"
+        :data="allFilesList[uploadDialogData.currentItem?.bizType || '']"
         style="width: 100%"
       >
         <el-table-column
@@ -683,10 +706,11 @@ defineExpose({
             :size="formItemSize"
             type="primary"
             :disabled="
-              !pendingUploads[uploadDialogData.currentItem.bizType] ||
-              (pendingUploads[uploadDialogData.currentItem.bizType] &&
-                pendingUploads[uploadDialogData.currentItem.bizType].length ==
-                  0)
+              !uploadDialogData.currentItem?.bizType ||
+              !pendingUploads[uploadDialogData.currentItem?.bizType || ''] ||
+              (pendingUploads[uploadDialogData.currentItem?.bizType || ''] &&
+                pendingUploads[uploadDialogData.currentItem?.bizType || '']
+                  .length == 0)
             "
             @click="confirm"
           >

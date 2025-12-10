@@ -34,6 +34,7 @@
 
 <script setup lang="ts">
 import { computed, ref, watch, onMounted, onUnmounted } from "vue";
+import { ElSwitch } from "element-plus";
 import DictTag from "@/shared/components/DictTag/index.vue";
 import { getDictManager } from "@/shared/utils/DictManager";
 import type { DictDataOption } from "@/shared/types/dict";

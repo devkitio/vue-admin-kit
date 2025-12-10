@@ -124,6 +124,7 @@
 
 <script lang="ts" setup>
 import { ref, inject, computed, onMounted, nextTick } from "vue";
+import { ElRow, ElCol, ElButton, ElIcon } from "element-plus";
 import type { pageDataType } from "@/Table/types";
 import type { SearchConfigItem } from "../../types/index";
 import { getComponent } from "../../utils/componentMap";

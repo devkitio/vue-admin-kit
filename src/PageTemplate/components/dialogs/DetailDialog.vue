@@ -1,7 +1,7 @@
 <!--
  * @Date: 2025-09-12 17:08:06
- * @LastEditTime: 2025-10-31 11:28:15
- * @FilePath: /ruoyi-36000Mng/src/components/PageTemplate/components/dialogs/DetailDialog.vue
+ * @LastEditTime: 2025-12-10 09:31:30
+ * @FilePath: /ruoyi/PageTemplate/src/PageTemplate/components/dialogs/DetailDialog.vue
  * @Description: 详情对话框
 -->
 <template>
@@ -39,11 +39,16 @@
                     "
                   >
                     {{
-                      getSelectLabel(detailData[item.prop], getOptions(item))
+                      getSelectLabel(
+                        item.prop ? detailData[item.prop] : "",
+                        getOptions(item)
+                      )
                     }}
                   </template>
                   <template v-else>
-                    <SafeHtml :content="detailData[item.prop] || ''" />
+                    <SafeHtml
+                      :content="(item.prop ? detailData[item.prop] : '') || ''"
+                    />
                   </template>
                 </el-descriptions-item>
               </template>
@@ -58,6 +63,10 @@
 
 <script lang="ts" setup>
 import { computed } from "vue";
+import { ElDescriptions, ElDescriptionsItem, ElLoading } from "element-plus";
+
+// 注册 v-loading 指令
+const vLoading = ElLoading.directive;
 import { FormDialogConfigItem } from "../../types/index";
 import { useDictReactive } from "@/shared/hooks/useDict";
 import DrawerComponent from "./Drawer.vue";

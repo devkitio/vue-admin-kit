@@ -5,7 +5,7 @@
  * @Description:
 -->
 
-# @devkitio/admin-kit
+# vue-admin-kit
 
 企业级 Vue3 后台管理系统组件工具套件，基于 Element Plus 和 VXE-Table，提供开箱即用的 CRUD 页面模板。
 
@@ -20,9 +20,9 @@
 ## 安装
 
 ```bash
-npm install @devkitio/admin-kit
+npm install vue-admin-kit
 # 或
-pnpm add @devkitio/admin-kit
+pnpm add vue-admin-kit
 ```
 
 ## 依赖要求
@@ -44,16 +44,16 @@ pnpm add @devkitio/admin-kit
 
 ```typescript
 // main.ts
-import "@devkitio/admin-kit/style.css";
+import "vue-admin-kit/style.css";
 ```
 
 ### 2. 初始化配置
 
 ```typescript
 // src/config/pageTemplate/index.ts
-import { setupPageTemplate } from "@devkitio/admin-kit";
+import { setupPageTemplate } from "vue-admin-kit";
 import { getDicts } from "@/api/system/dict/data";
-import { uploadOss, delOss } from "@/api/system/oss";
+import { uploadOSS, deleteOSS } from "@/api/system/oss";
 
 export function setupPageTemplateConfig() {
   setupPageTemplate({
@@ -83,7 +83,7 @@ export function setupPageTemplateConfig() {
                   fd.append("files", file);
                   return fd;
                 })();
-          const res = await uploadOss(formData);
+          const res = await uploadOSS(formData);
           return {
             url: res.data?.url || "",
             fileName: res.data?.fileName || "",
@@ -91,7 +91,7 @@ export function setupPageTemplateConfig() {
           };
         },
         deleteOSS: async (ossId: string | number) => {
-          const res = await delOss(ossId);
+          const res = await deleteOSS(ossId);
           return { code: res.code, msg: res.msg };
         },
       },
@@ -120,8 +120,8 @@ setupPageTemplateConfig();
 
 ```vue
 <script setup lang="ts">
-import { useState, PageTemplate, Table } from "@devkitio/admin-kit";
-import type { PageTemplateExposed } from "@devkitio/admin-kit";
+import { useState, PageTemplate, Table } from "vue-admin-kit";
+import type { PageTemplateExposed } from "vue-admin-kit";
 
 const pageTemplateRef = ref<PageTemplateExposed>();
 
@@ -180,7 +180,7 @@ useState({
 ### 搜索配置 (searchConfig)
 
 ```typescript
-import { defineSearchConfig } from "@devkitio/admin-kit";
+import { defineSearchConfig } from "vue-admin-kit";
 
 const searchConfig = defineSearchConfig([
   {
@@ -209,7 +209,7 @@ const searchConfig = defineSearchConfig([
 ### 表单配置 (formConfig)
 
 ```typescript
-import { defineFormConfig } from "@devkitio/admin-kit";
+import { defineFormConfig } from "vue-admin-kit";
 
 const formConfig = defineFormConfig([
   {
@@ -261,7 +261,7 @@ const formConfig = defineFormConfig([
 ### 列配置 (columnsConfig)
 
 ```typescript
-import { defineColumnsConfig } from "@devkitio/admin-kit";
+import { defineColumnsConfig } from "vue-admin-kit";
 
 const columnsConfig = defineColumnsConfig([
   { type: "checkbox", width: 50 },
@@ -280,7 +280,7 @@ const columnsConfig = defineColumnsConfig([
 ### API 配置
 
 ```typescript
-import { defineApiConfig } from "@devkitio/admin-kit";
+import { defineApiConfig } from "vue-admin-kit";
 
 const api = defineApiConfig({
   list: (params) => request.get("/api/list", { params }),
@@ -318,7 +318,7 @@ const api = defineApiConfig({
 ### 使用字典
 
 ```typescript
-import { useDict, useDictLabel, getDictLabel } from "@devkitio/admin-kit";
+import { useDict, useDictLabel, getDictLabel } from "vue-admin-kit";
 
 // 响应式获取字典数据
 const { dictData, loaded } = useDict("sys_status");
@@ -334,7 +334,7 @@ const label = getDictLabel("sys_status", "1");
 
 ```typescript
 // src/utils/dictAdapters.ts
-import type { DictAdapterConfig } from "@devkitio/admin-kit";
+import type { DictAdapterConfig } from "vue-admin-kit";
 
 export const CUSTOM_ADAPTERS: Record<string, DictAdapterConfig> = {
   // 自定义适配器：保险专员
@@ -366,8 +366,8 @@ Upload 和 UploadCard 组件需要配置 OSS API 才能正常工作。
 ### 配置 OSS API
 
 ```typescript
-import { setupPageTemplate } from "@devkitio/admin-kit";
-import { uploadOss, delOss } from "@/api/system/oss";
+import { setupPageTemplate } from "vue-admin-kit";
+import { uploadOSS, deleteOSS } from "@/api/system/oss";
 
 setupPageTemplate({
   dependencies: {
@@ -382,7 +382,7 @@ setupPageTemplate({
                 fd.append("files", file);
                 return fd;
               })();
-        const res = await uploadOss(formData);
+        const res = await uploadOSS(formData);
         // 返回格式必须包含 url, fileName, ossId
         return {
           url: res.data?.url || "",
@@ -392,7 +392,7 @@ setupPageTemplate({
       },
       // 删除文件
       deleteOSS: async (ossId: string | number) => {
-        const res = await delOss(ossId);
+        const res = await deleteOSS(ossId);
         return { code: res.code, msg: res.msg };
       },
     },
@@ -518,7 +518,7 @@ import {
   getColumnConfig,
   registerColumnConfig,
   withUnit,
-} from "@devkitio/admin-kit";
+} from "vue-admin-kit";
 
 // 注册通用列配置
 registerColumnConfig("money", {
@@ -536,7 +536,7 @@ const columns = [
 ### 表单配置工具
 
 ```typescript
-import { formCol, registerFormConfig } from "@devkitio/admin-kit";
+import { formCol, registerFormConfig } from "vue-admin-kit";
 
 // 注册通用表单配置
 registerFormConfig("phone", {
@@ -556,7 +556,7 @@ import {
   defineOperateColumns,
   showWhen,
   showWhenIn,
-} from "@devkitio/admin-kit";
+} from "vue-admin-kit";
 
 // 定义工具栏按钮（带类型提示）
 const toolbarConfig = defineTableOperations([
@@ -595,7 +595,7 @@ const operateConfig = defineOperateColumns([
 ]);
 
 // 组合显示条件
-import { showAll, showAny } from "@devkitio/admin-kit";
+import { showAll, showAny } from "vue-admin-kit";
 
 // AND 条件：状态为1且类型为admin
 const showForActiveAdmin = showAll(
@@ -614,7 +614,7 @@ import {
   useConfirmAction,
   confirmAction,
   createStatusToggle,
-} from "@devkitio/admin-kit";
+} from "vue-admin-kit";
 
 // Hook 形式
 const { confirmAction } = useConfirmAction();
@@ -634,7 +634,7 @@ if (success) {
 }
 
 // 直接函数调用（不需要 hook）
-import { confirmAction } from "@devkitio/admin-kit";
+import { confirmAction } from "vue-admin-kit";
 await confirmAction("确定删除吗？", deleteFn);
 
 // 创建状态切换函数（上架/下架场景）
@@ -678,8 +678,8 @@ import {
   defineColumnsConfig,
   defineApiConfig,
   definePermissions,
-} from "@devkitio/admin-kit";
-import type { PageTemplateExposed } from "@devkitio/admin-kit";
+} from "vue-admin-kit";
+import type { PageTemplateExposed } from "vue-admin-kit";
 import { listUser, addUser, updateUser, deleteUser, getUser } from "@/api/user";
 
 const pageTemplateRef = ref<PageTemplateExposed>();
@@ -778,6 +778,174 @@ useState({
     </template>
   </PageTemplate>
 </template>
+```
+
+## 验证工具
+
+提供常用的验证和类型判断函数。
+
+```typescript
+import {
+  isPathMatch,
+  isHttp,
+  isExternal,
+  validURL,
+  validEmail,
+  validPhone,
+  validLowerCase,
+  validUpperCase,
+  validAlphabets,
+  isString,
+  isArray,
+  isEmpty,
+  isNotEmpty,
+} from "vue-admin-kit";
+
+// 路径匹配（支持通配符）
+isPathMatch("/api/**", "/api/user/list"); // true
+isPathMatch("/user/*", "/user/123"); // true
+
+// URL 类型判断
+isHttp("https://example.com"); // true
+isExternal("mailto:test@example.com"); // true
+
+// 格式验证
+validURL("https://www.example.com"); // true
+validEmail("test@example.com"); // true
+validPhone("13812345678"); // true
+
+// 类型判断
+isString("hello"); // true
+isArray([1, 2, 3]); // true
+isEmpty(null); // true
+isEmpty(""); // true
+isEmpty([]); // true
+isEmpty({}); // true
+isNotEmpty("hello"); // true
+```
+
+## 对话框 Hook
+
+简化对话框状态管理。
+
+```typescript
+import { useDialog } from "vue-admin-kit";
+
+// 基础用法
+const { visible, title, openDialog, closeDialog } = useDialog({
+  title: "新增用户",
+});
+
+// 打开对话框
+const handleAdd = () => {
+  openDialog("新增用户");
+};
+
+// 编辑时打开（动态标题）
+const handleEdit = (row: any) => {
+  openDialog("编辑用户");
+};
+
+// 关闭对话框
+const handleClose = () => {
+  closeDialog();
+};
+
+// 切换显示状态
+const { toggleDialog } = useDialog();
+toggleDialog();
+
+// 设置标题
+const { setTitle } = useDialog();
+setTitle("新标题");
+```
+
+```vue
+<template>
+  <el-dialog v-model="visible" :title="title">
+    <!-- 对话框内容 -->
+  </el-dialog>
+</template>
+```
+
+### 多个对话框
+
+```typescript
+const addDialog = useDialog({ title: "新增" });
+const editDialog = useDialog({ title: "编辑" });
+const detailDialog = useDialog({ title: "详情" });
+
+// 分别控制
+addDialog.openDialog();
+editDialog.openDialog("编辑用户");
+detailDialog.closeDialog();
+```
+
+## 权限指令
+
+提供 `v-hasPermi` 和 `v-hasRole` 指令，用于控制元素的显示/隐藏。
+
+### 配置权限数据源
+
+```typescript
+// src/config/pageTemplate/index.ts
+import { configurePermissionDirective } from "vue-admin-kit";
+import { useUserStore } from "@/store/modules/user";
+
+export function setupPageTemplateConfig() {
+  // 配置权限指令数据源
+  configurePermissionDirective({
+    getPermissions: () => useUserStore().permissions,
+    getRoles: () => useUserStore().roles,
+    superPermission: "*:*:*", // 超级管理员权限标识
+    superRoles: ["superadmin", "admin"], // 超级管理员角色
+  });
+}
+```
+
+### 注册指令
+
+```typescript
+// src/directive/index.ts
+import { registerPermissionDirectives } from "vue-admin-kit";
+import { App } from "vue";
+
+export default (app: App) => {
+  // 注册 v-hasPermi 和 v-hasRole 指令
+  registerPermissionDirectives(app);
+};
+```
+
+### 使用指令
+
+```vue
+<template>
+  <!-- 权限控制 -->
+  <el-button v-hasPermi="['system:user:add']">新增</el-button>
+  <el-button v-hasPermi="['system:user:edit', 'system:user:update']">
+    编辑
+  </el-button>
+
+  <!-- 角色控制 -->
+  <el-button v-hasRole="['admin']">管理员操作</el-button>
+  <el-button v-hasRole="['admin', 'editor']">编辑内容</el-button>
+</template>
+```
+
+### 编程式权限检查
+
+```typescript
+import { hasPermission, hasRole } from "vue-admin-kit";
+
+// 检查权限
+if (hasPermission(["system:user:add"])) {
+  // 有权限
+}
+
+// 检查角色
+if (hasRole(["admin"])) {
+  // 是管理员
+}
 ```
 
 ## License

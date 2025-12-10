@@ -1,8 +1,18 @@
+/*
+ * @Date: 2025-11-26 10:00:00
+ * @LastEditTime: 2025-12-09 10:00:00
+ * @FilePath: /PageTemplate/src/shared/hooks/usePage/state.ts
+ * @Description: 页面状态管理 Hook
+ */
 import { provide, reactive } from "vue";
 import { ElMessage, ElMessageBox } from "element-plus";
 import { checkPagePermi } from "@/shared/utils/permission";
 import type { pageDataType } from "@/Table/types";
 
+/**
+ * 检查响应结果
+ * @internal
+ */
 function checkRes(res: { code: number; msg?: string }) {
   if (res.code !== 200) {
     ElMessage.error(res.msg);
@@ -11,6 +21,9 @@ function checkRes(res: { code: number; msg?: string }) {
   return true;
 }
 
+/**
+ * useState 配置选项
+ */
 type UsePageStateOptions = {
   params?: Record<string, any>;
   tableOptions?: any;
@@ -21,6 +34,41 @@ type UsePageStateOptions = {
   [x: string]: any;
 };
 
+/**
+ * 页面状态管理 Hook
+ *
+ * @description 创建页面级响应式状态，提供数据查询、删除、CRUD 等操作方法。
+ * 自动通过 provide 注入状态，供子组件使用
+ *
+ * @param options - 配置选项
+ * @param options.params - 初始查询参数
+ * @param options.tableOptions - 表格配置
+ * @param options.searchConfig - 搜索配置
+ * @param options.formConfig - 表单配置
+ * @param options.columnsConfig - 列配置
+ * @param options.provideName - provide 的 key，默认 'pageData'
+ * @returns 返回状态和操作方法
+ *
+ * @example
+ * ```ts
+ * const { data, getData, autoIntegrateOperations } = useState({
+ *   params: { status: '0' },
+ *   searchConfig,
+ *   formConfig,
+ *   columnsConfig,
+ *   tableOptions: {
+ *     operateColumns: [],
+ *     tableOperationConfig: []
+ *   }
+ * });
+ *
+ * // 自动集成 CRUD 操作
+ * autoIntegrateOperations(pageTemplateRef, api, permissions);
+ *
+ * // 加载数据
+ * onMounted(() => getData(api.list));
+ * ```
+ */
 export function useState({
   params = {},
   tableOptions = {},

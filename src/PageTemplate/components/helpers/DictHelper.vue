@@ -1,8 +1,18 @@
 <!--
  * @Date: 2025-10-23 13:25:30
- * @LastEditTime: 2025-10-29 10:17:17
- * @FilePath: /ruoyi-36000Mng/src/components/PageTemplate/DictHelper.vue
+ * @LastEditTime: 2025-12-09 10:00:00
+ * @FilePath: /PageTemplate/src/PageTemplate/components/helpers/DictHelper.vue
  * @Description: 字典转换组件
+ *
+ * 功能说明：
+ * - 根据字典类型或选项数据，将字典值转换为对应的显示内容
+ * - 支持三种显示模式：text（文本）、tag（标签）、switch（开关）
+ * - 自动从 DictManager 加载字典数据，支持缓存
+ *
+ * 使用示例：
+ * <DictHelper dictType="sys_normal_disable" :value="row.status" displayType="tag" />
+ * <DictHelper :options="statusOptions" :value="row.status" displayType="text" />
+ * <DictHelper dictType="sys_normal_disable" :value="row.status" displayType="switch" @change="handleChange" />
 -->
 <template>
   <div class="dict-helper">

@@ -1,9 +1,59 @@
+/*
+ * @Date: 2025-10-23 13:25:30
+ * @LastEditTime: 2025-12-10 17:04:26
+ * @FilePath: /ruoyi/PageTemplate/src/PageTemplate/hooks/useCrudOperations.ts
+ * @Description: CRUD 操作 Hook - 提供增删改查的统一操作逻辑
+ */
 import { ref, unref, type Ref } from "vue";
 import { ElMessage } from "element-plus";
 import { rewriteEditTitle } from "../utils/rewriteEditTitle";
 import { applyDefaultValues } from "../utils/applyDefaultValues";
 import type { pageDataType } from "../../Table/types";
 
+/**
+ * CRUD 操作 Hook
+ *
+ * @description 提供 PageTemplate 组件的增删改查操作逻辑，包括：
+ * - 详情查看：打开详情弹窗，自动调用 detail API
+ * - 新增：打开表单弹窗，应用默认值
+ * - 编辑：拉取详情数据并填充表单
+ * - 删除：支持单条和批量删除
+ * - 表单提交：统一的提交处理和数据刷新
+ *
+ * @param pageData - 页面数据对象，包含 API 配置和数据操作方法
+ * @param emit - 组件事件发射函数
+ * @param options - 配置选项
+ * @param options.autoIntegration - 是否自动集成（自动调用 API 和刷新数据）
+ * @param options.formOptions - 表单配置选项
+ * @param options.actualFormConfig - 实际表单配置
+ * @param options.searchDataSuccess - 数据查询成功回调
+ * @returns 返回 CRUD 操作相关的状态和方法
+ *
+ * @example
+ * ```ts
+ * const {
+ *   formVisible,
+ *   formData,
+ *   handleAdd,
+ *   handleEdit,
+ *   handleDelete
+ * } = useCrudOperations(pageData, emit, {
+ *   autoIntegration: true,
+ *   formOptions,
+ *   actualFormConfig,
+ *   searchDataSuccess
+ * });
+ *
+ * // 新增
+ * handleAdd({ status: '0' });
+ *
+ * // 编辑
+ * handleEdit(row);
+ *
+ * // 删除
+ * handleDelete([row.id]);
+ * ```
+ */
 export function useCrudOperations(
   pageData: pageDataType,
   emit: (event: string, ...args: any[]) => void,
@@ -153,8 +203,13 @@ export function useCrudOperations(
       const shouldIntegrate = unref(options.autoIntegration);
 
       // 只有在验证通过时才刷新数据
-      if (validationPassed && shouldIntegrate && pageData?.api?.list) {
-        await pageData.getData(pageData.api.list, options.searchDataSuccess);
+      if (
+        validationPassed &&
+        shouldIntegrate &&
+        pageData?.api?.list &&
+        pageData?.getData
+      ) {
+        pageData.getData(pageData.api.list, options.searchDataSuccess);
       }
     } catch (error) {
       console.error("提交失败:", error);

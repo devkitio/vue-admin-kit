@@ -1,5 +1,31 @@
+/*
+ * @Date: 2025-11-26 10:00:00
+ * @LastEditTime: 2025-12-09 10:00:00
+ * @FilePath: /PageTemplate/src/shared/hooks/usePage/api.ts
+ * @Description: API 配置定义工具函数
+ */
 import type { PermissionConfig } from "@/PageTemplate/types/index";
 
+/**
+ * 定义 API 配置
+ *
+ * @description 创建 API 配置对象，支持开发环境下的校验。
+ * list 接口是必填的，其他接口可选
+ *
+ * @param config - API 配置对象
+ * @returns 原样返回配置对象
+ *
+ * @example
+ * ```ts
+ * const api = defineApiConfig({
+ *   list: (params) => request.get('/api/users', { params }),
+ *   add: (data) => request.post('/api/users', data),
+ *   update: (data) => request.put('/api/users', data),
+ *   delete: (ids) => request.delete('/api/users/' + ids),
+ *   detail: (id) => request.get('/api/users/' + id)
+ * });
+ * ```
+ */
 export function defineApiConfig<
   T extends {
     list: (...args: any[]) => Promise<any>;
@@ -22,6 +48,27 @@ export function defineApiConfig<
   return config;
 }
 
+/**
+ * 定义权限配置
+ *
+ * @description 创建权限配置对象，支持开发环境下的格式校验。
+ * 权限码建议使用 "模块:资源:操作" 格式
+ *
+ * @param config - 权限配置对象
+ * @returns 原样返回配置对象
+ *
+ * @example
+ * ```ts
+ * const permissions = definePermissions({
+ *   add: ['system:user:add'],
+ *   edit: ['system:user:edit'],
+ *   delete: ['system:user:remove'],
+ *   detail: ['system:user:query'],
+ *   batchDelete: ['system:user:remove'],
+ *   export: ['system:user:export']
+ * });
+ * ```
+ */
 export function definePermissions<T extends PermissionConfig>(
   config: T
 ): PermissionConfig {

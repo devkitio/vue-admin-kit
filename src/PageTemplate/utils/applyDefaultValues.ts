@@ -1,18 +1,40 @@
 /*
  * @Date: 2025-11-26 13:43:37
  * @LastEditTime: 2025-12-09 17:03:14
- * @FilePath: /ruoyi/PageTemplate/src/PageTemplate/utils/applyDefaultValues.ts
- * @Description:
+ * @FilePath: /PageTemplate/src/PageTemplate/utils/applyDefaultValues.ts
+ * @Description: 表单默认值应用工具
  */
+
 /**
  * 应用默认值到目标对象
- * @param target 目标对象
- * @param config 配置数组，包含 prop 和 defaultValue
- * @param ctx 可选的上下文对象，传递给 defaultValue 函数
- * @description 遍历配置数组，对于每个配置项：
- * - 如果 target 对象中对应的 prop 路径值为空字符串或 null/undefined，则设置为 defaultValue。
- * - 如果 defaultValue 是函数，则调用该函数并传递 ctx 作为参数以获取默认值。
- * - 支持嵌套路径，如 'a.b.c'。
+ *
+ * @description 遍历配置数组，为目标对象中值为空的属性设置默认值。
+ * 支持以下特性：
+ * - 嵌套路径：支持 'a.b.c' 形式的点路径
+ * - 动态默认值：defaultValue 可以是函数，接收 ctx 参数
+ * - 空值判断：仅当值为空字符串、null 或 undefined 时才设置默认值
+ *
+ * @param target - 目标对象，将被修改
+ * @param config - 配置数组，每项包含 prop（属性路径）和 defaultValue（默认值）
+ * @param ctx - 可选的上下文对象，传递给 defaultValue 函数
+ *
+ * @example
+ * ```ts
+ * const formData = { name: '', status: null };
+ * const config = [
+ *   { prop: 'name', defaultValue: '默认名称' },
+ *   { prop: 'status', defaultValue: '0' },
+ *   { prop: 'createTime', defaultValue: () => new Date().toISOString() }
+ * ];
+ *
+ * applyDefaultValues(formData, config);
+ * // formData = { name: '默认名称', status: '0', createTime: '2025-...' }
+ *
+ * // 支持嵌套路径
+ * applyDefaultValues(formData, [
+ *   { prop: 'user.profile.avatar', defaultValue: '/default.png' }
+ * ]);
+ * ```
  */
 export function applyDefaultValues(
   target: Record<string, any> | undefined,

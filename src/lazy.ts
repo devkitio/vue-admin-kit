@@ -1,11 +1,31 @@
-/**
- * @Date: 2025-11-26
+/*
+ * @Date: 2025-11-26 10:00:00
+ * @LastEditTime: 2025-12-09 10:00:00
+ * @FilePath: /PageTemplate/src/lazy.ts
  * @Description: 懒加载统一入口
+ */
+
+/**
+ * 懒加载模块
  *
- * 使用方式:
- * - 直接导入: import { LazyPageTemplate, LazyFormDialog } from '@devkitio/admin-kit/lazy'
- * - 动态获取: import { getAsyncComponent } from '@devkitio/admin-kit/lazy'
- * - 预加载: preloadComponents(['select', 'input', 'date'])
+ * @description 提供所有组件的懒加载版本，支持代码分割和按需加载。
+ *
+ * 使用方式：
+ * - 直接导入懒加载组件：`import { LazyPageTemplate, LazyFormDialog } from 'vue-admin-kit/lazy'`
+ * - 动态获取组件：`import { getAsyncComponent } from 'vue-admin-kit/lazy'`
+ * - 预加载组件：`preloadComponents(['select', 'input', 'date'])`
+ *
+ * @example
+ * ```ts
+ * // 使用懒加载组件
+ * import { LazyPageTemplate, LazyTable } from 'vue-admin-kit/lazy';
+ *
+ * // 预加载常用组件
+ * import { preloadComponents } from 'vue-admin-kit/lazy';
+ * preloadComponents(['input', 'select', 'date']);
+ * ```
+ *
+ * @module lazy
  */
 import { defineAsyncComponent } from "vue";
 

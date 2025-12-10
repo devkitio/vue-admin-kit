@@ -1,3 +1,19 @@
+<!--
+ * @Date: 2025-10-23 13:25:30
+ * @LastEditTime: 2025-12-09 10:00:00
+ * @FilePath: /PageTemplate/src/shared/components/DictTag/index.vue
+ * @Description: 字典标签组件
+ *
+ * 功能说明：
+ * - 根据字典选项渲染对应的标签或文本
+ * - 支持单值和多值（数组或逗号分隔字符串）
+ * - 根据 elTagType 自动选择标签颜色
+ * - 未匹配的值可选择显示原值
+ *
+ * 使用示例：
+ * <DictTag :options="statusOptions" :value="row.status" />
+ * <DictTag :options="typeOptions" :value="row.types" separator="," />
+-->
 <template>
   <div>
     <template v-for="(item, index) in options">

@@ -1,7 +1,7 @@
 /*
  * @Date: 2025-10-20 13:46:04
  * @LastEditTime: 2025-12-09 17:12:50
- * @FilePath: /ruoyi/PageTemplate/src/PageTemplate/utils/formDialogHelpers.ts
+ * @FilePath: /PageTemplate/src/PageTemplate/utils/formDialogHelpers.ts
  * @Description: FormDialog 通用工具方法
  */
 import type { ComputedRef, Ref, Slots } from "vue";
@@ -9,13 +9,21 @@ import type { FormDialogConfigItem } from "../types/index";
 
 /**
  * 表单数据 Ref 类型
- * - 使用泛型 Record 以兼容不同表单结构
+ * @description 使用泛型 Record 以兼容不同表单结构
  */
 type FormDataRef = Ref<Record<string, any>>;
 
 /**
  * 统一格式化宽度为像素或原样字符串
- * @param width 数值或字符串宽度
+ *
+ * @param width - 数值或字符串宽度
+ * @returns 格式化后的宽度字符串
+ *
+ * @example
+ * ```ts
+ * formatWidth(100); // '100px'
+ * formatWidth('50%'); // '50%'
+ * ```
  */
 export function formatWidth(width: string | number): string {
   return typeof width === "number" ? `${width}px` : width;
@@ -23,7 +31,15 @@ export function formatWidth(width: string | number): string {
 
 /**
  * 根据表单项类型生成默认占位文案
- * @param item 表单配置项
+ *
+ * @param item - 表单配置项
+ * @returns 占位符文案
+ *
+ * @example
+ * ```ts
+ * getPlaceholder({ type: 'input', label: '用户名' }); // '请输入用户名'
+ * getPlaceholder({ type: 'select', label: '状态' }); // '请选择状态'
+ * ```
  */
 export function getPlaceholder(item: FormDialogConfigItem): string {
   switch (item.type) {
@@ -42,8 +58,28 @@ export function getPlaceholder(item: FormDialogConfigItem): string {
 
 /**
  * 生成组件绑定的 props 与事件
- * @param options.formData 表单数据 Ref
- * @param options.isEdit 是否编辑态
+ *
+ * @description 创建用于动态表单组件的 props 和事件绑定，
+ * 支持嵌套路径（如 'a.b.c' 或 'a[0].b'）的数据读写
+ *
+ * @param options - 配置选项
+ * @param options.formData - 表单数据 Ref
+ * @param options.isEdit - 是否编辑态
+ * @returns 返回 getFormFieldValue、getComponentProps、getComponentEvents 方法
+ *
+ * @example
+ * ```ts
+ * const { getComponentProps, getComponentEvents } = createComponentBindings({
+ *   formData,
+ *   isEdit
+ * });
+ *
+ * // 在模板中使用
+ * <component
+ *   v-bind="getComponentProps(item)"
+ *   v-on="getComponentEvents(item)"
+ * />
+ * ```
  */
 export function createComponentBindings(options: {
   formData: FormDataRef;
@@ -94,9 +130,24 @@ export function createComponentBindings(options: {
 }
 
 /**
- * 创建插槽内容检测器（判断是否需要渲染自动表单）
- * @param slots 组件插槽
- * @param resolvedFormConfig 已解析的表单配置
+ * 创建插槽内容检测器
+ *
+ * @description 判断是否需要渲染自动表单。
+ * 如果用户提供了 form 插槽且有实际内容，则不渲染自动表单
+ *
+ * @param slots - 组件插槽对象
+ * @param resolvedFormConfig - 已解析的表单配置
+ * @returns 返回检测函数，返回 true 表示需要渲染自动表单
+ *
+ * @example
+ * ```ts
+ * const shouldRenderAutoForm = createSlotContentChecker(slots, resolvedFormConfig);
+ *
+ * // 在模板中
+ * <template v-if="shouldRenderAutoForm()">
+ *   <!-- 自动表单 -->
+ * </template>
+ * ```
  */
 export function createSlotContentChecker(
   slots: Slots,

@@ -106,6 +106,45 @@ export {
   showAny,
 } from "./shared/utils/defineHelpers";
 
+// 导出验证工具
+export {
+  isPathMatch,
+  isHttp,
+  isExternal,
+  validURL,
+  validEmail,
+  validPhone,
+  validLowerCase,
+  validUpperCase,
+  validAlphabets,
+  isString,
+  isArray,
+  isEmpty,
+  isNotEmpty,
+} from "./shared/utils/validate";
+
+// 导出权限指令
+export {
+  vHasPermi,
+  vHasRole,
+  configurePermissionDirective,
+  registerPermissionDirectives,
+  hasPermission,
+  hasRole,
+} from "./shared/directives";
+export type {
+  PermissionGetter,
+  RoleGetter,
+  PermissionDirectiveConfig,
+} from "./shared/directives";
+
+// 导出对话框 Hook
+export { useDialog } from "./shared/hooks/useDialog";
+export type {
+  UseDialogOptions,
+  UseDialogReturn,
+} from "./shared/hooks/useDialog";
+
 // 导出字典管理
 export {
   DictManager,

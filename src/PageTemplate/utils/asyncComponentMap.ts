@@ -1,5 +1,7 @@
 /*
- * @Date: 2025-11-26
+ * @Date: 2025-11-26 10:00:00
+ * @LastEditTime: 2025-12-09 10:00:00
+ * @FilePath: /PageTemplate/src/PageTemplate/utils/asyncComponentMap.ts
  * @Description: 异步组件映射 - 支持懒加载
  */
 import {
@@ -10,7 +12,18 @@ import {
 
 /**
  * 异步组件加载器映射
- * 使用动态 import() 实现代码分割
+ *
+ * @description 使用动态 import() 实现代码分割，
+ * 按需加载表单组件以优化首屏加载性能
+ *
+ * @example
+ * ```ts
+ * // 获取加载器
+ * const loader = asyncComponentLoaders.input;
+ *
+ * // 手动加载
+ * const InputComponent = await loader();
+ * ```
  */
 export const asyncComponentLoaders = {
   input: () => import("../components/formControls/Input.vue"),

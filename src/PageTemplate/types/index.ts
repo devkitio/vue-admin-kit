@@ -1,10 +1,23 @@
 /*
  * @Date: 2025-10-11 17:39:09
  * @LastEditTime: 2025-12-09 16:50:24
- * @FilePath: /ruoyi/PageTemplate/src/PageTemplate/types/index.ts
- * @Description:  PageTemplate 组件类型定义
+ * @FilePath: /PageTemplate/src/PageTemplate/types/index.ts
+ * @Description: PageTemplate 组件类型定义
  */
-// PageTemplate 组件类型定义
+
+/**
+ * PageTemplate 类型定义模块
+ *
+ * @description 定义 PageTemplate 组件所需的所有类型，包括：
+ * - 基础组件配置类型（ComponentBase）
+ * - 各种表单控件类型（Input、Select、Date 等）
+ * - 搜索配置类型（SearchConfigItem）
+ * - 表单配置类型（FormConfigItem、FormDialogConfigItem）
+ * - 列配置类型（ColumnConfigItem）
+ * - 权限配置类型（PermissionConfig）
+ *
+ * @module PageTemplate/types
+ */
 import type { FormItemRule } from "element-plus";
 import { ComponentType } from "../utils/componentMap";
 import type { VxeGridProps } from "vxe-table";

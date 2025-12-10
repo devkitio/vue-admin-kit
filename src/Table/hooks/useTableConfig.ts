@@ -12,11 +12,32 @@ import type { ColumnConfigItem } from "@/PageTemplate/types/index";
 import { useAppStore } from "@/store/modules/app";
 
 /**
- * 组装表格配置与列配置（含操作列、字典列、权限与对齐等）
- * @param pageData 页面共享数据
- * @param checkPermission 权限检查函数
- * @param formItemSize 表单项尺寸，影响按钮样式
- * @param externalColumns 可选的外部列配置（如字典增强后的列），若存在则优先使用
+ * 表格配置 Hook
+ *
+ * @description 组装完整的表格配置，包括：
+ * - 基础列配置：添加默认属性（tooltip、对齐方式、最小宽度等）
+ * - 操作列配置：根据权限和显示条件动态生成操作列
+ * - 列宽计算：根据操作按钮数量和标题长度自动计算操作列宽度
+ * - 显示过滤：根据 show 配置过滤不显示的列
+ *
+ * @param pageData - 页面共享数据对象
+ * @param checkPermission - 权限检查函数，接收权限码数组返回是否有权限
+ * @param formItemSize - 表单项尺寸，影响操作按钮样式
+ * @param externalColumns - 可选的外部列配置（如字典增强后的列），优先使用
+ * @returns 返回表格配置相关的计算属性
+ *
+ * @example
+ * ```ts
+ * const { baseTableOptions, finalColumns } = useTableConfig(
+ *   pageData,
+ *   checkPermission,
+ *   'small',
+ *   processedColumns
+ * );
+ *
+ * // 在模板中使用
+ * <vxe-grid :columns="finalColumns" v-bind="baseTableOptions" />
+ * ```
  */
 export function useTableConfig(
   pageData: pageDataType,

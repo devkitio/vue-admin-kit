@@ -1,9 +1,24 @@
-/*
- * @Date: 2025-11-25 15:11:48
- * @LastEditTime: 2025-11-25 15:29:03
- * @FilePath: /ruoyi/PageTemplate/src/PageTemplate/hooks/useState/configHelpers.ts
- * @Description: 配置定义辅助函数
+/**
+ * @file 配置定义辅助函数
+ * @description 提供类型安全的配置定义函数，带有开发环境校验
+ *
+ * 本模块导出：
+ * - defineSearchConfig: 定义搜索配置
+ * - defineFormConfig: 定义表单配置
+ * - defineColumnsConfig: 定义列配置
+ * - defineOptionsColumns: 定义操作列配置
+ * - defineApiConfig: 定义 API 配置
+ * - definePermissions: 定义权限配置
+ * - mergeOperations: 自动合并 CRUD 操作按钮
+ *
+ * @example
+ * import {
+ *   defineSearchConfig,
+ *   defineFormConfig,
+ *   defineColumnsConfig
+ * } from 'vue-admin-kit';
  */
+
 import { getAllComponentTypes } from "../../utils/componentMap";
 import { checkPagePermi } from "../../../shared/utils/permission";
 import type {
@@ -17,7 +32,31 @@ import type {
   WrappedConfig,
 } from "./types";
 
-// 定义搜索配置
+// ============================================================
+// 配置定义函数
+// ============================================================
+
+/**
+ * 定义搜索配置
+ *
+ * @description 创建类型安全的搜索配置，开发环境会校验组件类型
+ *
+ * @template TConfig - 搜索配置数组类型
+ * @param config - 搜索配置数组
+ * @param options - 配置选项（如 labelWidth）
+ * @returns 包装后的配置对象
+ *
+ * @example
+ * ```typescript
+ * const searchConfig = defineSearchConfig([
+ *   { type: 'input', prop: 'name', label: '名称' },
+ *   { type: 'select', prop: 'status', label: '状态', dictType: 'sys_status' },
+ *   { type: 'date', prop: 'createTime', label: '创建时间', dateType: 'daterange' }
+ * ], {
+ *   labelWidth: '100px'
+ * });
+ * ```
+ */
 export function defineSearchConfig<TConfig extends SearchConfigItem[]>(
   config: TConfig,
   options: ConfigOptions = {}
@@ -41,10 +80,34 @@ export function defineSearchConfig<TConfig extends SearchConfigItem[]>(
   };
 }
 
+/**
+ * 定义表单配置
+ *
+ * @description 创建类型安全的表单配置，开发环境会校验组件类型
+ *
+ * @template TConfig - 表单配置数组类型
+ * @param config - 表单配置数组
+ * @param options - 配置选项（如 labelWidth、editTitle、addTitle）
+ * @returns 包装后的配置对象
+ *
+ * @example
+ * ```typescript
+ * const formConfig = defineFormConfig([
+ *   { type: 'input', prop: 'name', label: '名称', required: true },
+ *   { type: 'select', prop: 'status', label: '状态', dictType: 'sys_status' },
+ *   { type: 'textarea', prop: 'remark', label: '备注', span: 24 }
+ * ], {
+ *   labelWidth: '120px',
+ *   editTitle: '编辑【name】',
+ *   addTitle: '新增数据'
+ * });
+ * ```
+ */
 export function defineFormConfig<TConfig extends FormConfigItem[]>(
   config: TConfig,
   options: ConfigOptions = {}
 ): WrappedConfig<TConfig> {
+  // 开发环境校验组件类型
   if (process.env.NODE_ENV === "development") {
     config.forEach((item, index) => {
       const validTypes = getAllComponentTypes();
@@ -66,18 +129,74 @@ export function defineFormConfig<TConfig extends FormConfigItem[]>(
   };
 }
 
+/**
+ * 定义列配置
+ *
+ * @description 创建类型安全的表格列配置
+ *
+ * @template TConfig - 列配置数组类型
+ * @param config - 列配置数组
+ * @returns 原样返回配置数组（带类型）
+ *
+ * @example
+ * ```typescript
+ * const columnsConfig = defineColumnsConfig([
+ *   { type: 'checkbox', width: 50 },
+ *   { type: 'seq', title: '序号', width: 60 },
+ *   { field: 'name', title: '名称', minWidth: 120 },
+ *   { field: 'status', title: '状态', dictType: 'sys_status', displayType: 'tag' }
+ * ]);
+ * ```
+ */
 export function defineColumnsConfig<TConfig extends ColumnConfigItem[]>(
   config: TConfig
 ): TConfig {
   return config;
 }
 
+/**
+ * 定义操作列配置
+ *
+ * @description 创建类型安全的操作按钮配置
+ *
+ * @template TOptions - 操作列配置数组类型
+ * @param options - 操作列配置数组
+ * @returns 原样返回配置数组（带类型）
+ *
+ * @example
+ * ```typescript
+ * const operateColumns = defineOptionsColumns([
+ *   { type: 'primary', title: '编辑', onClick: handleEdit },
+ *   { type: 'danger', title: '删除', onClick: handleDelete }
+ * ]);
+ * ```
+ */
 export function defineOptionsColumns<TOptions extends OperateColumn[]>(
   options: TOptions
 ): TOptions {
   return options;
 }
 
+/**
+ * 定义 API 配置
+ *
+ * @description 创建类型安全的 API 配置，开发环境会校验必填项
+ *
+ * @template T - API 配置类型
+ * @param config - API 配置对象
+ * @returns 原样返回配置对象（带类型）
+ *
+ * @example
+ * ```typescript
+ * const api = defineApiConfig({
+ *   list: (params) => request.get('/api/list', { params }),
+ *   add: (data) => request.post('/api/add', data),
+ *   update: (data) => request.put('/api/update', data),
+ *   delete: (id) => request.delete(`/api/delete/${id}`),
+ *   detail: (id) => request.get(`/api/detail/${id}`)
+ * });
+ * ```
+ */
 export function defineApiConfig<
   T extends {
     list: (...args: any[]) => Promise<any>;
@@ -100,10 +219,32 @@ export function defineApiConfig<
   return config;
 }
 
+/**
+ * 定义权限配置
+ *
+ * @description 创建类型安全的权限配置，开发环境会校验权限码格式
+ *
+ * @template T - 权限配置类型
+ * @param config - 权限配置对象
+ * @returns 权限配置对象
+ *
+ * @example
+ * ```typescript
+ * const permissions = definePermissions({
+ *   add: ['system:user:add'],
+ *   edit: ['system:user:edit'],
+ *   delete: ['system:user:remove'],
+ *   detail: ['system:user:query'],
+ *   batchDelete: ['system:user:remove']
+ * });
+ * ```
+ */
 export function definePermissions<T extends PermissionConfig>(
   config: T
 ): PermissionConfig {
+  // 开发环境校验权限码格式
   if (process.env.NODE_ENV === "development") {
+    // 权限码格式：模块:资源:操作
     const permissionPattern =
       /^([a-zA-Z0-9_-]+|\*):[a-zA-Z0-9_*-]+:[a-zA-Z0-9_*-]+$/;
 
@@ -128,6 +269,21 @@ export function definePermissions<T extends PermissionConfig>(
   return config;
 }
 
+// ============================================================
+// 内部辅助函数
+// ============================================================
+
+/**
+ * 从搜索配置中提取自动参数
+ *
+ * @description 根据搜索配置生成初始查询参数对象
+ * 每个搜索项的 prop 作为 key，defaultValue 或 null 作为值
+ *
+ * @param config - 搜索配置（数组或包装对象）
+ * @returns 自动生成的参数对象
+ *
+ * @internal
+ */
 export const getAutoParams = (config?: MaybeConfig<SearchConfigItem[]>) => {
   const autoParams: Record<string, any> = {};
   if (!config) {
@@ -144,6 +300,24 @@ export const getAutoParams = (config?: MaybeConfig<SearchConfigItem[]>) => {
   return autoParams;
 };
 
+/**
+ * 自动合并 CRUD 操作按钮
+ *
+ * @description 根据 API 配置和权限配置，自动生成标准的 CRUD 操作按钮
+ * 包括：查看、编辑、删除（行操作）和新增、批量删除（工具栏）
+ *
+ * 自动生成的按钮会检查：
+ * 1. 对应的 API 是否存在
+ * 2. 用户是否有对应权限
+ * 3. 按钮是否已存在（避免重复）
+ *
+ * @param data - 页面状态数据
+ * @param pageTemplateRef - PageTemplate 组件引用
+ * @param api - API 配置对象
+ * @param permissions - 权限配置对象
+ *
+ * @internal
+ */
 export const mergeOperations = (
   data: any,
   pageTemplateRef: any,

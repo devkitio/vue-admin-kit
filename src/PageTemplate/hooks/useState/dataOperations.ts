@@ -1,7 +1,17 @@
-/*
- * @Date: 2025-11-26
- * @Description: useState 数据操作模块 - getData、delData、crudOperation
+/**
+ * @file useState 数据操作模块
+ * @description 提供 CRUD 数据操作函数的创建工厂
+ *
+ * 本模块包含：
+ * - createGetData: 创建数据查询函数
+ * - createDelData: 创建数据删除函数
+ * - createCrudOperation: 创建新增/更新操作函数
+ * - createSelectChangeEvent: 创建选择变更处理函数
+ * - createResetSearchParams: 创建搜索参数重置函数
+ *
+ * @internal
  */
+
 import { ElMessage, ElMessageBox } from "element-plus";
 import type { pageDataType } from "../../../Table/types";
 import {
@@ -12,21 +22,50 @@ import {
 import { checkRes } from "./checkRes";
 import type { Logger, ParamsProvider, UseStateHandlers } from "./types";
 
+/**
+ * 数据操作上下文
+ * @description 数据操作函数的共享上下文
+ */
 export interface DataOperationsContext {
+  /** 页面状态数据 */
   data: pageDataType;
+  /** 日志器 */
   logger: Required<Logger>;
+  /** 请求处理器 */
   handlers: UseStateHandlers;
 }
 
 /**
  * 创建参数快照函数
+ *
+ * @description 返回一个函数，调用时返回当前参数的副本
+ * 用于在异步操作中保存参数快照
+ *
+ * @param data - 页面状态数据
+ * @returns 参数提供器函数
+ *
+ * @internal
  */
 export const createParamsSnapshot = (data: pageDataType): ParamsProvider => {
   return () => ({ ...data.params });
 };
 
 /**
- * 获取数据操作
+ * 创建数据查询函数
+ *
+ * @description 创建用于查询列表数据的函数
+ * 会自动处理加载状态、错误提示、数据填充
+ *
+ * @param ctx - 数据操作上下文
+ * @returns getData 函数
+ *
+ * @example
+ * ```typescript
+ * const getData = createGetData(ctx);
+ * await getData(api.list, (res) => {
+ *   console.log('查询成功', res);
+ * });
+ * ```
  */
 export function createGetData(ctx: DataOperationsContext) {
   const { data, logger, handlers } = ctx;
@@ -80,7 +119,23 @@ export function createGetData(ctx: DataOperationsContext) {
 }
 
 /**
- * 删除数据操作
+ * 创建数据删除函数
+ *
+ * @description 创建用于删除数据的函数
+ * 支持单条删除和批量删除，会弹出确认框
+ *
+ * @param ctx - 数据操作上下文
+ * @param getData - 数据查询函数（删除后刷新列表）
+ * @returns delData 函数
+ *
+ * @example
+ * ```typescript
+ * const delData = createDelData(ctx, getData);
+ * // 单条删除
+ * await delData(api.delete, api.list, row);
+ * // 批量删除（使用 checkTableData）
+ * await delData(api.delete, api.list);
+ * ```
  */
 export function createDelData(
   ctx: DataOperationsContext,
@@ -201,7 +256,22 @@ export function createDelData(
 }
 
 /**
- * CRUD 操作（新增/更新）
+ * 创建 CRUD 操作函数
+ *
+ * @description 创建用于新增/更新数据的通用函数
+ * 会自动处理成功/失败提示
+ *
+ * @param ctx - 数据操作上下文
+ * @returns crudOperation 函数
+ *
+ * @example
+ * ```typescript
+ * const crudOperation = createCrudOperation(ctx);
+ * // 新增
+ * const success = await crudOperation('add', api.add, formData);
+ * // 更新
+ * const success = await crudOperation('update', api.update, formData);
+ * ```
  */
 export function createCrudOperation(ctx: DataOperationsContext) {
   const { logger, handlers } = ctx;
@@ -254,30 +324,71 @@ export function createCrudOperation(ctx: DataOperationsContext) {
 }
 
 /**
- * 选择变更事件处理
+ * 创建选择变更事件处理函数
+ *
+ * @description 处理表格行选择变化，更新 checkTableData
+ *
+ * @param data - 页面状态数据
+ * @returns selectChangeEvent 函数
+ *
+ * @example
+ * ```typescript
+ * const selectChangeEvent = createSelectChangeEvent(data);
+ * // 绑定到表格的 checkbox-change 事件
+ * // @checkbox-change="selectChangeEvent"
+ * ```
  */
 export function createSelectChangeEvent(data: pageDataType) {
+  /**
+   * 选择变更事件处理
+   * @param selection - 当前选中的行数据数组
+   */
   return function selectChangeEvent(selection: any[]) {
     data.checkTableData = selection;
   };
 }
 
 /**
- * 重置搜索参数
+ * 创建搜索参数重置函数
+ *
+ * @description 重置搜索参数为空值，保留分页参数
+ *
+ * @param data - 页面状态数据
+ * @returns resetSearchParams 函数
+ *
+ * @example
+ * ```typescript
+ * const resetSearchParams = createResetSearchParams(data);
+ * // 重置所有搜索参数（保留分页）
+ * resetSearchParams();
+ * // 重置时排除某些字段
+ * resetSearchParams(['pageNum', 'pageSize', 'status']);
+ * ```
  */
 export function createResetSearchParams(data: pageDataType) {
+  /**
+   * 重置搜索参数
+   * @param excludeKeys - 不重置的字段列表，默认保留分页参数
+   */
   return function resetSearchParams(
     excludeKeys: string[] = ["pageNum", "pageSize"]
   ) {
     if (!data.params) return;
 
+    // 创建参数副本
     const resetParams: Record<string, any> = { ...data.params };
+
+    // 将非排除字段重置为空字符串
     Object.keys(resetParams).forEach((key) => {
       if (!excludeKeys.includes(key)) {
         resetParams[key] = "";
       }
     });
+
+    // 应用重置后的参数
     Object.assign(data.params, resetParams);
+
+    // 重置页码为第一页
     data.params.pageNum = 1;
   };
 }

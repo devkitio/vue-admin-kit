@@ -17,11 +17,35 @@ import { createOperateButton } from "./useOperateButton";
 import type { pageDataType, OperateColumn } from "../types";
 
 /**
- * 表格内部操作按钮渲染组合
- * - 负责过滤权限、控制显示、超出数量折叠为"更多"下拉
- * - 通过 createOperateButton 生成单个操作按钮节点
+ * 表格操作按钮渲染 Hook
  *
- * @param formItemSize 表单项尺寸（影响按钮样式）
+ * @description 提供表格操作列的按钮渲染逻辑，包括：
+ * - 权限过滤：根据 hasPermi 配置过滤无权限的按钮
+ * - 显示控制：根据 show 配置动态控制按钮显示
+ * - 折叠处理：超过 3 个按钮时，前 2 个直接显示，其余折叠到"更多"下拉菜单
+ * - 分隔符：按钮之间自动添加竖线分隔符
+ *
+ * @param formItemSize - 表单项尺寸，影响按钮样式（'small' | 'default' | 'large' | ''）
+ * @returns 返回 renderOperateButtons 渲染函数
+ *
+ * @example
+ * ```ts
+ * const { renderOperateButtons } = useOperateButtons('small');
+ *
+ * // 在表格操作列中使用
+ * const operateColumn = {
+ *   field: 'option',
+ *   title: '操作',
+ *   slots: {
+ *     default: ({ row }) => renderOperateButtons(
+ *       operateColumns,
+ *       pageData,
+ *       checkPermission,
+ *       row
+ *     )
+ *   }
+ * };
+ * ```
  */
 export function useOperateButtons(
   formItemSize: "small" | "default" | "large" | ""

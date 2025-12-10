@@ -13,8 +13,31 @@ import type { DictDataOption } from "@/shared/types/dict";
 import { useDictStore } from "@/shared/hooks/useDictStore";
 
 /**
- * 字典列增强：字典渲染与筛选，随加载同步
- * @param pageData 页面数据（读 tableOptions.columns 或 columnsConfig）
+ * 字典列增强 Hook
+ *
+ * @description 自动处理表格中配置了 dictType 或 filtersDictType 的列：
+ * - 为字典列自动注入 DictHelper 渲染器，将字典值转换为标签显示
+ * - 为筛选列自动生成筛选选项，支持表头筛选功能
+ * - 响应式监听字典数据变化，自动更新渲染
+ *
+ * @param pageData - 页面数据对象，包含 tableOptions.columns 或 columnsConfig
+ * @returns 返回处理后的列配置
+ *
+ * @example
+ * ```ts
+ * // 在 Table 组件中使用
+ * const { processedColumns } = useDictColumns(pageData);
+ *
+ * // 列配置示例
+ * const columns = [
+ *   {
+ *     field: 'status',
+ *     title: '状态',
+ *     dictType: 'sys_normal_disable', // 自动渲染为字典标签
+ *     filtersDictType: 'sys_normal_disable' // 自动生成筛选选项
+ *   }
+ * ];
+ * ```
  */
 export function useDictColumns(pageData: pageDataType) {
   // 渲染器缓存

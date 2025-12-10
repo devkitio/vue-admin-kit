@@ -1,9 +1,24 @@
-/*
- * @Date: 2025-11-25 15:15:09
- * @LastEditTime: 2025-11-26
- * @FilePath: /ruoyi/PageTemplate/src/PageTemplate/hooks/useState/core.ts
- * @Description: useState 核心入口 - 组装各模块
+/**
+ * @file useState 核心入口
+ * @description 页面状态管理 Hook 的核心实现
+ *
+ * 本模块负责：
+ * 1. 创建页面状态对象
+ * 2. 创建数据操作函数（getData、delData 等）
+ * 3. 通过 provide 注入状态到子组件
+ * 4. 自动集成 CRUD 操作
+ *
+ * @example
+ * import { useState } from 'vue-admin-kit';
+ *
+ * const { data, getData, delData } = useState({
+ *   api: { list, add, edit, delete },
+ *   searchConfig: [...],
+ *   formConfig: [...],
+ *   columnsConfig: [...]
+ * });
  */
+
 import { provide } from "vue";
 import { mergeOperations } from "./configHelpers";
 import { resolveLogger } from "./logger";
@@ -25,22 +40,65 @@ import type {
 } from "./types";
 
 /**
- * useState - 页面状态管理 Hook
+ * 页面状态管理 Hook
  *
- * @description 提供完整的 CRUD 页面状态管理，包括：
- * - 分页查询
- * - 数据删除（单条/批量）
- * - 新增/更新操作
- * - 选择状态管理
- * - 搜索参数重置
+ * @description 提供完整的 CRUD 页面状态管理，是 PageTemplate 组件的核心 Hook
+ *
+ * 功能包括：
+ * - 分页查询（getData）
+ * - 数据删除（delData，支持单条/批量）
+ * - CRUD 操作封装（crudOperation）
+ * - 选择状态管理（selectChangeEvent）
+ * - 搜索参数重置（resetSearchParams）
+ * - 自动集成操作按钮（autoIntegrateOperations）
+ *
+ * @template TSearch - 搜索配置类型
+ * @template TForm - 表单配置类型
+ * @template TColumns - 列配置类型
+ *
+ * @param options - 配置选项
+ * @param options.params - 初始查询参数
+ * @param options.tableOptions - 表格配置
+ * @param options.searchConfig - 搜索配置
+ * @param options.formConfig - 表单配置
+ * @param options.columnsConfig - 列配置
+ * @param options.provideName - provide 注入名称，默认 'pageData'
+ * @param options.requestHandlers - 请求处理器
+ * @param options.logger - 自定义日志器
+ *
+ * @returns 包含状态和操作函数的对象
  *
  * @example
- * ```ts
+ * ```typescript
+ * // 基础用法
  * const { data, getData, delData } = useState({
- *   searchConfig: [...],
- *   formConfig: [...],
- *   columnsConfig: [...],
+ *   api: {
+ *     list: getListApi,
+ *     add: addApi,
+ *     edit: editApi,
+ *     delete: deleteApi,
+ *     detail: detailApi
+ *   },
+ *   searchConfig: defineSearchConfig([
+ *     { type: 'input', prop: 'name', label: '名称' }
+ *   ]),
+ *   formConfig: defineFormConfig([
+ *     { type: 'input', prop: 'name', label: '名称', required: true }
+ *   ]),
+ *   columnsConfig: defineColumnsConfig([
+ *     { field: 'name', title: '名称' }
+ *   ]),
+ *   tableOptions: {
+ *     operateColumns: [...],
+ *     tableOperationConfig: [...]
+ *   }
  * });
+ *
+ * // 手动刷新数据
+ * getData(api.list);
+ *
+ * // 删除数据
+ * delData([id1, id2], api.delete);
  * ```
  */
 export function useState<

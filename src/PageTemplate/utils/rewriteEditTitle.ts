@@ -5,9 +5,16 @@
  * @Description: 编辑标题重写工具方法
  */
 
-// 占位匹配：全角【】或半角[]，全局替换
+/**
+ * 占位符匹配正则
+ * @description 匹配全角【】或半角[]包裹的占位符
+ * @internal
+ */
 const PLACEHOLDER_RE = /【([^】]+)】|\[([^\]]+)\]/g;
 
+/**
+ * 标题重写选项
+ */
 export interface RewriteOptions {
   // 缺值时的兜底：字符串或函数；默认保留原占位不变
   fallback?:
@@ -57,6 +64,35 @@ function toDisplay(
   return String(v);
 }
 
+/**
+ * 重写编辑标题
+ *
+ * @description 将标题中的占位符替换为行数据中的实际值。
+ * 支持全角【】和半角[]两种占位符格式
+ *
+ * @param editTitle - 原始标题，包含占位符
+ * @param row - 行数据对象，用于提取占位符对应的值
+ * @param opts - 可选的重写选项
+ * @returns 替换后的标题字符串
+ *
+ * @example
+ * ```ts
+ * // 基本用法
+ * rewriteEditTitle('编辑【name】', { name: '张三' });
+ * // 返回: '编辑【张三】'
+ *
+ * // 支持点路径
+ * rewriteEditTitle('编辑[user.name]', { user: { name: '李四' } });
+ * // 返回: '编辑[李四]'
+ *
+ * // 自定义格式化
+ * rewriteEditTitle('编辑【createTime】', { createTime: 1234567890 }, {
+ *   formatters: {
+ *     createTime: (v) => dayjs(v).format('YYYY-MM-DD')
+ *   }
+ * });
+ * ```
+ */
 export function rewriteEditTitle(
   editTitle: string | null | undefined,
   row: Record<string, unknown>,

@@ -1,8 +1,8 @@
 {
-  "name": "@devkitio/admin-kit",
+  "name": "vue-admin-kit",
   "version": "0.0.1",
   "description": "企业级 Vue3 后台管理系统组件工具套件",
-  "author": "devkitio",
+  "author": "",
   "license": "MIT",
   "keywords": [
     "vue",
@@ -20,51 +20,18 @@
   "exports": {
     ".": {
       "types": "./dist/types/index.d.ts",
-      "development": "./src/index.ts",
       "import": "./dist/page-template.es.js",
       "require": "./dist/page-template.umd.js"
-    },
-    "./lazy": {
-      "types": "./dist/types/lazy.d.ts",
-      "import": "./src/lazy.ts",
-      "require": "./src/lazy.ts"
-    },
-    "./page-template": {
-      "types": "./dist/types/PageTemplate/index.d.ts",
-      "import": "./src/PageTemplate/index.ts",
-      "require": "./src/PageTemplate/index.ts"
-    },
-    "./table": {
-      "types": "./dist/types/Table/index.d.ts",
-      "import": "./src/Table/index.ts",
-      "require": "./src/Table/index.ts"
-    },
-    "./config": {
-      "types": "./dist/types/PageTemplate/config.d.ts",
-      "import": "./src/PageTemplate/config.ts",
-      "require": "./src/PageTemplate/config.ts"
     },
     "./style.css": "./dist/admin-kit.css"
   },
   "files": [
     "dist",
-    "src",
-    "README.md",
-    "LICENSE"
+    "README.md"
   ],
   "sideEffects": [
-    "*.css",
-    "*.scss",
-    "*.vue"
+    "*.css"
   ],
-  "repository": {
-    "type": "git",
-    "url": "https://github.com/devkitio/admin-kit.git"
-  },
-  "bugs": {
-    "url": "https://github.com/devkitio/admin-kit/issues"
-  },
-  "homepage": "https://github.com/devkitio/admin-kit#readme",
   "publishConfig": {
     "access": "public"
   },

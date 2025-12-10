@@ -548,6 +548,105 @@ registerFormConfig("phone", {
 const formConfig = [formCol("phone", { prop: "mobile", label: "手机号" })];
 ```
 
+### 表格操作配置工具
+
+```typescript
+import {
+  defineTableOperations,
+  defineOperateColumns,
+  showWhen,
+  showWhenIn,
+} from "@devkitio/admin-kit";
+
+// 定义工具栏按钮（带类型提示）
+const toolbarConfig = defineTableOperations([
+  {
+    type: "primary",
+    title: "新增",
+    icon: "Plus",
+    onClick: () => pageTemplateRef.value?.handleAdd(),
+    show: showWhen("status", "1"), // 简化的显示条件
+    fixed: "left",
+  },
+  {
+    type: "primary",
+    title: "导出",
+    icon: "Download",
+    fixed: "right",
+    onClick: (data) => exportFn(data.params),
+  },
+]);
+
+// 定义行操作按钮（带类型提示）
+const operateConfig = defineOperateColumns([
+  {
+    type: "info",
+    title: "详情",
+    link: true,
+    onClick: (row) => router.push(`/detail/${row.id}`),
+  },
+  {
+    type: "primary",
+    title: "编辑",
+    link: true,
+    onClick: (row) => pageTemplateRef.value?.handleEdit(row),
+    show: showWhen("status", "1"),
+  },
+]);
+
+// 组合显示条件
+import { showAll, showAny } from "@devkitio/admin-kit";
+
+// AND 条件：状态为1且类型为admin
+const showForActiveAdmin = showAll(
+  showWhen("status", "1"),
+  showWhen("type", "admin")
+);
+
+// OR 条件：状态为1或2
+const showForActiveOrPending = showWhenIn("status", ["1", "2"]);
+```
+
+### 确认操作工具
+
+```typescript
+import {
+  useConfirmAction,
+  confirmAction,
+  createStatusToggle,
+} from "@devkitio/admin-kit";
+
+// Hook 形式
+const { confirmAction } = useConfirmAction();
+
+// 基础用法
+await confirmAction("确定删除吗？", async () => {
+  await deleteApi(id);
+});
+
+// 自定义成功消息
+await confirmAction("确定提交吗？", submitFn, "提交成功");
+
+// 带回调判断
+const success = await confirmAction("确定吗？", actionFn);
+if (success) {
+  refreshList();
+}
+
+// 直接函数调用（不需要 hook）
+import { confirmAction } from "@devkitio/admin-kit";
+await confirmAction("确定删除吗？", deleteFn);
+
+// 创建状态切换函数（上架/下架场景）
+const toggleStatus = createStatusToggle(updateStatusApi, getData);
+
+// 在操作列中使用
+{
+  title: '下架',
+  onClick: (row) => toggleStatus(row.id, '0', '确定下架该商品吗？')
+}
+```
+
 ## 响应式尺寸
 
 ```typescript

@@ -88,6 +88,24 @@ export {
   clearSearchConfigs,
 } from "./PageTemplate/utils/configOptions/searchConfigOption";
 
+// 导出操作辅助工具
+export {
+  useConfirmAction,
+  confirmAction,
+  createStatusToggle,
+} from "./shared/utils/actionHelpers";
+export type { ConfirmOptions } from "./shared/utils/actionHelpers";
+
+// 导出配置定义辅助函数
+export {
+  defineTableOperations,
+  defineOperateColumns,
+  showWhen,
+  showWhenIn,
+  showAll,
+  showAny,
+} from "./shared/utils/defineHelpers";
+
 // 导出字典管理
 export {
   DictManager,

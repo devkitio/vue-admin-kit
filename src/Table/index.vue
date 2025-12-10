@@ -1,6 +1,6 @@
 <!--
  * @Date: 2025-10-23 13:25:30
- * @LastEditTime: 2025-12-09 17:24:59
+ * @LastEditTime: 2025-12-09 17:31:17
  * @FilePath: /ruoyi/PageTemplate/src/Table/index.vue
  * @Description: 表格组件
 -->
@@ -41,10 +41,12 @@
     <template #pager>
       <div pt-6 flex justify-end>
         <el-pagination
-          :current-page="pageData.params.pageNum"
-          :page-size="pageData.params.pageSize"
-          :page-sizes="pageData.paginationConfig.pageSizes"
-          :size="pageData.paginationConfig.size"
+          :current-page="pageData.params?.pageNum"
+          :page-size="pageData.params?.pageSize"
+          :page-sizes="
+            pageData.paginationConfig?.pageSizes ?? [10, 15, 20, 30, 50, 100]
+          "
+          :size="pageData.paginationConfig?.size ?? 'default'"
           background
           layout="total, sizes, prev, pager, next, jumper"
           :total="pageData.total"

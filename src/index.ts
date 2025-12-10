@@ -44,6 +44,37 @@ export {
 } from "./PageTemplate/hooks/useState";
 export { useAppStore } from "@/store/modules/app";
 
+// 导出列配置工具
+export {
+  col,
+  getColumnConfig,
+  withUnit,
+  baseColumnConfigs,
+  registerColumnConfig,
+  registerColumnConfigs,
+  clearColumnConfigs,
+} from "./PageTemplate/utils/configOptions/columnsConfigOption";
+
+// 导出表单配置工具
+export {
+  formCol,
+  getFormConfig,
+  baseFormConfigs,
+  registerFormConfig,
+  registerFormConfigs,
+  clearFormConfigs,
+} from "./PageTemplate/utils/configOptions/formConfigOption";
+
+// 导出搜索配置工具
+export {
+  searchCol,
+  getSearchConfig,
+  baseSearchConfigs,
+  registerSearchConfig,
+  registerSearchConfigs,
+  clearSearchConfigs,
+} from "./PageTemplate/utils/configOptions/searchConfigOption";
+
 // 导出字典管理
 export {
   DictManager,

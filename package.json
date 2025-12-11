@@ -1,19 +1,26 @@
 {
   "name": "vue-admin-kit",
   "version": "0.0.1",
-  "description": "企业级 Vue3 后台管理系统组件工具套件",
-  "author": "",
+  "description": "企业级 Vue3 后台管理系统组件工具套件，基于 Element Plus 和 VXE-Table，提供开箱即用的 CRUD 页面模板",
+  "author": "devkitio",
   "license": "MIT",
   "keywords": [
     "vue",
     "vue3",
-    "component",
-    "page-template",
-    "table",
     "admin",
+    "crud",
+    "table",
+    "form",
+    "component",
     "element-plus",
-    "vxe-table"
+    "vxe-table",
+    "typescript",
+    "dict",
+    "permission"
   ],
+  "engines": {
+    "node": ">=18.0.0"
+  },
   "main": "./dist/vue-admin-kit.umd.js",
   "module": "./dist/vue-admin-kit.es.js",
   "types": "./dist/types/index.d.ts",
@@ -60,6 +67,17 @@
     "element-plus": "^2.0.0",
     "vue": "^3.4.0",
     "vxe-table": "^4.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@wangeditor/editor": {
+      "optional": true
+    },
+    "@wangeditor/editor-for-vue": {
+      "optional": true
+    },
+    "dompurify": {
+      "optional": true
+    }
   },
   "devDependencies": {
     "@element-plus/icons-vue": "^2.3.2",

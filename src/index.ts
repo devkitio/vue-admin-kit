@@ -123,6 +123,9 @@ export {
   isNotEmpty,
 } from "./shared/utils/validate";
 
+// 导出文件选择工具
+export { handleFileChangeExcel } from "./shared/utils/fileSelection";
+
 // 导出权限指令
 export {
   vHasPermi,

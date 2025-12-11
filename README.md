@@ -318,16 +318,51 @@ const api = defineApiConfig({
 ### 使用字典
 
 ```typescript
-import { useDict, useDictLabel, getDictLabel } from "vue-admin-kit";
+import {
+  useDict,
+  useDictReactive,
+  useDictLabel,
+  useDictOptions,
+  useDictTagType,
+  getDictLabel,
+  getDictLabels,
+  preloadDicts,
+  clearDictCache,
+  isDictLoaded,
+  areDictsLoaded,
+} from "vue-admin-kit";
 
 // 响应式获取字典数据
 const { dictData, loaded } = useDict("sys_status");
 
+// 响应式字典（返回 ref）
+const statusDict = useDictReactive("sys_status");
+
 // 获取字典标签
 const statusLabel = useDictLabel("sys_status", "1");
 
+// 获取字典选项列表（用于 Select 组件）
+const statusOptions = useDictOptions("sys_status");
+
+// 获取字典标签类型（用于 Tag 组件）
+const tagType = useDictTagType("sys_status", "1"); // 'success' | 'warning' | 'danger' 等
+
 // 同步获取（需确保已加载）
 const label = getDictLabel("sys_status", "1");
+
+// 批量获取标签
+const labels = getDictLabels("sys_status", ["1", "2"]); // ['启用', '禁用']
+
+// 预加载字典
+await preloadDicts(["sys_status", "sys_yes_no", "sys_user_sex"]);
+
+// 清除字典缓存
+clearDictCache("sys_status"); // 清除单个
+clearDictCache(); // 清除全部
+
+// 检查字典是否已加载
+const loaded = isDictLoaded("sys_status");
+const allLoaded = areDictsLoaded(["sys_status", "sys_yes_no"]);
 ```
 
 ### 自定义字典适配器
@@ -1089,6 +1124,117 @@ editDialog.openDialog("编辑用户");
 detailDialog.closeDialog();
 ```
 
+## DictTag 组件
+
+字典标签渲染组件，根据字典选项自动渲染对应的标签或文本。
+
+```vue
+<script setup lang="ts">
+import { DictTag, useDictOptions } from "vue-admin-kit";
+
+// 获取字典选项
+const statusOptions = useDictOptions("sys_status");
+</script>
+
+<template>
+  <!-- 基础用法 -->
+  <DictTag :options="statusOptions" :value="row.status" />
+
+  <!-- 多值（数组） -->
+  <DictTag :options="typeOptions" :value="['1', '2', '3']" />
+
+  <!-- 多值（逗号分隔字符串） -->
+  <DictTag :options="typeOptions" :value="'1,2,3'" separator="," />
+
+  <!-- 不显示未匹配的值 -->
+  <DictTag :options="statusOptions" :value="row.status" :showValue="false" />
+</template>
+```
+
+### Props
+
+| 属性        | 类型                        | 默认值 | 说明                 |
+| ----------- | --------------------------- | ------ | -------------------- |
+| `options`   | `DictDataOption[]`          | -      | 字典选项数组         |
+| `value`     | `string \| number \| Array` | -      | 当前值               |
+| `showValue` | `boolean`                   | `true` | 未匹配时是否显示原值 |
+| `separator` | `string`                    | `,`    | 多值字符串的分隔符   |
+
+## 子组件导出
+
+除了 PageTemplate 和 Table 主组件外，还导出以下子组件：
+
+```typescript
+import {
+  // 弹窗组件
+  FormDialog, // 表单弹窗
+  DetailDialog, // 详情弹窗
+  Drawer, // 抽屉组件
+  FileListDialog, // 文件列表弹窗
+
+  // 搜索组件
+  SearchForm, // 搜索表单
+
+  // 表单控件
+  Input, // 输入框
+  Textarea, // 多行输入
+  Number, // 数字输入
+  Select, // 下拉选择
+  SelectChange, // 搜索选择
+  Radio, // 单选
+  Date, // 日期选择
+  Time, // 时间选择
+  Upload, // 文件上传
+  UploadCard, // 卡片上传
+  WangeEitor, // 富文本编辑器
+  Line, // 分割线
+  InputGroup, // 输入组
+  AddableInputGroup, // 可增删输入组
+  SafeHtml, // 安全 HTML 渲染
+
+  // 辅助组件
+  DictHelper, // 字典辅助组件
+  DictTag, // 字典标签组件
+} from "vue-admin-kit";
+```
+
+## 文件工具
+
+### 文件下载
+
+```typescript
+import { downloadFile } from "vue-admin-kit";
+
+// 下载模板
+await downloadFile(api.downloadTemplate, "导入模板");
+// 下载文件名：导入模板_2025-12-10_14-30.xlsx
+
+// 带参数的下载
+await downloadFile(() => api.exportUsers({ status: "1" }), "用户列表", "xlsx");
+
+// 下载 PDF
+await downloadFile(() => api.downloadContract(id), "合同文件", "pdf");
+
+// 下载 ZIP
+await downloadFile(() => api.downloadBatch(ids), "批量下载", "zip");
+```
+
+### Excel 文件选择
+
+```typescript
+import { handleFileChangeExcel } from "vue-admin-kit";
+
+// 打开文件选择对话框，选择 Excel 文件
+const file = await handleFileChangeExcel();
+
+if (file) {
+  // 处理文件
+  const formData = new FormData();
+  formData.append("file", file);
+  await importApi(formData);
+}
+```
+
 ## 权限指令
 
 提供 `v-hasPermi` 和 `v-hasRole` 指令，用于控制元素的显示/隐藏。
@@ -1154,6 +1300,70 @@ if (hasPermission(["system:user:add"])) {
 if (hasRole(["admin"])) {
   // 是管理员
 }
+```
+
+## 表格高度事件
+
+用于在表格高度变化时触发更新。
+
+```typescript
+import { useTableHeightEmitter } from "vue-admin-kit";
+
+// 在组件中使用
+const emit = defineEmits(["setTableHeight"]);
+const { emitSetTableHeight } = useTableHeightEmitter(emit);
+
+// 手动触发高度更新
+emitSetTableHeight();
+
+// 自动触发：当 appStore.tableHeight 变化时会自动触发
+```
+
+## 类型导出
+
+```typescript
+import type {
+  // 配置类型
+  SearchConfigItem,
+  FormConfigItem,
+  FormDialogConfigItem,
+  ColumnConfigItem,
+  PermissionConfig,
+  ConfigOptions,
+
+  // 组件类型
+  SelectComponentDictType,
+  SelectType,
+  RadioComponentDictType,
+  UploadComponent,
+  SelectChange as SelectChangeConfig,
+  BaseConfigItem,
+
+  // 表格类型
+  TableColumn,
+  OperateColumn,
+  TableOptions,
+  VxeGridType,
+  pageDataType,
+
+  // 配置类型
+  PageTemplateConfig,
+  PageTemplateExposed,
+
+  // 字典类型
+  DictAdapterConfig,
+  DictDataOption,
+
+  // 权限类型
+  PermissionGetter,
+  RoleGetter,
+  PermissionDirectiveConfig,
+
+  // Hook 类型
+  UseDialogOptions,
+  UseDialogReturn,
+  ConfirmOptions,
+} from "vue-admin-kit";
 ```
 
 ## License

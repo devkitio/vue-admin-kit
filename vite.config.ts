@@ -1,6 +1,6 @@
 /*
  * @Date: 2025-11-07 09:29:39
- * @LastEditTime: 2025-12-11 09:35:43
+ * @LastEditTime: 2025-12-11 09:54:51
  * @FilePath: /ruoyi/PageTemplate/vite.config.ts
  * @Description:
  */
@@ -48,6 +48,7 @@ export default defineConfig({
         "element-plus",
         /^element-plus\/.*/, // 匹配所有 element-plus 子路径
         "vxe-table",
+        /^vxe-table\/.*/, // 匹配所有 vxe-table 子路径
         "@vueuse/core",
         "dayjs",
         "dompurify",

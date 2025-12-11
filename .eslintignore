@@ -1,8 +1,0 @@
-dist/
-node_modules/
-coverage/
-docs/
-examples/
-tests/
-scripts/
-**/*.d.ts

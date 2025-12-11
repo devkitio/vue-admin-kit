@@ -14,16 +14,16 @@
     "element-plus",
     "vxe-table"
   ],
-  "main": "./dist/page-template.umd.js",
-  "module": "./dist/page-template.es.js",
+  "main": "./dist/vue-admin-kit.umd.js",
+  "module": "./dist/vue-admin-kit.es.js",
   "types": "./dist/types/index.d.ts",
   "exports": {
     ".": {
       "types": "./dist/types/index.d.ts",
-      "import": "./dist/page-template.es.js",
-      "require": "./dist/page-template.umd.js"
+      "import": "./dist/vue-admin-kit.es.js",
+      "require": "./dist/vue-admin-kit.umd.js"
     },
-    "./style.css": "./dist/admin-kit.css"
+    "./style.css": "./dist/vue-admin-kit.css"
   },
   "files": [
     "dist",

@@ -37,8 +37,8 @@ export default defineConfig({
   build: {
     lib: {
       entry: resolve(__dirname, "src/index.ts"),
-      name: "PageTemplate",
-      fileName: (format) => `page-template.${format}.js`,
+      name: "VueAdminKit",
+      fileName: (format) => `vue-admin-kit.${format}.js`,
       formats: ["es", "umd"],
     },
     rollupOptions: {
@@ -71,9 +71,9 @@ export default defineConfig({
         // 使用命名导出，避免 default 导出警告
         exports: "named",
         // CSS 文件名
-        assetFileNames: "admin-kit.[ext]",
+        assetFileNames: "vue-admin-kit.[ext]",
         // 为每个外部模块添加注释
-        banner: "/* @devkitio/admin-kit | MIT License */",
+        banner: "/* vue-admin-kit | MIT License */",
       },
     },
     // 输出目录

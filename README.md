@@ -510,42 +510,250 @@ interface PageTemplateExposed {
 
 ## 配置工具函数
 
-### 列配置工具
+配置工具采用"注册-使用"模式，在项目启动时统一注册配置，页面中按名称获取。
+
+### 项目初始化配置
 
 ```typescript
-import {
-  col,
-  getColumnConfig,
-  registerColumnConfig,
-  withUnit,
-} from "vue-admin-kit";
+// src/config/columnConfigs/index.ts
+import { setupColumnConfigs } from "./columns";
+import { setupFormConfigs } from "./forms";
+import { setupSearchConfigs } from "./search";
 
-// 注册通用列配置
-registerColumnConfig("money", {
-  align: "right",
-  formatter: ({ cellValue }) => withUnit(cellValue, "元"),
-});
+export function setupAllConfigs() {
+  setupColumnConfigs();
+  setupFormConfigs();
+  setupSearchConfigs();
+}
 
-// 使用
-const columns = [
-  col("money", { field: "price", title: "价格" }),
-  getColumnConfig("money", { field: "amount", title: "金额" }),
-];
+// 在 pageTemplate 配置中调用
+setupPageTemplate({ ... });
+setupAllConfigs();
+```
+
+### 列配置工具
+
+#### 注册列配置
+
+```typescript
+// src/config/columnConfigs/columns.ts
+import { col, withUnit, registerColumnConfigs } from "vue-admin-kit";
+
+export function setupColumnConfigs() {
+  registerColumnConfigs([
+    // 通用列
+    col("checkbox", { type: "checkbox", fixed: "left", width: 70, title: "" }),
+    col("序号", { type: "seq", minWidth: 100 }),
+    col("创建时间", { field: "createTime", sortable: true }),
+
+    // 业务列
+    col("客户名称", { field: "customerName", minWidth: 400 }),
+    col("供应商名称", { field: "supplierName", minWidth: 400 }),
+    col("供应商等级", {
+      field: "supplierGrade",
+      dictType: "supplier_grade",
+      displayType: "tag",
+    }),
+
+    // 金额列（带单位格式化）
+    col("价格", { field: "price", formatter: withUnit("元") }),
+    col("服务费", { field: "serviceFee", formatter: withUnit("元") }),
+  ]);
+}
+```
+
+#### 使用 getColumnConfig
+
+```typescript
+// 页面中使用
+import { defineColumnsConfig, getColumnConfig } from "vue-admin-kit";
+
+// 方式1：批量获取（推荐）
+const columnsConfig = defineColumnsConfig([
+  ...getColumnConfig([
+    "checkbox",
+    "序号",
+    "供应商名称",
+    "供应商等级",
+    ["价格", { minWidth: 120 }], // 覆盖部分属性
+  ]),
+]);
+
+// 方式2：单个获取
+const seqColumn = getColumnConfig("序号");
+const customColumn = getColumnConfig("序号", { minWidth: 80 }); // 带覆盖
 ```
 
 ### 表单配置工具
 
+#### 注册表单配置
+
 ```typescript
-import { formCol, registerFormConfig } from "vue-admin-kit";
+// src/config/columnConfigs/forms.ts
+import { formCol, registerFormConfigs } from "vue-admin-kit";
 
-// 注册通用表单配置
-registerFormConfig("phone", {
-  type: "input",
-  rules: [{ pattern: /^1[3-9]\d{9}$/, message: "请输入正确的手机号" }],
-});
+export function setupFormConfigs() {
+  registerFormConfigs([
+    // 基础字段
+    formCol("供应商名称", {
+      prop: "supplierName",
+      type: "input",
+      required: true,
+      span: 12,
+    }),
+    formCol("供应商等级", {
+      prop: "supplierGrade",
+      type: "select",
+      dictType: "supplier_grade",
+      required: true,
+      span: 12,
+    }),
 
-// 使用
-const formConfig = [formCol("phone", { prop: "mobile", label: "手机号" })];
+    // 带验证规则
+    formCol("手机号", {
+      prop: "phone",
+      type: "input",
+      span: 12,
+      rules: [
+        {
+          pattern: /^1[3-9]\d{9}$/,
+          message: "请输入正确的手机号",
+          trigger: "blur",
+        },
+      ],
+    }),
+    formCol("邮箱", {
+      prop: "email",
+      type: "input",
+      span: 12,
+      rules: [{ type: "email", message: "请输入正确的邮箱", trigger: "blur" }],
+    }),
+
+    // 复杂配置（使用数组形式）
+    [
+      "供应商附件上传",
+      {
+        type: "uploadCard",
+        prop: "ossIdList",
+        uploadConfigList: [
+          {
+            label: "保险条款",
+            required: true,
+            accept: ".docx",
+            bizType: "INSURANCE_CLAUSES",
+          },
+          {
+            label: "合作协议",
+            required: true,
+            accept: ".pdf",
+            bizType: "INSURANCE_CONTRACT",
+          },
+        ],
+      },
+    ],
+  ]);
+}
+```
+
+#### 使用 getFormConfig
+
+```typescript
+// 页面中使用
+import { defineFormConfig, getFormConfig } from "vue-admin-kit";
+
+// 方式1：批量获取（推荐）
+const formConfig = defineFormConfig([
+  ...getFormConfig([
+    "供应商名称",
+    "供应商等级",
+    "手机号",
+    ["邮箱", { required: true }], // 覆盖为必填
+    "供应商附件上传",
+  ]),
+]);
+
+// 方式2：单个获取
+const nameConfig = getFormConfig("供应商名称");
+const customConfig = getFormConfig("供应商名称", { span: 24 }); // 带覆盖
+```
+
+### 搜索配置工具
+
+#### 注册搜索配置
+
+```typescript
+// src/config/columnConfigs/search.ts
+import { searchCol, registerSearchConfigs } from "vue-admin-kit";
+
+export function setupSearchConfigs() {
+  registerSearchConfigs([
+    // 输入框搜索
+    searchCol("客户名称", { prop: "customerName", type: "input" }),
+
+    // 下拉选择搜索
+    searchCol("供应商等级搜索", {
+      prop: "supplierGrade",
+      type: "select",
+      dictType: "supplier_grade",
+    }),
+
+    // 远程搜索
+    searchCol("供应商名称搜索", {
+      prop: "supplierName",
+      type: "select",
+      dictType: "supplier_name_list",
+      filterable: true,
+      remote: true,
+      remoteParam: "name",
+    }),
+
+    // 带筛选的下拉
+    searchCol("保险专员搜索", {
+      prop: "insuranceCommissionerId",
+      type: "select",
+      dictType: "insurance_commissioner",
+      filterable: true,
+    }),
+  ]);
+}
+```
+
+#### 使用 getSearchConfig
+
+```typescript
+// 页面中使用
+import { defineSearchConfig, getSearchConfig } from "vue-admin-kit";
+
+// 方式1：批量获取（推荐）
+const searchConfig = defineSearchConfig([
+  ...getSearchConfig([
+    "供应商名称搜索",
+    "供应商简称搜索",
+    "保险专员搜索",
+    "供应商等级搜索",
+  ]),
+]);
+
+// 方式2：单个获取
+const nameSearch = getSearchConfig("供应商名称搜索");
+const customSearch = getSearchConfig("供应商名称搜索", { span: 12 }); // 带覆盖
+```
+
+### 配置覆盖语法
+
+三种配置工具都支持相同的覆盖语法：
+
+```typescript
+// 数组形式批量获取时，使用元组覆盖
+getColumnConfig([
+  "序号", // 直接使用
+  ["客户名称", { minWidth: 500 }], // 覆盖 minWidth
+  ["状态", { dictType: "other_status" }], // 覆盖 dictType
+]);
+
+// 单个获取时，第二个参数为覆盖配置
+getFormConfig("手机号", { required: true, span: 24 });
+getSearchConfig("客户名称", { placeholder: "请输入客户名称搜索" });
 ```
 
 ### 表格操作配置工具

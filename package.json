@@ -1,6 +1,6 @@
 {
   "name": "vue-admin-kit",
-  "version": "0.0.1",
+  "version": "1.0.0",
   "description": "企业级 Vue3 后台管理系统组件工具套件，基于 Element Plus 和 VXE-Table，提供开箱即用的 CRUD 页面模板",
   "author": "devkitio",
   "license": "MIT",
@@ -56,7 +56,10 @@
     "reinstall": "pnpm run clean && pnpm install",
     "prepublishOnly": "pnpm run build",
     "docs:types": "node scripts/generate-type-report.cjs",
-    "test": "node tests/unit/run.cjs"
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "test:legacy": "node tests/unit/run.cjs"
   },
   "peerDependencies": {
     "@element-plus/icons-vue": "^2.0.0",
@@ -102,6 +105,10 @@
     "eslint-plugin-vue": "^10.4.0",
     "sass-embedded": "^1.93.3",
     "terser": "^5.44.1",
+    "vitest": "^3.0.0",
+    "jsdom": "^26.0.0",
+    "@vue/test-utils": "^2.4.6",
+    "happy-dom": "^16.0.0",
     "tsc-alias": "^1.8.10",
     "typescript": "~5.7.3",
     "unocss": "^66.5.10",

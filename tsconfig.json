@@ -42,6 +42,7 @@
     "src/**/*.tsx",
     "src/**/*.vue",
     "examples/**/*.ts",
-    "examples/**/*.vue"
+    "examples/**/*.vue",
+    "tests/**/*.ts"
   ]
 }

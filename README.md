@@ -1,7 +1,7 @@
 <!--
  * @Date: 2025-11-25 15:31:18
- * @LastEditTime: 2025-12-10 14:16:12
- * @FilePath: /ruoyi/PageTemplate/README.md
+ * @LastEditTime: 2025-12-15 17:04:16
+ * @FilePath: /PageTemplate/README.md
  * @Description:
 -->
 
@@ -25,16 +25,49 @@ npm install vue-admin-kit
 pnpm add vue-admin-kit
 ```
 
-## 依赖要求
+## 版本选择
+
+vue-admin-kit 提供两个版本：
+
+### 精简版（推荐）
+
+适合已有 element-plus、vxe-table 等依赖的项目，体积更小。
+
+```typescript
+// main.ts
+import { setupPageTemplate } from "vue-admin-kit";
+import "vue-admin-kit/style.css";
+```
+
+需要安装以下 peerDependencies：
 
 ```json
 {
   "vue": "^3.4.0",
   "element-plus": "^2.0.0",
+  "vxe-pc-ui": "^4.0.0",
   "vxe-table": "^4.0.0",
+  "xe-utils": "^3.0.0",
   "@element-plus/icons-vue": "^2.0.0",
-  "@vueuse/core": "^10.0.0",
-  "dayjs": "^1.11.0"
+  "@vueuse/core": "^10.0.0"
+}
+```
+
+### 完整版
+
+内置所有依赖，适合快速开始或不想管理依赖的项目。
+
+```typescript
+// main.ts
+import { setupPageTemplate } from "vue-admin-kit/full";
+import "vue-admin-kit/style.full.css";
+```
+
+完整版只需要安装 `vue`：
+
+```json
+{
+  "vue": "^3.4.0"
 }
 ```
 
@@ -44,7 +77,11 @@ pnpm add vue-admin-kit
 
 ```typescript
 // main.ts
+// 精简版
 import "vue-admin-kit/style.css";
+
+// 或完整版
+import "vue-admin-kit/style.full.css";
 ```
 
 ### 2. 初始化配置
@@ -1365,6 +1402,24 @@ import type {
   ConfirmOptions,
 } from "vue-admin-kit";
 ```
+
+## 最近更新
+
+### v1.0.1 (2025-12-15)
+
+- **架构升级**：
+  - 支持双版本构建（Lite/Full），优化依赖管理，显著减小包体积。
+  - 项目结构重构，迁移至 ESLint Flat 配置。
+  - 集成 Vitest 单元测试框架与 GitLab CI 自动化流程。
+
+- **新特性**：
+  - **Hook 增强**：新增 `useDialog` 用于简化弹窗管理。
+  - **权限控制**：新增 `v-hasPermi` 和 `v-hasRole` 指令及编程式检查。
+  - **工具库**：新增 `validURL`、`isPathMatch` 等验证工具及操作辅助函数。
+
+- **文档优化**：
+  - 完善配置工具函数文档。
+  - 补充核心功能使用说明。
 
 ## License
 

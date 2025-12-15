@@ -1,4 +1,4 @@
-import { definePermissions } from "@/PageTemplate/hooks/useState";
+import { definePermissions } from "@/components/PageTemplate/hooks/useState";
 
 export default definePermissions({
   all: ["*:*:*"],

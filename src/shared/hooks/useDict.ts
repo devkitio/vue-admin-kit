@@ -34,7 +34,7 @@
 
 import { ref, readonly, watch, type Ref } from "vue";
 import { getDictManager } from "../utils/DictManager";
-import type { DictDataOption } from "../types/dict";
+import type { DictDataOption } from "@/types";
 
 // ============================================================
 // 基础 Hooks

@@ -22,7 +22,17 @@
 // ============================================================
 // 类型导出
 // ============================================================
-export type * from "./types/dict";
+export type {
+  DictLoadOptions,
+  DictLoadResult,
+  DictDataOption,
+  DictStoreState,
+  DictStoreStats,
+  DictConfig,
+  DictAdapterConfig,
+  DictApiMap,
+  DictTypeConstants,
+} from "@/types";
 
 // ============================================================
 // 字典核心 - DictManager（单例，所有字典操作的核心）

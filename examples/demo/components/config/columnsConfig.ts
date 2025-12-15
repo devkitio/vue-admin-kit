@@ -1,4 +1,4 @@
-import { defineColumnsConfig } from "@/PageTemplate/hooks/useState";
+import { defineColumnsConfig } from "@/components/PageTemplate/hooks/useState";
 
 export default defineColumnsConfig([
   { type: "checkbox", width: 48 },

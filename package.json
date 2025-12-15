@@ -32,6 +32,9 @@
       "import": "./dist/vue-admin-kit.es.js",
       "require": "./dist/vue-admin-kit.umd.js"
     },
+    "./types": {
+      "types": "./dist/types/types/index.d.ts"
+    },
     "./style.css": "./dist/vue-admin-kit.css"
   },
   "files": [
@@ -47,6 +50,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build && vue-tsc --project tsconfig.build.json && tsc-alias -p tsconfig.build.json",
+    "build:watch": "vite build --watch",
     "build:code": "vite build",
     "build:types": "vue-tsc --project tsconfig.build.json && tsc-alias -p tsconfig.build.json",
     "preview": "vite preview",
@@ -69,8 +73,7 @@
     "dayjs": "^1.11.0",
     "dompurify": "^3.0.0",
     "element-plus": "^2.0.0",
-    "vue": "^3.4.0",
-    "vxe-table": "^4.0.0"
+    "vue": "^3.4.0"
   },
   "peerDependenciesMeta": {
     "@wangeditor/editor": {
@@ -88,12 +91,12 @@
     "@eslint/js": "^9.34.0",
     "@types/dompurify": "^3.0.0",
     "@types/node": "^22.13.4",
-    "typescript-eslint": "^8.41.0",
     "@unocss/preset-attributify": "^66.5.10",
     "@unocss/preset-icons": "^66.5.10",
     "@unocss/preset-uno": "^66.5.10",
     "@vitejs/plugin-vue": "^6.0.1",
     "@vitejs/plugin-vue-jsx": "^5.1.1",
+    "@vue/test-utils": "^2.4.6",
     "@vueuse/core": "^12.7.0",
     "@wangeditor/editor": "^5.1.23",
     "@wangeditor/editor-for-vue": "^5.1.12",
@@ -103,18 +106,22 @@
     "eslint": "^9.34.0",
     "eslint-config-prettier": "^10.1.0",
     "eslint-plugin-vue": "^10.4.0",
+    "happy-dom": "^16.0.0",
+    "jsdom": "^26.0.0",
     "sass-embedded": "^1.93.3",
     "terser": "^5.44.1",
-    "vitest": "^3.0.0",
-    "jsdom": "^26.0.0",
-    "@vue/test-utils": "^2.4.6",
-    "happy-dom": "^16.0.0",
     "tsc-alias": "^1.8.10",
     "typescript": "~5.7.3",
+    "typescript-eslint": "^8.41.0",
     "unocss": "^66.5.10",
     "vite": "^6.3.0",
+    "vite-plugin-lazy-import": "^1.0.7",
+    "vitest": "^3.0.0",
     "vue": "^3.5.13",
+    "vue-eslint-parser": "^10.0.0",
     "vue-tsc": "^2.2.2",
-    "vxe-table": "^4.10.0"
+    "vxe-pc-ui": "^4.11.1",
+    "vxe-table": "^4.17.28",
+    "xe-utils": "^3.8.0"
   }
 }

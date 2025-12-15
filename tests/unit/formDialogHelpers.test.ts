@@ -4,8 +4,8 @@ import {
   formatWidth,
   getPlaceholder,
   createComponentBindings,
-} from "@/PageTemplate/utils/formDialogHelpers";
-import type { FormDialogConfigItem } from "@/PageTemplate/types";
+} from "@/components/PageTemplate/utils/formDialogHelpers";
+import type { FormDialogConfigItem } from "@/types";
 
 describe("formDialogHelpers", () => {
   describe("formatWidth", () => {

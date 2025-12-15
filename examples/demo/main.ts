@@ -5,8 +5,8 @@ import * as ElementPlusIconsVue from "@element-plus/icons-vue";
 import VXETable from "vxe-table";
 import "vxe-table/lib/style.css";
 // 直接从源码导入，用于本地开发
-import PageTemplate from "@/PageTemplate/index.vue";
-import Table from "@/Table/index.vue";
+import PageTemplate from "@/components/PageTemplate/index.vue";
+import Table from "@/components/Table/index.vue";
 import App from "./App.vue";
 
 const app = createApp(App);

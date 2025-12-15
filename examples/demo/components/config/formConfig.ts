@@ -1,4 +1,4 @@
-import { defineFormConfig } from "@/PageTemplate/hooks/useState";
+import { defineFormConfig } from "@/components/PageTemplate/hooks/useState";
 
 const formConfig = defineFormConfig(
   [

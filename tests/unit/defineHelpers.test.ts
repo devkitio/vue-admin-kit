@@ -7,7 +7,7 @@ import {
   showAll,
   showAny,
 } from "@/shared/utils/defineHelpers";
-import type { pageDataType } from "@/Table/types";
+import type { pageDataType } from "@/types";
 
 describe("defineHelpers", () => {
   describe("defineTableOperations", () => {

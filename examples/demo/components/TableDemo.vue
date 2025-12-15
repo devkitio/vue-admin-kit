@@ -38,7 +38,7 @@
 <script setup lang="ts">
 import { ref, onMounted } from "vue";
 import { ElMessage } from "element-plus";
-import { useState } from "@/PageTemplate/hooks/useState";
+import { useState } from "@/components/PageTemplate/hooks/useState";
 import { api } from "../mock";
 
 const selectedRows = ref<any[]>([]);

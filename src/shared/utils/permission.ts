@@ -5,7 +5,7 @@
  * @Description: 权限校验工具函数
  */
 import { useUserStore } from "@/shared/hooks/useUserConfig";
-import { usePageTemplateConfig } from "@/PageTemplate/config";
+import { usePageTemplateConfig } from "@/components/PageTemplate/config";
 
 /**
  * 字符权限校验

@@ -11,7 +11,7 @@ import {
   areDictsLoaded,
 } from "@/shared/hooks/useDict";
 import { getDictManager, resetDictManager } from "@/shared/utils/DictManager";
-import { resetPageTemplateConfig } from "@/PageTemplate/config";
+import { resetPageTemplateConfig } from "@/components/PageTemplate/config";
 
 describe("useDict hooks", () => {
   beforeEach(() => {

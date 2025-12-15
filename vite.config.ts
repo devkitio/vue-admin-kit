@@ -1,6 +1,6 @@
 /*
  * @Date: 2025-11-07 09:29:39
- * @LastEditTime: 2025-12-11 09:54:51
+ * @LastEditTime: 2025-12-12 17:38:30
  * @FilePath: /ruoyi/PageTemplate/vite.config.ts
  * @Description:
  */
@@ -9,6 +9,9 @@ import vue from "@vitejs/plugin-vue";
 import vueJsx from "@vitejs/plugin-vue-jsx";
 import UnoCSS from "unocss/vite";
 import { resolve } from "path";
+import { lazyImport, VxeResolver } from "vite-plugin-lazy-import";
+
+const isWatch = process.argv.includes("--watch");
 
 export default defineConfig({
   plugins: [
@@ -16,6 +19,16 @@ export default defineConfig({
     vueJsx(),
     // UnoCSS 插件 - 将原子类编译到输出的 CSS 中
     UnoCSS(),
+    lazyImport({
+      resolvers: [
+        VxeResolver({
+          libraryName: "vxe-pc-ui",
+        }),
+        VxeResolver({
+          libraryName: "vxe-table",
+        }),
+      ],
+    }),
   ],
 
   // 开发服务器配置
@@ -28,9 +41,6 @@ export default defineConfig({
   resolve: {
     alias: {
       "@": resolve(__dirname, "src"),
-      "@/PageTemplate": resolve(__dirname, "src/PageTemplate"),
-      "@/Table": resolve(__dirname, "src/Table"),
-      "@/shared": resolve(__dirname, "src/shared"),
     },
   },
 
@@ -39,7 +49,8 @@ export default defineConfig({
       entry: resolve(__dirname, "src/index.ts"),
       name: "VueAdminKit",
       fileName: (format) => `vue-admin-kit.${format}.js`,
-      formats: ["es", "umd"],
+      // watch 模式只构建 es 格式，加快速度
+      formats: isWatch ? ["es"] : ["es", "umd"],
     },
     rollupOptions: {
       // 确保外部化处理那些你不想打包进库的依赖
@@ -47,8 +58,6 @@ export default defineConfig({
         "vue",
         "element-plus",
         /^element-plus\/.*/, // 匹配所有 element-plus 子路径
-        "vxe-table",
-        /^vxe-table\/.*/, // 匹配所有 vxe-table 子路径
         "@vueuse/core",
         "dayjs",
         "dompurify",
@@ -61,7 +70,6 @@ export default defineConfig({
         globals: {
           vue: "Vue",
           "element-plus": "ElementPlus",
-          "vxe-table": "VXETable",
           "@vueuse/core": "VueUse",
           dayjs: "dayjs",
           dompurify: "DOMPurify",
@@ -83,20 +91,24 @@ export default defineConfig({
     emptyOutDir: true,
     // CSS 合并到一个文件
     cssCodeSplit: false,
-    // 生产环境不需要 sourcemap
+    // 关闭 sourcemap（vite-plugin-lazy-import 不支持生成 sourcemap）
+    // sourcemap: isWatch,
     sourcemap: false,
-    // 压缩选项
-    minify: "terser",
-    terserOptions: {
-      compress: {
-        drop_console: true,
-        drop_debugger: true,
-        pure_funcs: ["console.log", "console.info"],
-      },
-      format: {
-        comments: false,
-      },
-    },
+
+    // watch 模式跳过压缩，加快构建速度
+    minify: isWatch ? false : "terser",
+    terserOptions: isWatch
+      ? undefined
+      : {
+          compress: {
+            drop_console: true,
+            drop_debugger: true,
+            pure_funcs: ["console.log", "console.info"],
+          },
+          format: {
+            comments: false,
+          },
+        },
     // chunk 大小警告限制
     chunkSizeWarningLimit: 1000,
   },

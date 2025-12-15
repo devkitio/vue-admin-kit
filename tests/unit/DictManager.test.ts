@@ -1,6 +1,6 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { getDictManager, resetDictManager } from "@/shared/utils/DictManager";
-import { resetPageTemplateConfig } from "@/PageTemplate/config";
+import { resetPageTemplateConfig } from "@/components/PageTemplate/config";
 
 describe("DictManager", () => {
   beforeEach(() => {

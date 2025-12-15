@@ -69,7 +69,7 @@ export {
   clearAsyncComponentCache,
   type AsyncComponentType,
   type AsyncComponentOptions,
-} from "./PageTemplate/lazy";
+} from "./components/PageTemplate/lazy";
 
 // ============== Table 懒加载组件 ==============
 
@@ -77,7 +77,7 @@ export {
  * Table 组件（懒加载）
  */
 export const LazyTable: AsyncComponent = defineAsyncComponent(
-  () => import("./Table/index.vue")
+  () => import("./components/Table/index.vue")
 );
 
 // ============== 类型导出 ==============
@@ -85,6 +85,8 @@ export type {
   SearchConfigItem,
   FormConfigItem,
   ColumnConfigItem,
-} from "./PageTemplate/types/index";
-
-export type * from "./Table/types";
+  pageDataType,
+  OperateColumn,
+  TableColumn,
+  TableOptions,
+} from "@/types";

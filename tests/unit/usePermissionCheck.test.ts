@@ -3,7 +3,7 @@ import { usePermissionCheck } from "@/Table/hooks/usePermissionCheck";
 import {
   providePageTemplateConfig,
   resetPageTemplateConfig,
-} from "@/PageTemplate/config";
+} from "@/components/PageTemplate/config";
 
 describe("usePermissionCheck", () => {
   beforeEach(() => {

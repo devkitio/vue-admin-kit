@@ -1,9 +1,9 @@
 import { describe, it, expect, beforeEach } from "vitest";
-import { useSize } from "@/PageTemplate/hooks/useSize";
+import { useSize } from "@/components/PageTemplate/hooks/useSize";
 import {
   providePageTemplateConfig,
   resetPageTemplateConfig,
-} from "@/PageTemplate/config";
+} from "@/components/PageTemplate/config";
 
 describe("useSize", () => {
   beforeEach(() => {

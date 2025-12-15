@@ -77,12 +77,12 @@
 <script setup lang="ts">
 import { ref, onMounted, nextTick } from "vue";
 import { ElMessage } from "element-plus";
-import type { PageTemplateExposed } from "@/PageTemplate/types/exposed";
+import type { PageTemplateExposed } from "@/types";
 import {
   useState,
   defineSearchConfig,
   defineFormConfig,
-} from "@/PageTemplate/hooks/useState";
+} from "@/components/PageTemplate/hooks/useState";
 import { api } from "../mock";
 
 const combinedTemplateRef = ref<PageTemplateExposed>();

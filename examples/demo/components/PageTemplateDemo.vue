@@ -10,8 +10,13 @@
       <h2>PageTemplate 典型用法</h2>
       <el-alert title="示例说明" type="info" :closable="false" show-icon>
         <template #default>
-          <div>展示新版 PageTemplate 的套件化能力：可配置搜索 / 表单 / 操作按钮 / 弹窗。</div>
-          <div>示例完全依赖 useState 提供的 pageData，与实际业务项目保持一致。</div>
+          <div>
+            展示新版 PageTemplate 的套件化能力：可配置搜索 / 表单 / 操作按钮 /
+            弹窗。
+          </div>
+          <div>
+            示例完全依赖 useState 提供的 pageData，与实际业务项目保持一致。
+          </div>
         </template>
       </el-alert>
     </section>
@@ -47,13 +52,19 @@
             </el-button>
             <template #dropdown>
               <el-dropdown-menu>
-                <el-dropdown-item @click="handleBatchImport">批量导入客户</el-dropdown-item>
-                <el-dropdown-item @click="handleDownloadTemplate">下载导入模板</el-dropdown-item>
+                <el-dropdown-item @click="handleBatchImport"
+                  >批量导入客户</el-dropdown-item
+                >
+                <el-dropdown-item @click="handleDownloadTemplate"
+                  >下载导入模板</el-dropdown-item
+                >
               </el-dropdown-menu>
             </template>
           </el-dropdown>
 
-          <el-button type="primary" @click="handleAddCustomer">新增客户</el-button>
+          <el-button type="primary" @click="handleAddCustomer"
+            >新增客户</el-button
+          >
         </div>
       </template>
 
@@ -62,13 +73,27 @@
       </template>
 
       <template #detail="{ detailData }">
-        <el-descriptions v-if="detailData?.id" :column="2" border size="small" class="mt-2">
-          <el-descriptions-item label="客户名称">{{ detailData.name }}</el-descriptions-item>
-          <el-descriptions-item label="行业">{{ detailData.industry }}</el-descriptions-item>
-          <el-descriptions-item label="联系人">{{ detailData.contacts }}</el-descriptions-item>
-          <el-descriptions-item label="联系方式">{{ detailData.phone }}</el-descriptions-item>
+        <el-descriptions
+          v-if="detailData?.id"
+          :column="2"
+          border
+          size="small"
+          class="mt-2"
+        >
+          <el-descriptions-item label="客户名称">{{
+            detailData.name
+          }}</el-descriptions-item>
+          <el-descriptions-item label="行业">{{
+            detailData.industry
+          }}</el-descriptions-item>
+          <el-descriptions-item label="联系人">{{
+            detailData.contacts
+          }}</el-descriptions-item>
+          <el-descriptions-item label="联系方式">{{
+            detailData.phone
+          }}</el-descriptions-item>
           <el-descriptions-item label="备注" :span="2">
-            {{ detailData.remark || '—' }}
+            {{ detailData.remark || "—" }}
           </el-descriptions-item>
         </el-descriptions>
         <el-empty v-else description="暂无详情数据" />
@@ -81,7 +106,9 @@
       <el-descriptions-item>
         <template v-if="actionLogs.length">
           <div class="log-list">
-            <div v-for="item in actionLogs" :key="item" class="log-item">{{ item }}</div>
+            <div v-for="item in actionLogs" :key="item" class="log-item">
+              {{ item }}
+            </div>
           </div>
         </template>
         <span v-else>尚未操作，点击“新增”体验完整流程。</span>
@@ -93,8 +120,8 @@
 <script setup lang="ts">
 import { onMounted, ref } from "vue";
 import { ElMessage, ElMessageBox } from "element-plus";
-import { useState } from "@/PageTemplate/hooks/useState";
-import type { PageTemplateExposed } from "@/PageTemplate/types/exposed";
+import { useState } from "@/components/PageTemplate/hooks/useState";
+import type { PageTemplateExposed } from "@/types";
 import {
   api,
   searchConfig,
@@ -208,15 +235,11 @@ const handleStatusSelect = async (status: string) => {
 };
 
 const handleBatchImport = async () => {
-  const confirmed = await ElMessageBox.confirm(
-    "确认模拟批量导入？",
-    "提示",
-    {
-      confirmButtonText: "确定",
-      cancelButtonText: "取消",
-      type: "warning",
-    }
-  ).catch(() => false);
+  const confirmed = await ElMessageBox.confirm("确认模拟批量导入？", "提示", {
+    confirmButtonText: "确定",
+    cancelButtonText: "取消",
+    type: "warning",
+  }).catch(() => false);
   if (!confirmed) return;
   ElMessage.success("批量导入完成（示例）");
   pushAction("批量导入完成");
@@ -260,9 +283,13 @@ async function handleExport() {
     item.remark ?? "",
   ]);
   const content = [headers, ...csvRows]
-    .map((cols) => cols.map((col) => `"${String(col).replace(/"/g, '""')}"`).join(","))
+    .map((cols) =>
+      cols.map((col) => `"${String(col).replace(/"/g, '""')}"`).join(",")
+    )
     .join("\n");
-  const blob = new Blob(["\ufeff" + content], { type: "text/csv;charset=utf-8;" });
+  const blob = new Blob(["\ufeff" + content], {
+    type: "text/csv;charset=utf-8;",
+  });
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { rewriteEditTitle } from "@/PageTemplate/utils/rewriteEditTitle";
+import { rewriteEditTitle } from "@/components/PageTemplate/utils/rewriteEditTitle";
 
 describe("rewriteEditTitle", () => {
   it("应替换全角【】占位符", () => {

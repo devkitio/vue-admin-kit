@@ -8,8 +8,8 @@ import type {
   DictLoadOptions,
   DictLoadResult,
   DictStoreStats,
-} from "../types/dict";
-import { usePageTemplateConfig } from "@/PageTemplate/config";
+} from "@/types";
+import { usePageTemplateConfig } from "@/components/PageTemplate/config";
 
 /**
  * 字典缓存项

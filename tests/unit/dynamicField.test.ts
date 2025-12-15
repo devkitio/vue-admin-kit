@@ -8,7 +8,7 @@ import { describe, it, expect } from "vitest";
 import {
   createFieldAccessor,
   resolvePlaceholder,
-} from "@/PageTemplate/utils/dynamicField";
+} from "@/components/PageTemplate/utils/dynamicField";
 
 describe("dynamicField.ts", () => {
   describe("createFieldAccessor", () => {

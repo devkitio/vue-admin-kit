@@ -16,7 +16,7 @@
  * } from 'vue-admin-kit';
  */
 
-import type { OperateColumn, pageDataType } from "@/Table/types";
+import type { OperateColumn, pageDataType } from "@/types";
 
 // ============================================================
 // 配置定义函数

@@ -49,11 +49,7 @@ export { useDictStore } from "../hooks/useDictStore";
 // ============================================================
 // 类型导出
 // ============================================================
-export type {
-  DictLoadOptions,
-  DictLoadResult,
-  DictDataOption,
-} from "../types/dict";
+export type { DictLoadOptions, DictLoadResult, DictDataOption } from "@/types";
 
 // ============================================================
 // 兼容别名（保持向后兼容）
@@ -71,8 +67,8 @@ export { preloadDicts as preloadDictionaries } from "../hooks/useDict";
  */
 export async function getDictAsync(
   dictType: string,
-  options: import("../types/dict").DictLoadOptions = {}
-): Promise<import("../types/dict").DictDataOption[]> {
+  options: import("@/types").DictLoadOptions = {}
+): Promise<import("@/types").DictDataOption[]> {
   const { getDictManager } = await import("./DictManager");
   return getDictManager().load(dictType, options);
 }
@@ -83,10 +79,10 @@ export async function getDictAsync(
  */
 export function getDictsSync(
   dictTypes: string[]
-): Record<string, import("../types/dict").DictDataOption[]> {
+): Record<string, import("@/types").DictDataOption[]> {
   const { getDictManager } = require("./DictManager");
   const manager = getDictManager();
-  const result: Record<string, import("../types/dict").DictDataOption[]> = {};
+  const result: Record<string, import("@/types").DictDataOption[]> = {};
   dictTypes.forEach((dictType) => {
     result[dictType] = manager.get(dictType) || [];
   });

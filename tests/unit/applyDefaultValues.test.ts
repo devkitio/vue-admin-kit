@@ -5,7 +5,7 @@
  * @Description:
  */
 import { describe, it, expect } from "vitest";
-import { applyDefaultValues } from "@/PageTemplate/utils/applyDefaultValues";
+import { applyDefaultValues } from "@/components/PageTemplate/utils/applyDefaultValues";
 
 describe("applyDefaultValues", () => {
   it("应为空值属性设置默认值", () => {

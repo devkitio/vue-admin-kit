@@ -4,7 +4,7 @@
  * @FilePath: /PageTemplate/src/shared/hooks/usePage/api.ts
  * @Description: API 配置定义工具函数
  */
-import type { PermissionConfig } from "@/PageTemplate/types/index";
+import type { PermissionConfig } from "@/types";
 
 /**
  * 定义 API 配置

@@ -1,4 +1,4 @@
-import { defineSearchConfig } from "@/PageTemplate/hooks/useState";
+import { defineSearchConfig } from "@/components/PageTemplate/hooks/useState";
 
 const searchConfig = defineSearchConfig(
   [

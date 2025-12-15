@@ -30,10 +30,7 @@
     /* Path mapping */
     "baseUrl": ".",
     "paths": {
-      "@/*": ["src/*"],
-      "@/PageTemplate/*": ["src/PageTemplate/*"],
-      "@/Table/*": ["src/Table/*"],
-      "@/shared/*": ["src/shared/*"]
+      "@/*": ["src/*"]
     }
   },
   "include": [

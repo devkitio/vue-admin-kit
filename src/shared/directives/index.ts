@@ -20,4 +20,4 @@ export type {
   PermissionGetter,
   RoleGetter,
   PermissionDirectiveConfig,
-} from "./permission";
+} from "@/types";

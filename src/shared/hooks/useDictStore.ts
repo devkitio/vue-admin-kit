@@ -6,7 +6,7 @@
  */
 import { computed } from "vue";
 import { getDictManager } from "../utils/DictManager";
-import type { DictDataOption, DictLoadOptions } from "../types/dict";
+import type { DictDataOption, DictLoadOptions } from "@/types";
 
 /**
  * 字典 Store Hook

@@ -3,7 +3,7 @@ import {
   providePageTemplateConfig,
   usePageTemplateConfig,
   resetPageTemplateConfig,
-} from "@/PageTemplate/config";
+} from "@/components/PageTemplate/config";
 
 describe("PageTemplate config", () => {
   beforeEach(() => {

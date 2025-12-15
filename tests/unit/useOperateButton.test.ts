@@ -2,7 +2,7 @@ import { describe, it, expect, vi } from "vitest";
 import { mount } from "@vue/test-utils";
 import { defineComponent, h } from "vue";
 import { createOperateButton } from "@/Table/hooks/useOperateButton";
-import type { OperateColumn } from "@/Table/types";
+import type { OperateColumn } from "@/types";
 
 // 模拟 Element Plus 组件
 vi.mock("element-plus", () => ({

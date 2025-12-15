@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import { useDictStore } from "@/shared/hooks/useDictStore";
 import { resetDictManager } from "@/shared/utils/DictManager";
-import { resetPageTemplateConfig } from "@/PageTemplate/config";
+import { resetPageTemplateConfig } from "@/components/PageTemplate/config";
 
 describe("useDictStore", () => {
   beforeEach(() => {

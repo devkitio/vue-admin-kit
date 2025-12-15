@@ -1,29 +1,15 @@
-/*
- * @Date: 2025-11-26 10:00:00
- * @LastEditTime: 2025-12-09 10:00:00
- * @FilePath: /PageTemplate/src/shared/hooks/usePage/state.ts
- * @Description: 页面状态管理 Hook
+/**
+ * @file 页面状态管理 Hook
+ * @module shared/hooks/usePage/state
  */
+
 import { provide, reactive } from "vue";
 import { ElMessage, ElMessageBox } from "element-plus";
 import { checkPagePermi } from "@/shared/utils/permission";
-import type { pageDataType } from "@/Table/types";
+import { checkRes } from "@/shared/utils/checkRes";
+import { formatterListRes } from "@/shared/utils/formatterRes";
+import type { pageDataType } from "@/types";
 
-/**
- * 检查响应结果
- * @internal
- */
-function checkRes(res: { code: number; msg?: string }) {
-  if (res.code !== 200) {
-    ElMessage.error(res.msg);
-    return false;
-  }
-  return true;
-}
-
-/**
- * useState 配置选项
- */
 type UsePageStateOptions = {
   params?: Record<string, any>;
   tableOptions?: any;
@@ -34,41 +20,6 @@ type UsePageStateOptions = {
   [x: string]: any;
 };
 
-/**
- * 页面状态管理 Hook
- *
- * @description 创建页面级响应式状态，提供数据查询、删除、CRUD 等操作方法。
- * 自动通过 provide 注入状态，供子组件使用
- *
- * @param options - 配置选项
- * @param options.params - 初始查询参数
- * @param options.tableOptions - 表格配置
- * @param options.searchConfig - 搜索配置
- * @param options.formConfig - 表单配置
- * @param options.columnsConfig - 列配置
- * @param options.provideName - provide 的 key，默认 'pageData'
- * @returns 返回状态和操作方法
- *
- * @example
- * ```ts
- * const { data, getData, autoIntegrateOperations } = useState({
- *   params: { status: '0' },
- *   searchConfig,
- *   formConfig,
- *   columnsConfig,
- *   tableOptions: {
- *     operateColumns: [],
- *     tableOperationConfig: []
- *   }
- * });
- *
- * // 自动集成 CRUD 操作
- * autoIntegrateOperations(pageTemplateRef, api, permissions);
- *
- * // 加载数据
- * onMounted(() => getData(api.list));
- * ```
- */
 export function useState({
   params = {},
   tableOptions = {},
@@ -156,15 +107,16 @@ export function useState({
     try {
       const res = await api(data.params);
 
-      if (checkRes(res)) {
+      if (checkRes(res, { logger: console })) {
         if (callbackFn && typeof callbackFn === "function") {
           callbackFn({ res, params: data.params });
         }
 
-        data.tableOptions!.data = res.rows || [];
-        data.total = res.total || 0;
+        const { rows, total } = formatterListRes(res);
+        data.tableOptions!.data = rows;
+        data.total = total;
 
-        if (!res.rows || res.rows.length === 0) {
+        if (rows.length === 0) {
           console.info("查询结果为空");
         }
       }
@@ -246,7 +198,7 @@ export function useState({
       }
 
       const res = await delApi(params);
-      const dataResult = checkRes(res);
+      const dataResult = checkRes(res, { logger: console });
       if (dataResult) {
         const count = Array.isArray(params) ? params.length : 1;
         ElMessage.success(`成功删除 ${count} 条数据`);
@@ -390,7 +342,7 @@ export function useState({
   ) {
     try {
       const res = await api(formData);
-      if (checkRes(res)) {
+      if (checkRes(res, { logger: console })) {
         ElMessage.success(type === "add" ? "新增成功" : "更新成功");
         return true;
       }

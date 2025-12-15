@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { usePagination } from "@/Table/hooks/usePagination";
-import type { pageDataType } from "@/Table/types";
+import type { pageDataType } from "@/types";
 
 describe("usePagination", () => {
   let mockPageData: pageDataType;

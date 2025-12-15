@@ -6,7 +6,7 @@
  */
 import { ref } from "vue";
 import { useStorage } from "@vueuse/core";
-import { usePageTemplateConfig } from "@/PageTemplate/config";
+import { usePageTemplateConfig } from "@/components/PageTemplate/config";
 
 /**
  * 创建应用配置实例

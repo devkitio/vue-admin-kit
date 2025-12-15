@@ -31,4 +31,4 @@ export * from "./usePage";
 
 /** 对话框状态管理 Hook */
 export { useDialog } from "./useDialog";
-export type { UseDialogOptions, UseDialogReturn } from "./useDialog";
+export type { UseDialogOptions, UseDialogReturn } from "@/types";

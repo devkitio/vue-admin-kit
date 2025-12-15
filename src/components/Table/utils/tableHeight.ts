@@ -23,8 +23,8 @@ import { nextTick } from "vue";
  * const height = await getTableHeight();
  * tableOptions.height = height;
  *
- * // 配合 useAppConfig 使用
- * const appConfig = useAppConfig();
+ * // 配合 usePackageAppConfig 使用
+ * const appConfig = usePackageAppConfig();
  * await appConfig.setTableHeight(); // 内部调用 getTableHeight
  * ```
  */

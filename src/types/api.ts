@@ -10,15 +10,13 @@
 
 /**
  * 通用 API 响应类型
+ * @description 标准化的 API 响应结构
  * @template T - 响应数据类型
  */
 export interface ApiResponse<T = any> {
-  /** 响应状态码，200 表示成功 */
-  code: number;
-  /** 响应消息 */
-  msg?: string;
-  /** 响应数据 */
-  data?: T;
+  code: number; // 响应状态码，200 表示成功
+  msg?: string; // 响应消息
+  data?: T; // 响应数据
 }
 
 // ============================================================
@@ -27,33 +25,30 @@ export interface ApiResponse<T = any> {
 
 /**
  * OSS 文件上传结果
+ * @description 文件上传成功后返回的数据结构
  */
 export interface OssUploadResult {
-  /** 文件访问 URL */
-  url: string;
-  /** 文件名 */
-  fileName: string;
-  /** OSS 文件 ID */
-  ossId?: string | number;
-  /** 其他扩展字段 */
-  [key: string]: any;
+  url: string; // 文件访问 URL
+  fileName: string; // 文件名
+  ossId?: string | number; // OSS 文件 ID
+  [key: string]: any; // 其他扩展字段
 }
 
 /**
  * OSS 文件操作 API 接口
+ * @description 定义 OSS 文件上传和删除的方法
  */
 export interface OssApi {
-  /** 上传文件到 OSS */
-  uploadOSS(file: File | FormData): Promise<OssUploadResult>;
-  /** 删除 OSS 文件 */
-  deleteOSS(ossId: string | number): Promise<ApiResponse>;
+  uploadOSS(file: File | FormData): Promise<OssUploadResult>; // 上传文件到 OSS
+  deleteOSS(ossId: string | number): Promise<ApiResponse>; // 删除 OSS 文件
 }
 
 /**
  * 组件库所需的完整 API 配置
+ * @description 组件库依赖的外部 API 集合
  */
 export interface ComponentLibraryApis {
-  oss?: OssApi;
+  oss?: OssApi; // OSS 文件操作 API
 }
 
 // ============================================================
@@ -62,6 +57,7 @@ export interface ComponentLibraryApis {
 
 /**
  * 默认的 OSS API 实现（占位符）
+ * @description 当未配置真实 API 时使用的默认实现
  */
 export const defaultOssApi: OssApi = {
   async uploadOSS(file: File | FormData): Promise<OssUploadResult> {

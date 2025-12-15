@@ -11,10 +11,16 @@ import type { Ref } from "vue";
 // 通用基础类型
 // ============================================================
 
-/** 尺寸类型 */
+/**
+ * 尺寸类型
+ * @description 组件尺寸枚举
+ */
 export type SizeType = "large" | "default" | "small";
 
-/** 按钮类型 */
+/**
+ * 按钮类型
+ * @description Element Plus 按钮类型枚举
+ */
 export type ButtonType =
   | "default"
   | "primary"
@@ -25,17 +31,26 @@ export type ButtonType =
   | ""
   | "text";
 
-/** 标签位置类型 */
+/**
+ * 标签位置类型
+ * @description 表单标签位置枚举
+ */
 export type LabelPosition = "left" | "right" | "top";
 
-/** 布局方向类型 */
+/**
+ * 布局方向类型
+ * @description 布局方向枚举
+ */
 export type Direction = "horizontal" | "vertical";
 
 // ============================================================
 // Element Plus Tag 类型
 // ============================================================
 
-/** Element Plus Tag 类型 */
+/**
+ * Element Plus Tag 类型
+ * @description Tag 组件的类型枚举
+ */
 export type ElTagType =
   | ""
   | "default"
@@ -54,20 +69,13 @@ export type ElTagType =
  * @description 单个字典项的数据结构
  */
 export interface DictDataOption {
-  /** 显示标签 */
-  label: string;
-  /** 实际值 */
-  value: string | number;
-  /** Element Plus Tag 类型（用于表格展示） */
-  elTagType?: ElTagType;
-  /** 自定义 Tag CSS 类名 */
-  elTagClass?: string;
-  /** 字典编码（原始数据） */
-  dictCode?: string | number;
-  /** 字典标签（原始数据） */
-  dictLabel?: string;
-  /** 字典值（原始数据） */
-  dictValue?: string | number;
+  label: string; // 显示标签
+  value: string | number; // 实际值
+  elTagType?: ElTagType; // Element Plus Tag 类型（用于表格展示）
+  elTagClass?: string; // 自定义 Tag CSS 类名
+  dictCode?: string | number; // 字典编码（原始数据）
+  dictLabel?: string; // 字典标签（原始数据）
+  dictValue?: string | number; // 字典值（原始数据）
 }
 
 // ============================================================
@@ -79,24 +87,15 @@ export interface DictDataOption {
  * @description 表单/搜索配置的通用选项
  */
 export interface ConfigOptions {
-  /** 标签宽度 */
-  labelWidth?: string | number;
-  /** 抽屉宽度（表单） */
-  drawerWidth?: string | number;
-  /** 抽屉宽度（详情） */
-  detailDrawerWidth?: string | number;
-  /** 标签位置 */
-  labelPosition?: LabelPosition;
-  /** 新增弹窗标题 */
-  addTitle?: string;
-  /** 表单项间距 */
-  gutter?: number;
-  /** 布局方向 */
-  direction?: Direction;
-  /** 列数 */
-  columns?: number;
-  /** 编辑弹窗标题（支持变量替换，如 '编辑【name】'） */
-  editTitle?: string;
+  labelWidth?: string | number; // 标签宽度
+  drawerWidth?: string | number; // 抽屉宽度（表单）
+  detailDrawerWidth?: string | number; // 抽屉宽度（详情）
+  labelPosition?: LabelPosition; // 标签位置
+  addTitle?: string; // 新增弹窗标题
+  gutter?: number; // 表单项间距
+  direction?: Direction; // 布局方向
+  columns?: number; // 列数
+  editTitle?: string; // 编辑弹窗标题（支持变量替换，如 '编辑【name】'）
 }
 
 // ============================================================
@@ -108,9 +107,9 @@ export interface ConfigOptions {
  * @description 定义日志输出方法
  */
 export interface Logger {
-  info?: (message: string, payload?: unknown) => void;
-  warn?: (message: string, payload?: unknown) => void;
-  error: (message: string, payload?: unknown) => void;
+  info?: (message: string, payload?: unknown) => void; // 信息日志
+  warn?: (message: string, payload?: unknown) => void; // 警告日志
+  error: (message: string, payload?: unknown) => void; // 错误日志（必需）
 }
 
 // ============================================================
@@ -122,28 +121,17 @@ export interface Logger {
  * @description 定义表格操作按钮的属性
  */
 export interface OperateColumnBase {
-  /** 按钮类型 */
-  type?: ButtonType;
-  /** 按钮标题/文字 */
-  title?: string;
-  /** 权限码数组 */
-  hasPermi?: string[];
-  /** 按钮尺寸 */
-  size?: SizeType;
-  /** 图标名称 */
-  icon?: string;
-  /** 禁用状态 */
-  disabled?: boolean | (() => boolean);
-  /** 是否为文本按钮样式 */
-  text?: boolean;
-  /** 是否为链接样式 */
-  link?: boolean;
-  /** 点击回调函数 */
-  onClick?: (row: any) => void;
-  /** 显示条件 */
-  show?: ((pageData: any, row?: any) => boolean) | boolean;
-  /** 固定位置 */
-  fixed?: "left" | "right";
+  type?: ButtonType; // 按钮类型
+  title?: string; // 按钮标题/文字
+  hasPermi?: string[]; // 权限码数组
+  size?: SizeType; // 按钮尺寸
+  icon?: string; // 图标名称
+  disabled?: boolean | (() => boolean); // 禁用状态
+  text?: boolean; // 是否为文本按钮样式
+  link?: boolean; // 是否为链接样式
+  onClick?: (row: any) => void; // 点击回调函数
+  show?: ((pageData: any, row?: any) => boolean) | boolean; // 显示条件
+  fixed?: "left" | "right"; // 固定位置
 }
 
 /**
@@ -151,10 +139,8 @@ export interface OperateColumnBase {
  * @description 包含子按钮的下拉菜单形式
  */
 export interface OperateColumnDropdown extends OperateColumnBase {
-  /** 标记为下拉分组 */
-  dropdown: true;
-  /** 子按钮列表 */
-  children: OperateColumnBase[];
+  dropdown: true; // 标记为下拉分组
+  children: OperateColumnBase[]; // 子按钮列表
 }
 
 /**
@@ -169,40 +155,33 @@ export type OperateColumn = OperateColumnBase | OperateColumnDropdown;
 
 /**
  * 表格列配置（精简版）
+ * @description 基础表格列配置
  */
 export interface TableColumn {
-  /** 列字段名 */
-  field: string;
-  /** 列标题 */
-  title?: string;
-  /** 是否可见 */
-  visible?: boolean;
-  /** 插槽配置 */
-  slots?: Record<string, any>;
+  field: string; // 列字段名
+  title?: string; // 列标题
+  visible?: boolean; // 是否可见
+  slots?: Record<string, any>; // 插槽配置
 }
 
 /**
  * 表格选项配置
+ * @description 表格整体配置
  */
 export interface TableOptions {
-  /** 列配置 */
-  columns: VxeGridProps<TableColumn>;
-  /** 行内操作列按钮配置 */
-  operateColumns?: OperateColumn[];
-  /** 表头工具栏左侧按钮配置 */
-  tableOperationConfig?: OperateColumn[];
-  /** 其他自定义配置项 */
-  [key: string]: any;
+  columns: VxeGridProps<TableColumn>; // 列配置
+  operateColumns?: OperateColumn[]; // 行内操作列按钮配置
+  tableOperationConfig?: OperateColumn[]; // 表头工具栏左侧按钮配置
+  [key: string]: any; // 其他自定义配置项
 }
 
 /**
  * VXE-Grid 扩展类型
+ * @description 扩展 vxe-table 的 Grid 配置
  */
 export interface VxeGridType extends VxeGridProps {
-  /** 表头工具栏左侧按钮配置 */
-  tableOperationConfig?: OperateColumn[];
-  /** 行内操作列按钮配置 */
-  operateColumns?: OperateColumn[];
+  tableOperationConfig?: OperateColumn[]; // 表头工具栏左侧按钮配置
+  operateColumns?: OperateColumn[]; // 行内操作列按钮配置
 }
 
 // ============================================================

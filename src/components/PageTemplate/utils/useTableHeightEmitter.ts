@@ -12,7 +12,7 @@
  */
 
 import { watch, onBeforeUnmount } from "vue";
-import { useAppStore } from "@/store/modules/app";
+import { usePackageAppConfig } from "@/shared/hooks/usePackageAppConfig";
 
 /**
  * Emit 函数类型
@@ -24,7 +24,7 @@ type EmitFn = (event: string, ...args: any[]) => void;
  * 表格高度更新事件发射器 Hook
  *
  * @description 用于在 PageTemplate 内部统一触发表格高度更新事件
- * 当 appStore.tableHeight 变化时，会自动触发 setTableHeight 事件
+ * 当 appConfig.tableHeight 变化时，会自动触发 setTableHeight 事件
  *
  * 特性：
  * - 使用 requestAnimationFrame 节流，避免频繁触发
@@ -43,12 +43,12 @@ type EmitFn = (event: string, ...args: any[]) => void;
  * // 手动触发高度更新
  * emitSetTableHeight();
  *
- * // 自动触发：当 appStore.tableHeight 变化时会自动触发
+ * // 自动触发：当 appConfig.tableHeight 变化时会自动触发
  * ```
  */
 export function useTableHeightEmitter(emit: EmitFn) {
   // 获取应用状态存储
-  const appStore = useAppStore();
+  const appConfig = usePackageAppConfig();
 
   // requestAnimationFrame ID，用于节流和清理
   let setTableHeightRafId: number | null = null;
@@ -78,7 +78,7 @@ export function useTableHeightEmitter(emit: EmitFn) {
 
   // 监听全局表格高度变化
   watch(
-    () => appStore.tableHeight,
+    () => appConfig.tableHeight,
     () => {
       emitSetTableHeight();
     }

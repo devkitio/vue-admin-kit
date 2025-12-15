@@ -39,7 +39,7 @@
         <div v-if="alignDropdownVisible" class="align-dropdown" @click.stop>
           <div flex justify-center>
             <el-segmented
-              :model-value="String(appStore.tableAlign)"
+              :model-value="String(appConfig.tableAlign)"
               :options="[
                 { name: '居左', value: 'left' },
                 { name: '居中', value: 'center' },
@@ -78,7 +78,7 @@ import { ElTooltip, ElButton, ElSegmented } from "element-plus";
 import type { pageDataType } from "@/types";
 import { usePermissionCheck } from "../hooks/usePermissionCheck";
 import tableOperation from "./tableOperation";
-import { useAppStore } from "@/store/modules/app";
+import { usePackageAppConfig } from "@/shared/hooks/usePackageAppConfig";
 
 const emits = defineEmits(["queryTable", "setTableHeight", "reloadColumn"]);
 const pageData: pageDataType = inject("pageData")!;
@@ -88,7 +88,7 @@ const tableOperationConfig = computed(
 const formItemSize = inject<"small" | "default" | "large" | "">("formItemSize");
 const alignDropdownVisible = ref(false);
 const alignWrapperRef = ref<HTMLElement | null>(null);
-const appStore = useAppStore();
+const appConfig = usePackageAppConfig();
 const { checkPermission } = usePermissionCheck();
 
 function toggleSearch() {
@@ -157,7 +157,7 @@ const isHasSearchData = computed(() => {
 //切换对齐方式加载列配置 避免操作列宽度异常
 function changeSegmented(value: string | number | boolean) {
   if (value === "left" || value === "center" || value === "right") {
-    appStore.tableAlign.value = value;
+    appConfig.tableAlign.value = value;
   }
   emits("reloadColumn");
 }

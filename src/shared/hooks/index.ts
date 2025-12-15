@@ -9,7 +9,7 @@
  * 共享 Hooks 模块
  *
  * @description 导出所有共享的组合式函数，包括：
- * - useAppConfig / useAppStore：应用配置管理
+ * - usePackageAppConfig：应用配置管理
  * - useUserConfig / useUserStore：用户配置管理
  * - useScreenSizeConfig / useScreenSizeStore：屏幕尺寸配置
  * - usePage：页面状态管理
@@ -18,7 +18,7 @@
  */
 
 /** 应用配置 Hook */
-export { useAppConfig, useAppStore } from "./useAppConfig";
+export { usePackageAppConfig } from "./usePackageAppConfig";
 
 /** 用户配置 Hook */
 export { useUserConfig, useUserStore } from "./useUserConfig";

@@ -1,7 +1,7 @@
 <!--
  * @Date: 2025-10-23 13:25:30
- * @LastEditTime: 2025-11-26 15:04:12
- * @FilePath: /ruoyi/PageTemplate/src/PageTemplate/components/search/SearchForm.vue
+ * @LastEditTime: 2025-12-15 16:08:53
+ * @FilePath: /PageTemplate/src/components/PageTemplate/components/search/SearchForm.vue
  * @Description: 搜索表单组件
 -->
 <template>
@@ -57,13 +57,13 @@
               ml-6
               w-15
               v-if="extraSearchItems.length"
-              class="text-[#F59A23]"
+              class="admin-kit-more-text-color"
               @click="moreSearch"
             >
               <span text-3.6>{{ !showMoreSearch ? "展开" : "收起" }}</span>
               <el-icon
                 style="margin-left: 6px"
-                color="#F59A23"
+                color="var(--el-color-primary)"
                 size="16"
                 v-if="showMoreSearch"
               >
@@ -71,7 +71,7 @@
               </el-icon>
               <el-icon
                 style="margin-left: 6px"
-                color="#F59A23"
+                color="var(--el-color-primary)"
                 size="16"
                 v-else
               >
@@ -127,9 +127,9 @@ import { ref, inject, computed, onMounted, nextTick } from "vue";
 import { ElRow, ElCol, ElButton, ElIcon } from "element-plus";
 import type { pageDataType, SearchConfigItem, ConfigOptions } from "@/types";
 import { getComponent } from "../../utils/componentMap";
-import { useAppStore } from "@/store/modules/app";
+import { usePackageAppConfig } from "@/shared/hooks/usePackageAppConfig";
 
-const appStore = useAppStore();
+const appConfig = usePackageAppConfig();
 
 const props = defineProps<{
   searchConfig?: SearchConfigItem[];
@@ -299,8 +299,8 @@ async function moreSearch() {
   showMoreSearch.value = !showMoreSearch.value;
   await nextTick();
   updateSearchButtonWidth();
-  await appStore.setTableHeight();
-  await appStore.setTableWidth();
+  await appConfig.setTableHeight();
+  await appConfig.setTableWidth();
   emit("setTableHeight");
 }
 </script>
@@ -312,5 +312,9 @@ async function moreSearch() {
 
 .search-form__label {
   white-space: nowrap;
+}
+
+.admin-kit-more-text-color {
+  color: var(--el-color-primary);
 }
 </style>

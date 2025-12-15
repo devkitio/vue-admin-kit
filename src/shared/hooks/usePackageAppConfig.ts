@@ -1,7 +1,7 @@
 /*
  * @Date: 2025-11-26 10:00:00
- * @LastEditTime: 2025-12-09 10:00:00
- * @FilePath: /PageTemplate/src/shared/hooks/useAppConfig.ts
+ * @LastEditTime: 2025-12-15 15:50:01
+ * @FilePath: /PageTemplate/src/shared/hooks/usePackageAppConfig.ts
  * @Description: 简化版的应用配置 Hook - 用于替代原项目的 useAppStore
  */
 import { ref } from "vue";
@@ -126,7 +126,7 @@ let cachedStore: AppConfigStore | null = null;
  *
  * @example
  * ```ts
- * const appConfig = useAppConfig();
+ * const appConfig = usePackageAppConfig();
  *
  * // 获取表格高度
  * const height = appConfig.tableHeight.value;
@@ -138,16 +138,9 @@ let cachedStore: AppConfigStore | null = null;
  * await appConfig.setTableHeight(500);
  * ```
  */
-export function useAppConfig(): AppConfigStore {
+export function usePackageAppConfig(): AppConfigStore {
   if (!cachedStore) {
     cachedStore = createAppConfig();
   }
   return cachedStore;
 }
-
-/**
- * 应用 Store Hook（别名）
- *
- * @description useAppConfig 的别名，用于兼容原项目的 useAppStore 接口
- */
-export const useAppStore = useAppConfig;

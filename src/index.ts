@@ -1,7 +1,7 @@
 /*
  * @Date: 2025-11-07 09:29:39
- * @LastEditTime: 2025-12-12 17:40:19
- * @FilePath: /ruoyi/PageTemplate/src/index.ts
+ * @LastEditTime: 2025-12-15 16:10:07
+ * @FilePath: /PageTemplate/src/index.ts
  * @Description: 包导出方内容
  */
 
@@ -52,10 +52,7 @@ export {
   defineApiConfig,
   definePermissions,
 } from "./components/PageTemplate/hooks/useState";
-export {
-  useAppStore,
-  useAppStore as usePackageAppStore,
-} from "@/store/modules/app";
+export { usePackageAppConfig } from "@/shared/hooks/usePackageAppConfig";
 
 // 导出列配置工具
 export {
@@ -384,83 +381,11 @@ VxeUI.setLanguage("zh-CN");
 // 注册组件
 // 如果页面中已经被显性导入了，则可以不用调用注册
 // 如果是配置式的，没有在页面中显性导入，则需要逐个注册
-VxeUI.component(VxeAlert);
-VxeUI.component(VxeAnchor);
-VxeUI.component(VxeAnchorLink);
-VxeUI.component(VxeAvatar);
-VxeUI.component(VxeBadge);
-VxeUI.component(VxeBreadcrumb);
-VxeUI.component(VxeBreadcrumbItem);
-VxeUI.component(VxeButton);
-VxeUI.component(VxeButtonGroup);
-VxeUI.component(VxeCalendar);
-VxeUI.component(VxeCard);
-VxeUI.component(VxeCarousel);
-VxeUI.component(VxeCarouselItem);
-VxeUI.component(VxeCheckbox);
-VxeUI.component(VxeCheckboxButton);
-VxeUI.component(VxeCheckboxGroup);
-VxeUI.component(VxeCol);
-VxeUI.component(VxeCollapse);
-VxeUI.component(VxeCollapsePane);
-VxeUI.component(VxeColorPicker);
-VxeUI.component(VxeCountdown);
-VxeUI.component(VxeDatePanel);
-VxeUI.component(VxeDatePicker);
-VxeUI.component(VxeDateRangePicker);
-VxeUI.component(VxeDrawer);
-VxeUI.component(VxeEmpty);
-VxeUI.component(VxeForm);
-VxeUI.component(VxeFormGroup);
-VxeUI.component(VxeFormItem);
-VxeUI.component(VxeIcon);
-VxeUI.component(VxeIconPicker);
-VxeUI.component(VxeImage);
-VxeUI.component(VxeImageGroup);
-VxeUI.component(VxeImagePreview);
-VxeUI.component(VxeInput);
-VxeUI.component(VxeLayoutAside);
-VxeUI.component(VxeLayoutBody);
-VxeUI.component(VxeLayoutContainer);
-VxeUI.component(VxeLayoutFooter);
-VxeUI.component(VxeLayoutHeader);
-VxeUI.component(VxeLink);
-VxeUI.component(VxeList);
+
 VxeUI.component(VxeLoading);
-VxeUI.component(VxeMenu);
-VxeUI.component(VxeModal);
-VxeUI.component(VxeNoticeBar);
-VxeUI.component(VxeNumberInput);
-VxeUI.component(VxeOptgroup);
-VxeUI.component(VxeOption);
-VxeUI.component(VxePager);
-VxeUI.component(VxePasswordInput);
-VxeUI.component(VxePrintPageBreak);
-VxeUI.component(VxePrint);
-VxeUI.component(VxePulldown);
-VxeUI.component(VxeRadio);
-VxeUI.component(VxeRadioButton);
-VxeUI.component(VxeRadioGroup);
-VxeUI.component(VxeRate);
-VxeUI.component(VxeResult);
-VxeUI.component(VxeRow);
-VxeUI.component(VxeSelect);
-VxeUI.component(VxeSlider);
-VxeUI.component(VxeSteps);
-VxeUI.component(VxeSwitch);
-VxeUI.component(VxeTabPane);
-VxeUI.component(VxeTableSelect);
-VxeUI.component(VxeTabs);
-VxeUI.component(VxeTag);
-VxeUI.component(VxeTextEllipsis);
-VxeUI.component(VxeText);
-VxeUI.component(VxeTextarea);
-VxeUI.component(VxeTip);
+VxeUI.component(VxeButton);
+VxeUI.component(VxeIcon);
 VxeUI.component(VxeTooltip);
-VxeUI.component(VxeTree);
-VxeUI.component(VxeTreeSelect);
-VxeUI.component(VxeUpload);
-VxeUI.component(VxeWatermark);
 
 VxeUI.component(VxeTable);
 VxeUI.component(VxeColumn);

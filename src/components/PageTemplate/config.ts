@@ -14,6 +14,7 @@ import type {
   DictAdapterConfig,
 } from "@/types";
 import { registerCustomAdapters } from "@/shared/utils/dictAdapters";
+import VXETable from "vxe-table";
 
 // 重导出类型（保持向后兼容）
 export type {
@@ -93,6 +94,10 @@ export function providePageTemplateConfig(config: PageTemplateConfig = {}) {
   mergeConfig(internalConfig.dict, config.dict);
   mergeConfig(internalConfig.dependencies, config.dependencies);
   mergeConfig(internalConfig.ui, config.ui);
+
+  if (config.VXETableConfig) {
+    VXETable.setConfig(config.VXETableConfig);
+  }
 
   if (config.dependencies?.customAdapters) {
     registerCustomAdapters(

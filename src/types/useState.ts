@@ -21,81 +21,116 @@ export type {
   PermissionConfig,
 };
 
-/** useState 日志器类型别名 */
+/**
+ * useState 日志器类型别名
+ * @description Logger 类型的别名
+ */
 export type UseStateLogger = Logger;
 
 // ============================================================
 // 回调上下文类型
 // ============================================================
 
-/** 操作类型 */
+/**
+ * 操作类型
+ * @description CRUD 操作类型枚举
+ */
 export type ActionType = "list" | "delete" | "add" | "update";
 
-/** 错误回调上下文 */
+/**
+ * 错误回调上下文
+ * @description 请求失败时的上下文信息
+ */
 export interface UseStateErrorContext {
-  action: ActionType;
-  params?: Record<string, any>;
-  error?: unknown;
-  response?: any;
-  message?: string;
+  action: ActionType; // 操作类型
+  params?: Record<string, any>; // 请求参数
+  error?: unknown; // 错误对象
+  response?: any; // 响应数据
+  message?: string; // 错误消息
 }
 
-/** 成功回调上下文 */
+/**
+ * 成功回调上下文
+ * @description 请求成功时的上下文信息
+ */
 export interface UseStateSuccessContext {
-  action: ActionType;
-  params?: Record<string, any>;
-  response: any;
+  action: ActionType; // 操作类型
+  params?: Record<string, any>; // 请求参数
+  response: any; // 响应数据
 }
 
-/** 请求处理器 */
+/**
+ * 请求处理器
+ * @description 请求成功/失败的回调处理器
+ */
 export interface UseStateHandlers {
-  onError?: (context: UseStateErrorContext) => void;
-  onSuccess?: (context: UseStateSuccessContext) => void;
+  onError?: (context: UseStateErrorContext) => void; // 错误回调
+  onSuccess?: (context: UseStateSuccessContext) => void; // 成功回调
 }
 
 // ============================================================
 // 配置包装类型
 // ============================================================
 
-/** 包装后的配置类型 */
+/**
+ * 包装后的配置类型
+ * @description 带有 options 的配置包装结构
+ * @template TConfig - 配置类型
+ */
 export interface WrappedConfig<TConfig> {
-  config: TConfig;
-  options: ConfigOptions;
+  config: TConfig; // 配置数组
+  options: ConfigOptions; // 配置选项
 }
 
-/** 可能是包装的配置类型 */
+/**
+ * 可能是包装的配置类型
+ * @description 配置可以是数组或包装后的对象
+ * @template TConfig - 配置类型
+ */
 export type MaybeConfig<TConfig> = TConfig | WrappedConfig<TConfig>;
 
-/** 参数提供器类型 */
+/**
+ * 参数提供器类型
+ * @description 动态获取参数的函数类型
+ */
 export type ParamsProvider = () => Record<string, any> | undefined;
 
 // ============================================================
 // useState 选项类型
 // ============================================================
 
-/** useState 配置选项 */
+/**
+ * useState 配置选项
+ * @description useState Hook 的初始化参数
+ * @template TSearch - 搜索配置类型
+ * @template TForm - 表单配置类型
+ * @template TColumns - 列配置类型
+ */
 export interface UseStateOptions<
   TSearch extends SearchConfigItem[] = SearchConfigItem[],
   TForm extends FormConfigItem[] = FormConfigItem[],
   TColumns extends ColumnConfigItem[] = ColumnConfigItem[]
 > {
-  params?: Record<string, any>;
-  tableOptions?: Record<string, any>;
-  searchConfig?: MaybeConfig<TSearch>;
-  formConfig?: MaybeConfig<TForm>;
-  columnsConfig?: TColumns;
-  provideName?: string;
-  requestHandlers?: UseStateHandlers;
-  logger?: UseStateLogger;
-  [x: string]: any;
+  params?: Record<string, any>; // 初始查询参数
+  tableOptions?: Record<string, any>; // 表格配置
+  searchConfig?: MaybeConfig<TSearch>; // 搜索配置
+  formConfig?: MaybeConfig<TForm>; // 表单配置
+  columnsConfig?: TColumns; // 列配置
+  provideName?: string; // provide 名称
+  requestHandlers?: UseStateHandlers; // 请求处理器
+  logger?: UseStateLogger; // 日志器
+  [x: string]: any; // 其他扩展属性
 }
 
 // ============================================================
 // 响应检查类型
 // ============================================================
 
-/** 响应检查选项 */
+/**
+ * 响应检查选项
+ * @description 检查 API 响应的配置选项
+ */
 export interface CheckResOptions {
-  logger: Logger;
-  onError?: (context: { message: string; response: any }) => void;
+  logger: Logger; // 日志器
+  onError?: (context: { message: string; response: any }) => void; // 错误回调
 }

@@ -1,7 +1,7 @@
 <!--
  * @Date: 2025-10-23 13:25:30
- * @LastEditTime: 2025-12-15 09:26:15
- * @FilePath: /ruoyi/PageTemplate/src/Table/index.vue
+ * @LastEditTime: 2025-12-15 15:55:20
+ * @FilePath: /PageTemplate/src/components/Table/index.vue
  * @Description: 表格组件
 -->
 <template>
@@ -81,10 +81,10 @@ import {
   useGridEventListeners,
   useGridAttrs,
 } from "./hooks/useGridEventListeners";
-import { useAppStore } from "@/store/modules/app";
+import { usePackageAppConfig } from "@/shared/hooks/usePackageAppConfig";
 import { usePermissionCheck } from "./hooks/usePermissionCheck";
 
-const appStore = useAppStore();
+const appConfig = usePackageAppConfig();
 const pageData: pageDataType = inject("pageData")!;
 const searchDataSuccessCallback = inject("searchDataSuccessCallback");
 const emit = defineEmits<{
@@ -95,8 +95,8 @@ const emit = defineEmits<{
 const formItemSize = inject<"small" | "default" | "large" | "">("formItemSize");
 
 async function setTableHeight() {
-  await appStore.setTableHeight();
-  await appStore.setTableWidth();
+  await appConfig.setTableHeight();
+  await appConfig.setTableWidth();
 }
 
 onMounted(async () => {

@@ -23,19 +23,25 @@
   "engines": {
     "node": ">=18.0.0"
   },
-  "main": "./dist/vue-admin-kit.umd.js",
+  "main": "./dist/vue-admin-kit.es.js",
   "module": "./dist/vue-admin-kit.es.js",
   "types": "./dist/types/index.d.ts",
   "exports": {
     ".": {
       "types": "./dist/types/index.d.ts",
       "import": "./dist/vue-admin-kit.es.js",
-      "require": "./dist/vue-admin-kit.umd.js"
+      "require": "./dist/vue-admin-kit.es.js"
+    },
+    "./full": {
+      "types": "./dist/types/index.d.ts",
+      "import": "./dist/vue-admin-kit.full.es.js",
+      "require": "./dist/vue-admin-kit.full.umd.js"
     },
     "./types": {
       "types": "./dist/types/types/index.d.ts"
     },
-    "./style.css": "./dist/vue-admin-kit.css"
+    "./style.css": "./dist/vue-admin-kit.css",
+    "./style.full.css": "./dist/vue-admin-kit.full.css"
   },
   "files": [
     "dist",
@@ -49,9 +55,12 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "vite build && vue-tsc --project tsconfig.build.json && tsc-alias -p tsconfig.build.json",
+    "build": "pnpm build:code && pnpm build:types",
     "build:watch": "vite build --watch",
-    "build:code": "vite build",
+    "build:code": "vite build && BUILD_FULL=true vite build",
+    "build:code:lite": "vite build",
+    "build:code:lite:watch": "vite build --watch",
+    "build:code:full": "BUILD_FULL=true vite build",
     "build:types": "vue-tsc --project tsconfig.build.json && tsc-alias -p tsconfig.build.json",
     "preview": "vite preview",
     "lint": "eslint --fix",
@@ -70,10 +79,15 @@
     "@vueuse/core": "^10.0.0 || ^12.0.0",
     "@wangeditor/editor": "^5.0.0",
     "@wangeditor/editor-for-vue": "^5.0.0",
-    "dayjs": "^1.11.0",
     "dompurify": "^3.0.0",
     "element-plus": "^2.0.0",
-    "vue": "^3.4.0"
+    "vue": "^3.4.0",
+    "vxe-pc-ui": "^4.0.0",
+    "vxe-table": "^4.0.0",
+    "xe-utils": "^3.0.0"
+  },
+  "dependencies": {
+    "dayjs": "^1.11.0"
   },
   "peerDependenciesMeta": {
     "@wangeditor/editor": {

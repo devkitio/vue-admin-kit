@@ -8,7 +8,7 @@ import { computed, type Ref } from "vue";
 import { VxeColumnPropTypes } from "vxe-table";
 import { useOperateButtons } from "./useOperateButtons";
 import type { pageDataType, ColumnConfigItem } from "@/types";
-import { useAppStore } from "@/store/modules/app";
+import { usePackageAppConfig } from "@/shared/hooks/usePackageAppConfig";
 
 /**
  * 表格配置 Hook
@@ -45,7 +45,7 @@ export function useTableConfig(
   externalColumns?: Ref<ColumnConfigItem[]>
 ) {
   const { renderOperateButtons } = useOperateButtons(formItemSize || "default");
-  const appStore = useAppStore();
+  const appConfig = usePackageAppConfig();
 
   // 缓存表格基础配置，避免每次重新创建整个对象
   const baseTableOptions = computed(() => {
@@ -63,7 +63,7 @@ export function useTableConfig(
     return (columns as ColumnConfigItem[]).map((column) => ({
       ...column,
       showOverflow: "tooltip" as VxeColumnPropTypes.ShowOverflow,
-      align: appStore.tableAlign as unknown as VxeColumnPropTypes.Align,
+      align: appConfig.tableAlign as unknown as VxeColumnPropTypes.Align,
       minWidth: 200,
     }));
   });

@@ -1,7 +1,7 @@
 <!--
  * @Date: 2025-10-11 17:39:09
- * @LastEditTime: 2025-12-15 13:07:45
- * @FilePath: /PageTemplate/src/PageTemplate/index.vue
+ * @LastEditTime: 2025-12-15 15:28:07
+ * @FilePath: /PageTemplate/src/components/PageTemplate/index.vue
  * @Description: 页面模板组件
 -->
 <template>
@@ -308,12 +308,12 @@ function drawerClose() {
 </script>
 
 <style>
-.admin-kit-page-template {
+/* .admin-kit-page-template {
   padding-right: 16px;
 }
 
 .admin-kit-page-template .table-section {
   background: #fff;
   border-radius: 8px;
-}
+} */
 </style>

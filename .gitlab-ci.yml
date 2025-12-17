@@ -1,0 +1,56 @@
+stages:
+  - install
+  - lint
+  - test
+  - build
+
+variables:
+  NODE_VERSION: "18"
+
+before_script:
+  - corepack enable
+  - corepack prepare pnpm@9.15.0 --activate
+
+cache:
+  key:
+    files:
+      - pnpm-lock.yaml
+  paths:
+    - node_modules/
+    - .pnpm-store/
+
+install:
+  stage: install
+  image: node:${NODE_VERSION}
+  script:
+    - pnpm install --frozen-lockfile
+  artifacts:
+    paths:
+      - node_modules/
+    expire_in: 1 hour
+
+lint:
+  stage: lint
+  image: node:${NODE_VERSION}
+  needs: [install]
+  script:
+    - pnpm lint
+
+test:
+  stage: test
+  image: node:${NODE_VERSION}
+  needs: [install]
+  script:
+    - pnpm test
+  coverage: '/All files[^|]*\|[^|]*\s+([\d\.]+)/'
+
+build:
+  stage: build
+  image: node:${NODE_VERSION}
+  needs: [lint, test]
+  script:
+    - pnpm build
+  artifacts:
+    paths:
+      - dist/
+    expire_in: 1 week

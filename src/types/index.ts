@@ -91,7 +91,6 @@ export type {
   ComponentLibraryApis,
 } from "./api";
 
-export { defaultOssApi } from "./api";
 
 // ============================================================
 // useState Hook 类型

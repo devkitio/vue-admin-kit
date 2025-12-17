@@ -1,6 +1,6 @@
 <!--
  * @Date: 2025-11-25 15:31:18
- * @LastEditTime: 2025-12-15 17:04:16
+ * @LastEditTime: 2025-12-17 10:00:00
  * @FilePath: /PageTemplate/README.md
  * @Description:
 -->
@@ -25,20 +25,6 @@ npm install vue-admin-kit
 pnpm add vue-admin-kit
 ```
 
-## 版本选择
-
-vue-admin-kit 提供两个版本：
-
-### 精简版（推荐）
-
-适合已有 element-plus、vxe-table 等依赖的项目，体积更小。
-
-```typescript
-// main.ts
-import { setupPageTemplate } from "vue-admin-kit";
-import "vue-admin-kit/style.css";
-```
-
 需要安装以下 peerDependencies：
 
 ```json
@@ -53,35 +39,13 @@ import "vue-admin-kit/style.css";
 }
 ```
 
-### 完整版
-
-内置所有依赖，适合快速开始或不想管理依赖的项目。
-
-```typescript
-// main.ts
-import { setupPageTemplate } from "vue-admin-kit/full";
-import "vue-admin-kit/style.full.css";
-```
-
-完整版只需要安装 `vue`：
-
-```json
-{
-  "vue": "^3.4.0"
-}
-```
-
 ## 快速开始
 
 ### 1. 引入样式
 
 ```typescript
 // main.ts
-// 精简版
 import "vue-admin-kit/style.css";
-
-// 或完整版
-import "vue-admin-kit/style.full.css";
 ```
 
 ### 2. 初始化配置
@@ -1102,6 +1066,20 @@ isEmpty(""); // true
 isEmpty([]); // true
 isEmpty({}); // true
 isNotEmpty("hello"); // true
+
+// 响应处理工具
+import { formatterRes, formatterListRes, checkRes } from "vue-admin-kit";
+
+// 格式化通用响应（支持 {code, data} 和 [err, data] 两种格式）
+const data = formatterRes(response);
+
+// 格式化列表响应（自动提取 rows 和 total）
+const { rows, total } = formatterListRes(response);
+
+// 检查响应结果（自动处理错误提示）
+if (checkRes(response, { logger: console })) {
+  // 处理成功逻辑
+}
 ```
 
 ## 对话框 Hook
@@ -1339,7 +1317,9 @@ if (hasRole(["admin"])) {
 }
 ```
 
-## 表格高度事件
+## 表格高度管理
+
+### 高度事件发射器
 
 用于在表格高度变化时触发更新。
 
@@ -1354,6 +1334,24 @@ const { emitSetTableHeight } = useTableHeightEmitter(emit);
 emitSetTableHeight();
 
 // 自动触发：当 appStore.tableHeight 变化时会自动触发
+```
+
+### 高度计算 Hook
+
+自动计算表格高度，使其适应屏幕剩余空间。
+
+```typescript
+import { useTableHeight } from "vue-admin-kit";
+
+const { tableHeight } = useTableHeight({
+  // 底部留白（可选，默认 20）
+  resizeHeightOffset: 20,
+  // 额外的依赖项（可选）
+  resizeHeightDeps: [someRef],
+});
+
+// 在 vxe-table 中使用
+// <vxe-grid :height="tableHeight" ... />
 ```
 
 ## 类型导出
@@ -1408,7 +1406,7 @@ import type {
 ### v1.0.1 (2025-12-15)
 
 - **架构升级**：
-  - 支持双版本构建（Lite/Full），优化依赖管理，显著减小包体积。
+  - 优化依赖管理，移除不必要的打包依赖，显著减小包体积。
   - 项目结构重构，迁移至 ESLint Flat 配置。
   - 集成 Vitest 单元测试框架与 GitLab CI 自动化流程。
 

@@ -11,6 +11,16 @@
  * @module shared/utils/validate
  */
 
+const URL_REGEX =
+  /^(https?|ftp):\/\/([a-zA-Z0-9.-]+(:[a-zA-Z0-9.&%$-]+)*@)*((25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9][0-9]?)(\.(25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])){3}|([a-zA-Z0-9-]+\.)*[a-zA-Z0-9-]+\.(com|edu|gov|int|mil|net|org|biz|arpa|info|name|pro|aero|coop|museum|[a-zA-Z]{2}))(:[0-9]+)*(\/($|[a-zA-Z0-9.,?'\\+&%$#=~_-]+))*$/;
+const EMAIL_REGEX =
+  /^(([^<>()\]\\.,;:\s@"]+(\.[^<>()\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
+const PHONE_REGEX = /^1[3-9]\d{9}$/;
+const LOWER_CASE_REGEX = /^[a-z]+$/;
+const UPPER_CASE_REGEX = /^[A-Z]+$/;
+const ALPHABETS_REGEX = /^[A-Za-z]+$/;
+const EXTERNAL_REGEX = /^(https?:|mailto:|tel:)/;
+
 /**
  * 路径匹配器（支持通配符）
  *
@@ -67,7 +77,7 @@ export function isHttp(url: string): boolean {
  * ```
  */
 export function isExternal(path: string): boolean {
-  return /^(https?:|mailto:|tel:)/.test(path);
+  return EXTERNAL_REGEX.test(path);
 }
 
 /**
@@ -84,9 +94,7 @@ export function isExternal(path: string): boolean {
  * ```
  */
 export function validURL(url: string): boolean {
-  const reg =
-    /^(https?|ftp):\/\/([a-zA-Z0-9.-]+(:[a-zA-Z0-9.&%$-]+)*@)*((25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9][0-9]?)(\.(25[0-5]|2[0-4][0-9]|1[0-9]{2}|[1-9]?[0-9])){3}|([a-zA-Z0-9-]+\.)*[a-zA-Z0-9-]+\.(com|edu|gov|int|mil|net|org|biz|arpa|info|name|pro|aero|coop|museum|[a-zA-Z]{2}))(:[0-9]+)*(\/($|[a-zA-Z0-9.,?'\\+&%$#=~_-]+))*$/;
-  return reg.test(url);
+  return URL_REGEX.test(url);
 }
 
 /**
@@ -102,9 +110,7 @@ export function validURL(url: string): boolean {
  * ```
  */
 export function validEmail(email: string): boolean {
-  const reg =
-    /^(([^<>()\]\\.,;:\s@"]+(\.[^<>()\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
-  return reg.test(email);
+  return EMAIL_REGEX.test(email);
 }
 
 /**
@@ -120,8 +126,7 @@ export function validEmail(email: string): boolean {
  * ```
  */
 export function validPhone(phone: string): boolean {
-  const reg = /^1[3-9]\d{9}$/;
-  return reg.test(phone);
+  return PHONE_REGEX.test(phone);
 }
 
 /**
@@ -131,8 +136,7 @@ export function validPhone(phone: string): boolean {
  * @returns 是否为纯小写字母
  */
 export function validLowerCase(str: string): boolean {
-  const reg = /^[a-z]+$/;
-  return reg.test(str);
+  return LOWER_CASE_REGEX.test(str);
 }
 
 /**
@@ -142,8 +146,7 @@ export function validLowerCase(str: string): boolean {
  * @returns 是否为纯大写字母
  */
 export function validUpperCase(str: string): boolean {
-  const reg = /^[A-Z]+$/;
-  return reg.test(str);
+  return UPPER_CASE_REGEX.test(str);
 }
 
 /**
@@ -153,8 +156,7 @@ export function validUpperCase(str: string): boolean {
  * @returns 是否为纯字母
  */
 export function validAlphabets(str: string): boolean {
-  const reg = /^[A-Za-z]+$/;
-  return reg.test(str);
+  return ALPHABETS_REGEX.test(str);
 }
 
 /**

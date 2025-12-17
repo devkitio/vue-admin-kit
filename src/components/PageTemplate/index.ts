@@ -173,6 +173,12 @@ export { default as WangeEitor } from "./components/formControls/WangeEitor.vue"
  */
 export { default as DictHelper } from "./components/helpers/DictHelper.vue";
 
+/**
+ * DictTag 字典标签组件
+ * @description 纯粹的字典标签显示组件
+ */
+export { default as DictTag } from "@/shared/components/DictTag/index.vue";
+
 // ============================================================
 // 类型导出
 // ============================================================

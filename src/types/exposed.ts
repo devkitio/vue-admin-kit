@@ -16,9 +16,10 @@ export interface PageTemplateExposed {
    * @param successCallback - 成功回调
    */
   importFile: (
-    api: (data: FormData) => Promise<any>,
-    templateName?: string,
-    successCallback?: () => void
+    importApi: (formData: FormData) => Promise<any>,
+    getData: () => void,
+    downloadErrorFileApi?: (errorId: any) => Promise<Blob>,
+    errorFileName?: string
   ) => Promise<void>;
 
   /**

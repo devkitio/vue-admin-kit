@@ -22,7 +22,7 @@ import {
 import { ref, inject, computed, reactive } from "vue";
 import { useInjectedFormItemSize } from "@/shared/hooks/useFormItemSize";
 import { usePageTemplateConfig } from "@/components/PageTemplate/config";
-import { defaultOssApi } from "@/types";
+import { defaultOssApi } from "@/shared/utils/oss";
 import { checkRes } from "@/shared/utils/checkRes";
 
 const pageTemplateConfig = usePageTemplateConfig();

@@ -94,7 +94,7 @@ import { ElCard } from "element-plus";
 
 const slots = useSlots();
 
-import type { pageDataType, ColumnConfigItem } from "@/types";
+import type { pageDataType, ColumnConfigItem, PageTemplateExposed } from "@/types";
 import SearchForm from "./components/search/SearchForm.vue";
 import DetailDialog from "./components/dialogs/DetailDialog.vue";
 import FormDialog from "./components/dialogs/FormDialog.vue";
@@ -276,17 +276,6 @@ function handleSearch() {
 function handleReset() {
   emit("reset");
   handleSearch();
-}
-
-export interface PageTemplateExposed {
-  importFile: typeof importFile;
-  handleAdd: typeof handleAdd;
-  handleEdit: typeof handleEdit;
-  handleDetail: typeof handleDetail;
-  handleDelete: typeof handleDelete;
-  handleSearch: typeof handleSearch;
-  handleReset: typeof handleReset;
-  downloadFile: typeof downloadFile;
 }
 
 defineExpose<PageTemplateExposed>({

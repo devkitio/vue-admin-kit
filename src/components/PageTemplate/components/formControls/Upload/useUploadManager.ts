@@ -1,7 +1,7 @@
 import { computed, inject, reactive, ref } from "vue";
 import { ElMessage, ElMessageBox } from "element-plus";
 import { usePageTemplateConfig } from "@/components/PageTemplate/config";
-import { defaultOssApi } from "@/types";
+import { defaultOssApi } from "@/shared/utils/oss";
 import { checkRes } from "@/shared/utils/checkRes";
 import type {
   FileItem,

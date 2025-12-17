@@ -37,6 +37,7 @@ export {
   UploadCard,
   WangeEitor,
   DictHelper,
+  DictTag,
   downloadFile,
   useTableHeightEmitter,
 } from "./components/PageTemplate/index";

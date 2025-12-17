@@ -1,6 +1,6 @@
 <!--
  * @Date: 2025-10-23 13:25:30
- * @LastEditTime: 2025-12-15 15:55:20
+ * @LastEditTime: 2025-12-17 11:28:57
  * @FilePath: /PageTemplate/src/components/Table/index.vue
  * @Description: 表格组件
 -->
@@ -59,15 +59,7 @@
 </template>
 
 <script setup lang="ts">
-import {
-  computed,
-  ref,
-  useSlots,
-  inject,
-  onMounted,
-  useAttrs,
-  type Ref,
-} from "vue";
+import { computed, ref, useSlots, inject, useAttrs, watch } from "vue";
 import { ElPagination } from "element-plus";
 import { VxeGrid } from "vxe-table";
 
@@ -82,6 +74,7 @@ import {
   useGridAttrs,
 } from "./hooks/useGridEventListeners";
 import { usePackageAppConfig } from "@/shared/hooks/usePackageAppConfig";
+import { useTableHeight } from "@/shared/hooks/useTableHeight";
 import { usePermissionCheck } from "./hooks/usePermissionCheck";
 
 const appConfig = usePackageAppConfig();
@@ -94,14 +87,16 @@ const emit = defineEmits<{
 }>();
 const formItemSize = inject<"small" | "default" | "large" | "">("formItemSize");
 
+// 表格高度状态（单实例共享）
+const { tableHeight, calculateTableHeight } = useTableHeight();
+
 async function setTableHeight() {
-  await appConfig.setTableHeight();
-  await appConfig.setTableWidth();
+  await calculateTableHeight();
 }
 
-onMounted(async () => {
-  await setTableHeight();
-});
+// onMounted(async () => {
+//   await setTableHeight();
+// });
 
 const slots = useSlots();
 const gridRef = ref();
@@ -129,12 +124,14 @@ const tableOperationConfig = computed(
   () => pageData.tableOptions?.tableOperationConfig ?? []
 );
 
-// 表格高度
+// 表格配置项
 const tableOptions = computed(() => {
   return {
     ...baseTableOptions.value,
     columns: finalColumns.value,
-    height: 500,
+    height: tableHeight.value || 500,
+    size: appConfig.tableSize.value,
+    align: appConfig.tableAlign.value,
   };
 });
 
@@ -160,7 +157,8 @@ function reloadColumn() {
     console.error("没有获取到表格实例");
     return;
   }
-  $grid.reloadColumn();
+  // 传入最新的列配置，确保对齐方式等变更能立即生效
+  // $grid.reloadColumn(finalColumns.value);
 }
 
 const attrs = useAttrs();

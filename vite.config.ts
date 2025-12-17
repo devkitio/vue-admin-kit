@@ -1,6 +1,6 @@
 /*
  * @Date: 2025-11-07 09:29:39
- * @LastEditTime: 2025-12-15 16:51:10
+ * @LastEditTime: 2025-12-16 17:39:09
  * @FilePath: /PageTemplate/vite.config.ts
  * @Description:
  */
@@ -9,17 +9,11 @@ import vue from "@vitejs/plugin-vue";
 import vueJsx from "@vitejs/plugin-vue-jsx";
 import UnoCSS from "unocss/vite";
 import { resolve } from "path";
-import { lazyImport, VxeResolver } from "vite-plugin-lazy-import";
 
 const isWatch = process.argv.includes("--watch");
-// 通过环境变量控制是否打包 vxe 依赖
-const buildFull = process.env.BUILD_FULL === "true";
 
-// full 版本只保留 vue 作为外部依赖
-const fullExternal = ["vue"];
-
-// 精简版的外部依赖（所有第三方库都不打包）
-const liteExternal = [
+// 外部依赖（所有第三方库都不打包，由宿主项目提供）
+const external = [
   "vue",
   "element-plus",
   /^element-plus\/.*/,
@@ -36,28 +30,8 @@ const liteExternal = [
   "xe-utils",
 ];
 
-// 根据构建模式决定外部依赖
-const external = buildFull ? fullExternal : liteExternal;
-
-// 文件名后缀
-const fileSuffix = buildFull ? ".full" : "";
-
 export default defineConfig({
-  plugins: [
-    vue(),
-    vueJsx(),
-    UnoCSS(),
-    lazyImport({
-      resolvers: [
-        VxeResolver({
-          libraryName: "vxe-pc-ui",
-        }),
-        VxeResolver({
-          libraryName: "vxe-table",
-        }),
-      ],
-    }),
-  ],
+  plugins: [vue(), vueJsx(), UnoCSS()],
 
   server: {
     port: 3000,
@@ -75,37 +49,31 @@ export default defineConfig({
     lib: {
       entry: resolve(__dirname, "src/index.ts"),
       name: "VueAdminKit",
-      fileName: (format) => `vue-admin-kit${fileSuffix}.${format}.js`,
-      // 精简版只构建 ES 格式（避免 UMD 的 globals 警告），完整版构建两种格式
-      formats: isWatch ? ["es"] : buildFull ? ["es", "umd"] : ["es"],
+      fileName: (format) => `vue-admin-kit.${format}.js`,
+      formats: ["es"],
     },
     rollupOptions: {
       external,
       output: {
-        globals: buildFull
-          ? {
-              vue: "Vue",
-            }
-          : {
-              vue: "Vue",
-              "element-plus": "ElementPlus",
-              "@vueuse/core": "VueUse",
-              dompurify: "DOMPurify",
-              "@element-plus/icons-vue": "ElementPlusIconsVue",
-              "@wangeditor/editor": "WangEditor",
-              "@wangeditor/editor-for-vue": "WangEditorForVue",
-              "vxe-pc-ui": "VxeUI",
-              "vxe-table": "VxeTable",
-              "xe-utils": "XEUtils",
-            },
+        globals: {
+          vue: "Vue",
+          "element-plus": "ElementPlus",
+          "@vueuse/core": "VueUse",
+          dompurify: "DOMPurify",
+          "@element-plus/icons-vue": "ElementPlusIconsVue",
+          "@wangeditor/editor": "WangEditor",
+          "@wangeditor/editor-for-vue": "WangEditorForVue",
+          "vxe-pc-ui": "VxeUI",
+          "vxe-table": "VxeTable",
+          "xe-utils": "XEUtils",
+        },
         exports: "named",
-        assetFileNames: `vue-admin-kit${fileSuffix}.[ext]`,
+        assetFileNames: "vue-admin-kit.[ext]",
         banner: "/* vue-admin-kit | MIT License */",
       },
     },
     outDir: "dist",
-    // 只在第一次构建时清空目录
-    emptyOutDir: !buildFull,
+    emptyOutDir: true,
     cssCodeSplit: false,
     sourcemap: false,
     minify: isWatch ? false : "terser",

@@ -32,16 +32,10 @@
       "import": "./dist/vue-admin-kit.es.js",
       "require": "./dist/vue-admin-kit.es.js"
     },
-    "./full": {
-      "types": "./dist/types/index.d.ts",
-      "import": "./dist/vue-admin-kit.full.es.js",
-      "require": "./dist/vue-admin-kit.full.umd.js"
-    },
     "./types": {
       "types": "./dist/types/types/index.d.ts"
     },
-    "./style.css": "./dist/vue-admin-kit.css",
-    "./style.full.css": "./dist/vue-admin-kit.full.css"
+    "./style.css": "./dist/vue-admin-kit.css"
   },
   "files": [
     "dist",
@@ -57,10 +51,7 @@
     "dev": "vite",
     "build": "pnpm build:code && pnpm build:types",
     "build:watch": "vite build --watch",
-    "build:code": "vite build && BUILD_FULL=true vite build",
-    "build:code:lite": "vite build",
-    "build:code:lite:watch": "vite build --watch",
-    "build:code:full": "BUILD_FULL=true vite build",
+    "build:code": "vite build",
     "build:types": "vue-tsc --project tsconfig.build.json && tsc-alias -p tsconfig.build.json",
     "preview": "vite preview",
     "lint": "eslint --fix",

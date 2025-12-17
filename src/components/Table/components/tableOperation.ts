@@ -6,7 +6,7 @@
  */
 import { defineComponent, inject } from "vue";
 import type { OperateColumn, pageDataType } from "@/types";
-import { createOperateButton } from "../hooks/useOperateButton";
+import { createOperateButton } from "../hooks/useOperateButtons";
 import { usePermissionCheck } from "../hooks/usePermissionCheck";
 
 /**

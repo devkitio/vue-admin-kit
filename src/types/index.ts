@@ -116,6 +116,7 @@ export type {
 
 export type {
   FormItemSizeType,
+  CalculateHeightFn,
   PageTemplateDependencies,
   PageTemplateDictOptions,
   PageTemplateUIOptions,

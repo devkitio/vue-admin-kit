@@ -24,6 +24,39 @@ export type FormItemSizeType = SizeType;
 // ============================================================
 
 /**
+ * 表格高度计算函数类型
+ * @description 接收搜索表单高度，返回表格应有的高度
+ * @param formHeight - 搜索表单的高度（像素）
+ * @returns 表格高度（像素）
+ *
+ * @example
+ * ```ts
+ * // 简单示例：视口高度减去固定元素高度
+ * const calculateHeight = (formHeight: number) => {
+ *   return window.innerHeight - formHeight - 200;
+ * };
+ *
+ * // 复杂示例：考虑多种布局元素
+ * const calculateHeight = (formHeight: number) => {
+ *   const navbarHeight = 50;
+ *   const tagsHeight = layout.tagsView.value ? 34 : 0;
+ *   const padding = 16;
+ *   const cardHeaderHeight = 62;
+ *   const paginationHeight = 56;
+ *
+ *   return window.innerHeight
+ *     - navbarHeight
+ *     - tagsHeight
+ *     - padding
+ *     - formHeight
+ *     - cardHeaderHeight
+ *     - paginationHeight;
+ * };
+ * ```
+ */
+export type CalculateHeightFn = (formHeight: number) => number;
+
+/**
  * PageTemplate 依赖注入配置
  * @description 组件库运行时依赖的外部服务配置
  */
@@ -35,8 +68,8 @@ export interface PageTemplateDependencies {
     dictType: string,
     options: DictLoadOptions
   ) => Promise<DictLoadResult>;
-  tableHeightResolver?: () => Promise<number> | number; // 表格高度计算函数
-  tableWidthResolver?: (options?: {
+  calculateHeight?: CalculateHeightFn; // 表格高度计算函数
+  calculateWidth?: (options?: {
     // 表格宽度计算函数
     waitForVisible?: boolean;
   }) => Promise<number> | number;

@@ -8,7 +8,7 @@ import { computed, h, ref, watch } from "vue";
 import { DictHelper } from "@/components/PageTemplate";
 import type { ColumnConfigItem, pageDataType, DictDataOption } from "@/types";
 import { preloadDicts, useDictReactive } from "@/shared/hooks/useDict";
-import { useDictStore } from "@/shared/hooks/useDictStore";
+import { getDictManager } from "@/shared/utils/DictManager";
 
 /**
  * 字典列增强 Hook
@@ -114,7 +114,6 @@ export function useDictColumns(pageData: pageDataType) {
   };
 
   // 构建筛选项（随字典变化）
-  const dictStore = useDictStore();
   const buildFilterOptionsFromDict = (
     dictType: string
   ): { label: string; value: string | number }[] => {
@@ -123,7 +122,7 @@ export function useDictColumns(pageData: pageDataType) {
     const list =
       reactiveList && reactiveList.length > 0
         ? reactiveList
-        : dictStore.getDict(dictType) || [];
+        : getDictManager().get(dictType) || [];
     return list.map((d) => ({ label: d.label, value: d.value }));
   };
 

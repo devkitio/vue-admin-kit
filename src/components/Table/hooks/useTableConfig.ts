@@ -1,14 +1,17 @@
 /*
  * @Date: 2025-10-14 16:33:06
- * @LastEditTime: 2025-12-09 10:00:00
- * @FilePath: /PageTemplate/src/Table/hooks/useTableConfig.ts
+ * @LastEditTime: 2025-12-16 15:27:55
+ * @FilePath: /PageTemplate/src/components/Table/hooks/useTableConfig.ts
  * @Description: 表格配置组合函数
  */
 import { computed, type Ref } from "vue";
 import { VxeColumnPropTypes } from "vxe-table";
 import { useOperateButtons } from "./useOperateButtons";
-import type { pageDataType, ColumnConfigItem } from "@/types";
-import { usePackageAppConfig } from "@/shared/hooks/usePackageAppConfig";
+import type {
+  pageDataType,
+  ColumnConfigItem,
+  OperateColumnBase,
+} from "@/types";
 
 /**
  * 表格配置 Hook
@@ -45,7 +48,6 @@ export function useTableConfig(
   externalColumns?: Ref<ColumnConfigItem[]>
 ) {
   const { renderOperateButtons } = useOperateButtons(formItemSize || "default");
-  const appConfig = usePackageAppConfig();
 
   // 缓存表格基础配置，避免每次重新创建整个对象
   const baseTableOptions = computed(() => {
@@ -60,11 +62,11 @@ export function useTableConfig(
       externalColumns?.value || baseTableOptions.value?.columns || [];
 
     // 统一添加默认属性（只计算一次）
+    // 注意：用户在列配置中设置的属性优先级更高
     return (columns as ColumnConfigItem[]).map((column) => ({
-      ...column,
       showOverflow: "tooltip" as VxeColumnPropTypes.ShowOverflow,
-      align: appConfig.tableAlign as unknown as VxeColumnPropTypes.Align,
       minWidth: 200,
+      ...column, // 用户配置放在最后，确保可以覆盖默认值
     }));
   });
 
@@ -75,8 +77,8 @@ export function useTableConfig(
     if (!operateColumns.length) return null;
 
     const filteredColumns = operateColumns
-      .filter((item) => checkPermission(item.hasPermi))
-      .filter((item) =>
+      .filter((item: OperateColumnBase) => checkPermission(item.hasPermi))
+      .filter((item: OperateColumnBase) =>
         item.show
           ? typeof item.show === "function"
             ? item.show(pageData)
@@ -92,7 +94,11 @@ export function useTableConfig(
     if (filteredColumns.length >= 3) {
       const titleLength = filteredColumns
         .slice(0, 2)
-        .reduce((total, col) => total + (col.title ? col.title.length : 0), 0);
+        .reduce(
+          (total: number, col: OperateColumnBase) =>
+            total + (col.title ? col.title.length : 0),
+          0
+        );
       // 前两个标题 + 更多 连个字
       width =
         titleLength * wordWidth +
@@ -106,7 +112,8 @@ export function useTableConfig(
     } else {
       // 小于等于两个操作列 计算所有标题长度 + 间隔宽度
       const titleLength = filteredColumns.reduce(
-        (total, col) => total + (col.title ? col.title.length : 0),
+        (total: number, col: OperateColumnBase) =>
+          total + (col.title ? col.title.length : 0),
         0
       );
       width =

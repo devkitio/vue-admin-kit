@@ -110,10 +110,10 @@ importers:
         version: 2.2.12(typescript@5.7.3)
       vxe-pc-ui:
         specifier: ^4.11.1
-        version: 4.11.1(vue@3.5.23(typescript@5.7.3))
+        version: 4.11.8(vue@3.5.23(typescript@5.7.3))
       vxe-table:
         specifier: ^4.17.28
-        version: 4.17.28(vue@3.5.23(typescript@5.7.3))
+        version: 4.17.31(vue@3.5.23(typescript@5.7.3))
       xe-utils:
         specifier: ^3.8.0
         version: 3.8.0
@@ -2599,11 +2599,11 @@ packages:
       typescript:
         optional: true
 
-  vxe-pc-ui@4.11.1:
-    resolution: {integrity: sha512-5hb8F9FTBGTPOpJTrh9Y6NmDwWhzsybVQiMx8oJcsyiBZvD3k9dz6C0rbVaFyzpu8p0F4gmcXnqppHBxhvooLw==}
+  vxe-pc-ui@4.11.8:
+    resolution: {integrity: sha512-zHgjpQNLCb4SYZPKIAXr/EjROr/D5Hvdz7jF+Eu3+0ZvNrMral0K90ZnsiMNRNY3LnBv0Vrv61gyhODm1jOicw==}
 
-  vxe-table@4.17.28:
-    resolution: {integrity: sha512-PmFaRZC3fvSncqMMubZLEC2cig+BJrjN4TV6xmuf/0ITz++EXVsx2B7ovm1/LSW4gBDngVQXf+HnA6p9xwdSzw==}
+  vxe-table@4.17.31:
+    resolution: {integrity: sha512-wypRp0RvfuNXaJvMESbEbiRNrTYUc05XWzv7OpspvOP+F41kPs6LLGhC4fS8kCOQRlX2lFGyPigIwTzluhwhMw==}
 
   w3c-xmlserializer@5.0.0:
     resolution: {integrity: sha512-o8qghlI8NZHU1lLPrpi2+Uq7abh4GGPpYANlalzWxyWteJOCsr/P+oPBA49TOLu5FTZO4d3F9MnWJfiMo4BkmA==}
@@ -5280,15 +5280,15 @@ snapshots:
     optionalDependencies:
       typescript: 5.7.3
 
-  vxe-pc-ui@4.11.1(vue@3.5.23(typescript@5.7.3)):
+  vxe-pc-ui@4.11.8(vue@3.5.23(typescript@5.7.3)):
     dependencies:
       '@vxe-ui/core': 4.2.16(vue@3.5.23(typescript@5.7.3))
     transitivePeerDependencies:
       - vue
 
-  vxe-table@4.17.28(vue@3.5.23(typescript@5.7.3)):
+  vxe-table@4.17.31(vue@3.5.23(typescript@5.7.3)):
     dependencies:
-      vxe-pc-ui: 4.11.1(vue@3.5.23(typescript@5.7.3))
+      vxe-pc-ui: 4.11.8(vue@3.5.23(typescript@5.7.3))
     transitivePeerDependencies:
       - vue
 

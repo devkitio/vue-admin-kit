@@ -1,6 +1,6 @@
 <!--
  * @Date: 2025-10-11 17:39:09
- * @LastEditTime: 2025-12-15 15:28:07
+ * @LastEditTime: 2025-12-17 10:36:06
  * @FilePath: /PageTemplate/src/components/PageTemplate/index.vue
  * @Description: 页面模板组件
 -->
@@ -10,6 +10,8 @@
       v-if="slots.header || actualSearchConfig?.length"
       id="page-template-header"
       class="pb-10px"
+      ref="queryFormRef"
+      v-show="pageData.showSearch"
     >
       <el-card shadow="hover">
         <slot name="header" />
@@ -102,6 +104,7 @@ import { downloadFile } from "./utils/downloadFile";
 import { useTableHeightEmitter } from "./utils/useTableHeightEmitter";
 import { applyDefaultValues } from "./utils/applyDefaultValues";
 import { useCrudOperations } from "./hooks/useCrudOperations";
+import { useTableHeight } from "@/shared/hooks/useTableHeight";
 
 type FormItemSizeType = "small" | "default" | "large";
 
@@ -183,6 +186,9 @@ function setTableHeight() {
 
 const searchFormRef = ref();
 const formDialogRef = ref();
+
+// 使用共享的表格高度状态
+const { queryFormRef } = useTableHeight();
 
 // 搜索配置项目 可能包含两种格式
 const rawSearchConfig = computed(() => pageData?.searchConfig);
@@ -308,12 +314,20 @@ function drawerClose() {
 </script>
 
 <style>
-/* .admin-kit-page-template {
-  padding-right: 16px;
+/**
+ * 防止滚动条出现/消失导致的页面抖动
+ * scrollbar-gutter: stable 会预留滚动条空间
+ */
+.admin-kit-page-template {
+  scrollbar-gutter: stable;
 }
 
-.admin-kit-page-template .table-section {
-  background: #fff;
-  border-radius: 8px;
-} */
+/**
+ * 全局样式类，用户可在 html 或 body 上使用
+ * 解决整个页面的滚动条抖动问题
+ */
+.admin-kit-stable-scrollbar {
+  overflow-y: scroll; /* 兼容方案 */
+  scrollbar-gutter: stable; /* 现代方案 */
+}
 </style>

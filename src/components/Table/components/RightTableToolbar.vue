@@ -1,7 +1,7 @@
 <!--
  * @Date: 2025-10-23 13:25:30
- * @LastEditTime: 2025-12-10 10:12:40
- * @FilePath: /ruoyi/PageTemplate/src/Table/components/RightTableToolbar.vue
+ * @LastEditTime: 2025-12-16 15:45:40
+ * @FilePath: /PageTemplate/src/components/Table/components/RightTableToolbar.vue
  * @Description: 右侧工具栏
 -->
 <template>
@@ -32,25 +32,35 @@
     </el-tooltip>
 
     <div class="align-wrapper mx-2" ref="alignWrapperRef">
-      <el-tooltip class="item" effect="dark" content="对齐方式" placement="top">
+      <el-tooltip class="item" effect="dark" content="表格配置" placement="top">
         <el-button circle icon="Operation" @click="toggleAlignDropdown" />
       </el-tooltip>
       <transition name="fade">
-        <div v-if="alignDropdownVisible" class="align-dropdown" @click.stop>
-          <div flex justify-center>
+        <div v-if="alignDropdownVisible" class="config-dropdown" @click.stop>
+          <div class="config-section">
+            <div class="config-label">
+              <el-icon><Rank /></el-icon>
+              <span>对齐方式</span>
+            </div>
             <el-segmented
-              :model-value="String(appConfig.tableAlign)"
-              :options="[
-                { name: '居左', value: 'left' },
-                { name: '居中', value: 'center' },
-                { name: '居右', value: 'right' },
-              ]"
-              :props="{
-                label: 'name',
-                value: 'value',
-              }"
+              :model-value="String(appConfig.tableAlign.value)"
+              :options="alignOptions"
+              :props="{ label: 'name', value: 'value' }"
               size="default"
               @change="changeSegmented"
+            />
+          </div>
+          <div class="config-section">
+            <div class="config-label">
+              <el-icon><Grid /></el-icon>
+              <span>表格尺寸</span>
+            </div>
+            <el-segmented
+              :model-value="String(appConfig.tableSize.value)"
+              :options="sizeOptions"
+              :props="{ label: 'name', value: 'value' }"
+              size="default"
+              @change="changeTableSize"
             />
           </div>
         </div>
@@ -73,9 +83,17 @@
 </template>
 
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, ref, computed, inject } from "vue";
-import { ElTooltip, ElButton, ElSegmented } from "element-plus";
-import type { pageDataType } from "@/types";
+import {
+  onBeforeUnmount,
+  onMounted,
+  ref,
+  computed,
+  inject,
+  nextTick,
+} from "vue";
+import { ElTooltip, ElButton, ElSegmented, ElIcon } from "element-plus";
+import { Rank, Grid } from "@element-plus/icons-vue";
+import type { pageDataType, OperateColumnBase } from "@/types";
 import { usePermissionCheck } from "../hooks/usePermissionCheck";
 import tableOperation from "./tableOperation";
 import { usePackageAppConfig } from "@/shared/hooks/usePackageAppConfig";
@@ -90,6 +108,18 @@ const alignDropdownVisible = ref(false);
 const alignWrapperRef = ref<HTMLElement | null>(null);
 const appConfig = usePackageAppConfig();
 const { checkPermission } = usePermissionCheck();
+
+// 配置选项
+const alignOptions = [
+  { name: "居左", value: "left" },
+  { name: "居中", value: "center" },
+  { name: "居右", value: "right" },
+];
+const sizeOptions = [
+  { name: "大", value: "medium" },
+  { name: "中", value: "small" },
+  { name: "小", value: "mini" },
+];
 
 function toggleSearch() {
   pageData.showSearch = !pageData.showSearch;
@@ -123,10 +153,10 @@ onBeforeUnmount(() => {
 // 圆形按钮
 const circularButton = computed(() => {
   return tableOperationConfig.value
-    .filter((item) => checkPermission(item.hasPermi)) // 权限过滤
-    .filter((item) => item.fixed && item.fixed == "right") // 只显示右侧按钮
-    .filter((item) => !item.type)
-    .filter((item) =>
+    .filter((item: OperateColumnBase) => checkPermission(item.hasPermi)) // 权限过滤
+    .filter((item: OperateColumnBase) => item.fixed && item.fixed == "right") // 只显示右侧按钮
+    .filter((item: OperateColumnBase) => !item.type)
+    .filter((item: OperateColumnBase) =>
       item.show
         ? typeof item.show === "function"
           ? item.show(pageData)
@@ -138,8 +168,8 @@ const circularButton = computed(() => {
 // 方形按钮
 const squareButton = computed(() => {
   return tableOperationConfig.value
-    .filter((item) => item.fixed && item.fixed == "right") // 只显示右侧按钮
-    .filter((item) => item.type);
+    .filter((item: OperateColumnBase) => item.fixed && item.fixed == "right") // 只显示右侧按钮
+    .filter((item: OperateColumnBase) => item.type);
 });
 
 // 是否有搜索条件
@@ -157,9 +187,20 @@ const isHasSearchData = computed(() => {
 //切换对齐方式加载列配置 避免操作列宽度异常
 function changeSegmented(value: string | number | boolean) {
   if (value === "left" || value === "center" || value === "right") {
-    appConfig.tableAlign.value = value;
+    nextTick(() => {
+      appConfig.tableAlign.value = value;
+    });
   }
-  emits("reloadColumn");
+  // emits("reloadColumn");
+}
+
+//设置表格尺寸
+function changeTableSize(value: string | number | boolean) {
+  if (value === "medium" || value === "small" || value === "mini") {
+    nextTick(() => {
+      appConfig.tableSize.value = value;
+    });
+  }
 }
 </script>
 
@@ -196,29 +237,52 @@ function changeSegmented(value: string | number | boolean) {
   position: relative;
 }
 
-.align-dropdown {
+.config-dropdown {
   position: absolute;
   top: calc(100% + 8px);
   right: 0;
-  min-width: 190px;
-  padding: 12px;
+  min-width: 200px;
+  padding: 16px;
   background-color: #fff;
-  border: 1px solid #ebeef5;
-  border-radius: 6px;
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.12);
+  border: 1px solid #e4e7ed;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
   z-index: 999;
 }
 
-.align-title {
-  font-size: 14px;
-  font-weight: 500;
-  color: #303133;
-  margin-bottom: 12px;
+.config-section {
+  &:not(:last-child) {
+    margin-bottom: 16px;
+    padding-bottom: 16px;
+    border-bottom: 1px dashed #ebeef5;
+  }
+
+  :deep(.el-segmented) {
+    width: 100%;
+
+    .el-segmented__group {
+      width: 100%;
+    }
+
+    .el-segmented__item {
+      flex: 1;
+    }
+  }
 }
 
-.align-actions {
+.config-label {
   display: flex;
-  justify-content: flex-end;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 500;
+  color: #606266;
+  margin-bottom: 10px;
+
+  .el-icon {
+    font-size: 14px;
+    color: var(--el-color-primary);
+  }
 }
 
 .fade-enter-active,

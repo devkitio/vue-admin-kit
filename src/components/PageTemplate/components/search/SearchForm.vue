@@ -1,11 +1,11 @@
 <!--
  * @Date: 2025-10-23 13:25:30
- * @LastEditTime: 2025-12-15 16:08:53
+ * @LastEditTime: 2025-12-17 11:22:54
  * @FilePath: /PageTemplate/src/components/PageTemplate/components/search/SearchForm.vue
  * @Description: 搜索表单组件
 -->
 <template>
-  <div class="search-form" v-show="pageData.showSearch">
+  <div class="search-form">
     <!-- <el-card shadow="hover"> -->
     <slot name="search">
       <!-- 数据驱动搜索 -->
@@ -127,10 +127,7 @@ import { ref, inject, computed, onMounted, nextTick } from "vue";
 import { ElRow, ElCol, ElButton, ElIcon } from "element-plus";
 import type { pageDataType, SearchConfigItem, ConfigOptions } from "@/types";
 import { getComponent } from "../../utils/componentMap";
-import { usePackageAppConfig } from "@/shared/hooks/usePackageAppConfig";
-
-const appConfig = usePackageAppConfig();
-
+import { useTableHeight } from "@/shared/hooks/useTableHeight";
 const props = defineProps<{
   searchConfig?: SearchConfigItem[];
   searchOptions: ConfigOptions;
@@ -294,14 +291,57 @@ const handleReset = () => {
   emit("reset");
 };
 
-// 更多搜索
+// 获取表格高度管理
+const { preCalculateHeight } = useTableHeight();
+
+/**
+ * 获取元素的完整高度（包含 margin）
+ */
+function getFullHeight(element: HTMLElement): number {
+  const style = window.getComputedStyle(element);
+  const marginTop = parseFloat(style.marginTop) || 0;
+  const marginBottom = parseFloat(style.marginBottom) || 0;
+  return element.offsetHeight + marginTop + marginBottom;
+}
+
+// 展开收起
 async function moreSearch() {
+  const isExpanding = !showMoreSearch.value;
+
+  if (isExpanding) {
+    // 展开前：先获取展开区域的高度，预计算新的表格高度
+    const expandContent = document.querySelector(
+      ".expand-content"
+    ) as HTMLElement;
+
+    if (expandContent) {
+      // 临时显示以获取高度（包含 margin）
+      const originalDisplay = expandContent.style.display;
+      expandContent.style.visibility = "hidden";
+      expandContent.style.display = "flex";
+      const expandHeight = getFullHeight(expandContent);
+      expandContent.style.display = originalDisplay;
+      expandContent.style.visibility = "";
+
+      // 同步预设表格高度（减少展开区域的高度）
+      preCalculateHeight(expandHeight);
+    }
+  } else {
+    // 收起前：预计算收起后的表格高度（包含 margin）
+    const expandContent = document.querySelector(
+      ".expand-content"
+    ) as HTMLElement;
+    if (expandContent) {
+      const expandHeight = getFullHeight(expandContent);
+      // 同步预设表格高度（增加展开区域的高度）
+      preCalculateHeight(-expandHeight);
+    }
+  }
+
+  // 切换展开状态
   showMoreSearch.value = !showMoreSearch.value;
   await nextTick();
   updateSearchButtonWidth();
-  await appConfig.setTableHeight();
-  await appConfig.setTableWidth();
-  emit("setTableHeight");
 }
 </script>
 

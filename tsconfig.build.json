@@ -7,16 +7,23 @@
     "outDir": "dist/types",
     "noEmit": false,
     "noEmitOnError": false,
-    
+
+    /* 模块解析 */
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": false,
+    "allowSyntheticDefaultImports": true,
+    "esModuleInterop": true,
+
     /* 更宽松的类型检查 */
+    "strict": false,
     "noImplicitAny": false,
     "strictNullChecks": false,
     "strictFunctionTypes": false,
     "strictPropertyInitialization": false,
     "noImplicitThis": false,
     "alwaysStrict": false,
-    
-    /* 跳过所有检查 */
+
+    /* 跳过库检查 */
     "skipLibCheck": true,
     "skipDefaultLibCheck": true
   },

@@ -1,6 +1,6 @@
 /*
  * @Date: 2025-11-26 10:00:00
- * @LastEditTime: 2025-12-15 16:35:42
+ * @LastEditTime: 2025-12-16 17:36:24
  * @FilePath: /PageTemplate/src/shared/index.ts
  * @Description: 共享资源统一导出
  */
@@ -64,9 +64,10 @@ export {
 } from "./hooks/useDict";
 
 // ============================================================
-// 字典 Store（兼容 Pinia 风格的接口）
+// 表格高度 Hook
 // ============================================================
-export { useDictStore } from "./hooks/useDictStore";
+export { useTableHeight } from "./hooks/useTableHeight";
+export type { TableHeightState } from "./hooks/useTableHeight";
 
 // ============================================================
 // 其他工具函数
@@ -119,13 +120,3 @@ export type {
   RoleGetter,
   PermissionDirectiveConfig,
 } from "./directives";
-
-// ============================================================
-// 兼容导出（从 dict.ts 重导出，保持向后兼容）
-// ============================================================
-export {
-  preloadDicts as preloadDictionaries,
-  getDictAsync,
-  getDictsSync,
-  clearAllDictCache,
-} from "./utils/dict";

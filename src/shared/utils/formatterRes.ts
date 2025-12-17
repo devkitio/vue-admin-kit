@@ -1,7 +1,7 @@
-/*
- * @Date: 2025-12-12
- * @FilePath: /ruoyi/PageTemplate/src/shared/utils/formatterRes.ts
- * @Description: 格式化响应结果，统一提取 data
+/**
+ * @file 格式化响应结果
+ * @description 统一提取 API 响应中的 data 数据
+ * @module shared/utils/formatterRes
  */
 
 /**

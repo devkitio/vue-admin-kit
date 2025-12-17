@@ -1,8 +1,7 @@
-/*
- * @Date: 2025-11-11 11:25:00
- * @LastEditTime: 2025-12-09 10:00:00
- * @FilePath: /PageTemplate/src/PageTemplate/utils/dynamicField.ts
- * @Description: 动态表单/搜索字段工具
+/**
+ * @file 动态表单/搜索字段工具
+ * @description 提供动态字段的路径访问和占位符解析功能
+ * @module PageTemplate/utils/dynamicField
  */
 import type { BaseConfigItem } from "@/types";
 

@@ -48,16 +48,16 @@ defineExpose({
     v-model="show"
     direction="rtl"
     :size="formatWidth(formOptions?.drawerWidth || '80%')"
-    @close="handleClose"
     destroy-on-close
     append-to-body
-    :showClose="false"
+    :show-close="false"
     class="page-template-drawer px-4"
+    @close="handleClose"
   >
     <template #header>
       <div class="drawerTitle">
         {{ title }}
-        <div absolute class="close-button" @click="show = false" v-if="show">
+        <div v-if="show" absolute class="close-button" @click="show = false">
           关闭
         </div>
       </div>

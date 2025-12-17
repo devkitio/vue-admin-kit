@@ -1,7 +1,7 @@
 <!--
  * @Date: 2025-10-21 10:54:03
- * @LastEditTime: 2025-12-10 14:33:24
- * @FilePath: /ruoyi/PageTemplate/src/PageTemplate/components/formControls/Upload.vue
+ * @LastEditTime: 2025-12-17 14:34:53
+ * @FilePath: /PageTemplate/src/components/PageTemplate/components/formControls/Upload.vue
  * @Description: 上传组件
 -->
 <script lang="ts" setup name="upload">
@@ -138,8 +138,7 @@ async function startUploadTask() {
       localFormData.value[bizType] = response.data;
     });
     pendingUploads.value = {};
-  } catch (error) {
-    console.error("上传文件失败:", error);
+  } catch (_error) {
     ElMessage.error("上传文件失败，请重试");
   } finally {
     // 清空待上传任务列表
@@ -202,7 +201,6 @@ async function validate() {
       );
     });
 
-    console.error("上传表单验证失败:", error);
     if (error && typeof error === "object") {
       const errArray: string[] = [];
       for (const key in error) {
@@ -359,7 +357,7 @@ function uploadFunc(item: UploadConfig) {
 //点击选择文件
 function handleFileSelect() {
   if (!uploadDialogData.currentItem) {
-    console.error("上传配置信息缺失");
+    ElMessage.error("上传配置信息缺失");
     return;
   }
 
@@ -432,7 +430,6 @@ function handleFileSelect() {
       // 是否需要压缩
       if (uploadDialogData.currentItem?.compress) {
         for (const task of validFiles) {
-          console.log("压缩前文件大小", task.name, task.size / 1024, "KB");
           if (task.type.startsWith("image/")) {
             try {
               const image = new Image();
@@ -446,27 +443,10 @@ function handleFileSelect() {
                 type: task.type,
                 lastModified: task.lastModified,
               });
-              console.log(
-                "压缩后文件大小",
-                task.name,
-                compressedFile.size / 1024,
-                "KB"
-              );
 
               // 如果压缩后反而变大，使用原文件
               const finalFile =
                 compressedFile.size >= task.size ? task : compressedFile;
-
-              if (finalFile === task) {
-                console.log(`${task.name} 压缩无效果，使用原文件`);
-              } else {
-                console.log(
-                  `${task.name} 压缩成功，减小了 ${(
-                    (task.size - finalFile.size) /
-                    1024
-                  ).toFixed(2)} KB`
-                );
-              }
 
               // 更新对应的 newFiles 项目
               const index = newFiles.findIndex(
@@ -488,15 +468,11 @@ function handleFileSelect() {
                 newFiles[index].url = URL.createObjectURL(finalFile);
               }
               URL.revokeObjectURL(image.src);
-            } catch (error) {
-              console.error("压缩失败:", error);
-              // ElMessage.error(`文件 ${task.name} 压缩失败，将使用原文件`);
+            } catch (_error) {
+              // 压缩失败时使用原文件
             }
-          } else {
-            console.log(`文件 ${task.name} 不是图片类型，跳过压缩`);
           }
         }
-        // ElMessage.success('文件处理完成');
       }
 
       const currentBizType = uploadDialogData.currentItem!.bizType;
@@ -602,16 +578,16 @@ defineExpose({
               <el-button
                 type="primary"
                 :icon="Upload"
-                @click="uploadFunc(item)"
                 :size="formItemSize"
+                @click="uploadFunc(item)"
               >
                 上传
               </el-button>
               <el-button
                 type="default"
                 :icon="View"
-                @click="uploadDialogOPen(item)"
                 :size="formItemSize"
+                @click="uploadDialogOPen(item)"
               >
                 <div class="ml-1 text-3">
                   查看文件
@@ -642,8 +618,8 @@ defineExpose({
         </view>
         <el-button
           type="primary"
-          @click="handleFileSelect"
           :size="formItemSize"
+          @click="handleFileSelect"
         >
           选择文件
         </el-button>
@@ -684,15 +660,15 @@ defineExpose({
             <el-button
               link
               type="primary"
-              @click="handleDownload(row)"
               :size="formItemSize"
+              @click="handleDownload(row)"
               >下载</el-button
             >
             <el-button
               link
               type="danger"
-              @click="handleRemove(row)"
               :size="formItemSize"
+              @click="handleRemove(row)"
               >删除</el-button
             >
           </template>

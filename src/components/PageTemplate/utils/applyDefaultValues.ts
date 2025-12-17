@@ -1,8 +1,7 @@
-/*
- * @Date: 2025-11-26 13:43:37
- * @LastEditTime: 2025-12-09 17:03:14
- * @FilePath: /PageTemplate/src/PageTemplate/utils/applyDefaultValues.ts
- * @Description: 表单默认值应用工具
+/**
+ * @file 表单默认值应用工具
+ * @description 为表单数据应用配置中定义的默认值
+ * @module PageTemplate/utils/applyDefaultValues
  */
 
 /**

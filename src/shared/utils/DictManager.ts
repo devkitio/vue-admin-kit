@@ -1,6 +1,7 @@
-/*
- * @Date: 2025-11-26
- * @Description: 统一字典管理器 - 单例模式，提供字典加载、缓存、查询的统一入口
+/**
+ * @file 统一字典管理器
+ * @description 单例模式，提供字典加载、缓存、查询的统一入口
+ * @module shared/utils/DictManager
  */
 import { ref, readonly, type Ref, type DeepReadonly } from "vue";
 import type {
@@ -525,6 +526,23 @@ class DictManager {
 
 /**
  * 获取字典管理器实例
+ *
+ * @description 获取 DictManager 单例实例，首次调用时会创建实例
+ *
+ * @param config - 可选的配置参数，仅在首次创建时生效
+ * @returns DictManager 单例实例
+ *
+ * @example
+ * ```typescript
+ * // 获取实例
+ * const manager = getDictManager();
+ *
+ * // 加载字典
+ * const data = await manager.load('sys_status');
+ *
+ * // 获取标签
+ * const label = manager.getLabel('sys_status', '1');
+ * ```
  */
 export const getDictManager = (
   config?: Partial<DictManagerConfig>
@@ -534,6 +552,17 @@ export const getDictManager = (
 
 /**
  * 重置字典管理器（用于测试）
+ *
+ * @description 重置 DictManager 单例，清除所有缓存数据。
+ * 主要用于单元测试中重置状态
+ *
+ * @example
+ * ```typescript
+ * // 在测试的 beforeEach 中使用
+ * beforeEach(() => {
+ *   resetDictManager();
+ * });
+ * ```
  */
 export const resetDictManager = (): void => {
   DictManager.resetInstance();

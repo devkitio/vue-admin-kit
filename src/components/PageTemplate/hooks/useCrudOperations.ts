@@ -1,8 +1,7 @@
-/*
- * @Date: 2025-10-23 13:25:30
- * @LastEditTime: 2025-12-12 16:20:42
- * @FilePath: /ruoyi/PageTemplate/src/PageTemplate/hooks/useCrudOperations.ts
- * @Description: CRUD 操作 Hook - 提供增删改查的统一操作逻辑
+/**
+ * @file CRUD 操作 Hook
+ * @description 提供增删改查的统一操作逻辑
+ * @module PageTemplate/hooks/useCrudOperations
  */
 import { ref, unref, type Ref } from "vue";
 import { ElMessage } from "element-plus";

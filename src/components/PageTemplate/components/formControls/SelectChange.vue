@@ -6,12 +6,7 @@
 -->
 <script lang="ts" setup name="SelectChange">
 const emit = defineEmits(["update:modelValue", "getLocalData"]);
-import type {
-  SelectChange,
-  SelectComponentDictType,
-  pageDataType,
-  DictDataOption,
-} from "@/types";
+import type { SelectChange, pageDataType, DictDataOption } from "@/types";
 import {
   ElMessage,
   ElInput,
@@ -64,8 +59,6 @@ onMounted(() => {
 });
 
 async function search() {
-  console.log("搜索内容:", searchQuery.value);
-
   if (!searchQuery.value) {
     ElMessage.warning("请输入搜索内容");
     return;
@@ -76,13 +69,13 @@ async function search() {
     "dictType" in props.item ? props.item.dictType : undefined
   ) as string | undefined;
   if (!dictType) {
-    console.error("远程搜索需要配置 dictType");
+    ElMessage.error("远程搜索需要配置 dictType");
     loading.value = false;
     return;
   }
   const adapter = getCustomAdapter(dictType);
   if (!adapter) {
-    console.error(`未找到自定义适配器: ${dictType}`);
+    ElMessage.error(`未找到自定义适配器: ${dictType}`);
     loading.value = false;
     return;
   }
@@ -115,8 +108,8 @@ function radioChange(value: any) {
       <el-input
         v-model="searchQuery"
         :placeholder="placeholder"
-        @keydown.enter="search"
         :size="formItemSize || ''"
+        @keydown.enter="search"
       ></el-input>
       <el-button ml-6 type="primary" @click="search">搜索</el-button>
     </div>

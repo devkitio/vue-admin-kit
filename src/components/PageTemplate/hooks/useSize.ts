@@ -1,8 +1,7 @@
-/*
- * @Date: 2025-11-03 13:09:36
- * @LastEditTime: 2025-12-10 12:30:00
- * @FilePath: /PageTemplate/src/PageTemplate/hooks/useSize.ts
- * @Description: 响应式尺寸钩子
+/**
+ * @file 响应式尺寸 Hook
+ * @description 提供响应式的表单项尺寸配置
+ * @module PageTemplate/hooks/useSize
  */
 import { computed } from "vue";
 import { usePageTemplateConfig, type FormItemSizeType } from "../config";

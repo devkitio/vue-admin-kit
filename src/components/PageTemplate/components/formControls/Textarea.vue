@@ -7,7 +7,6 @@
 <template>
   <el-input
     :model-value="modelValue"
-    @update:model-value="$emit('update:modelValue', $event)"
     :placeholder="placeholder"
     type="textarea"
     :rows="item?.rows || 4"
@@ -17,6 +16,7 @@
     :size="formItemSize || ''"
     :readonly="item?.readonly || false"
     :autosize="{ minRows: 5, maxRows: 9999 }"
+    @update:model-value="$emit('update:modelValue', $event)"
   />
 </template>
 

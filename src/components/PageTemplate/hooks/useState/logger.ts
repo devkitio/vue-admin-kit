@@ -1,8 +1,7 @@
-/*
- * @Date: 2025-11-25 15:11:13
- * @LastEditTime: 2025-11-25 15:26:58
- * @FilePath: /ruoyi/PageTemplate/src/PageTemplate/hooks/useState/logger.ts
- * @Description: 日志记录器解析逻辑
+/**
+ * @file 日志记录器解析逻辑
+ * @description 提供日志记录器的默认实现和合并逻辑
+ * @module PageTemplate/hooks/useState/logger
  */
 import type { Logger } from "@/types";
 

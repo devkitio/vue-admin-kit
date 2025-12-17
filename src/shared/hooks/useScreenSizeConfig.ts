@@ -1,8 +1,7 @@
-/*
- * @Date: 2025-11-26 10:00:00
- * @LastEditTime: 2025-12-09 10:00:00
- * @FilePath: /PageTemplate/src/shared/hooks/useScreenSizeConfig.ts
- * @Description: 简化版的屏幕尺寸配置 Hook - 用于替代原项目的 useScreenSizeStore
+/**
+ * @file 屏幕尺寸配置 Hook
+ * @description 提供屏幕尺寸相关的响应式状态
+ * @module shared/hooks/useScreenSizeConfig
  */
 import { ref, computed } from "vue";
 

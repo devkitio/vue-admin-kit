@@ -1,8 +1,7 @@
-/*
- * @Date: 2025-11-26 10:00:00
- * @LastEditTime: 2025-12-09 10:00:00
- * @FilePath: /PageTemplate/src/shared/utils/fileSelection.ts
- * @Description: 文件选择工具函数
+/**
+ * @file 文件选择工具函数
+ * @description 提供文件选择对话框的封装
+ * @module shared/utils/fileSelection
  */
 
 /**

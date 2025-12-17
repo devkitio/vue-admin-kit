@@ -1,8 +1,7 @@
-/*
- * @Date: 2025-11-26 10:00:00
- * @LastEditTime: 2025-12-09 10:00:00
- * @FilePath: /PageTemplate/src/shared/hooks/useUserConfig.ts
- * @Description: 简化版的用户配置 Hook - 用于替代原项目的 useUserStore
+/**
+ * @file 用户配置 Hook
+ * @description 提供用户权限和角色的管理
+ * @module shared/hooks/useUserConfig
  */
 import { ref } from "vue";
 

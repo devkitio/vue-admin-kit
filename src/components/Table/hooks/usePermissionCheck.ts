@@ -1,8 +1,7 @@
-/*
- * @Date: 2025-10-23 13:25:30
- * @LastEditTime: 2025-12-09 10:00:00
- * @FilePath: /PageTemplate/src/Table/hooks/usePermissionCheck.ts
- * @Description: 权限检查 Hook
+/**
+ * @file 权限检查 Hook
+ * @description 提供按钮级权限校验功能
+ * @module Table/hooks/usePermissionCheck
  */
 import { usePageTemplateConfig } from "@/components/PageTemplate/config";
 
@@ -12,10 +11,10 @@ import { usePageTemplateConfig } from "@/components/PageTemplate/config";
  * @description 提供按钮级权限校验功能，用于控制操作按钮的显示。
  * 支持通过 setupPageTemplate 注入自定义权限检查器
  *
- * @returns 返回 checkPermission 权限检查函数
+ * @returns 返回包含 checkPermission 方法的对象
  *
  * @example
- * ```ts
+ * ```typescript
  * const { checkPermission } = usePermissionCheck();
  *
  * // 检查是否有编辑权限

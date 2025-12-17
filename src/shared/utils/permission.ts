@@ -1,8 +1,7 @@
-/*
- * @Date: 2025-11-26 10:00:00
- * @LastEditTime: 2025-12-09 10:00:00
- * @FilePath: /PageTemplate/src/shared/utils/permission.ts
- * @Description: 权限校验工具函数
+/**
+ * @file 权限校验工具函数
+ * @description 提供字符权限和角色权限的校验功能
+ * @module shared/utils/permission
  */
 import { useUserStore } from "@/shared/hooks/useUserConfig";
 import { usePageTemplateConfig } from "@/components/PageTemplate/config";

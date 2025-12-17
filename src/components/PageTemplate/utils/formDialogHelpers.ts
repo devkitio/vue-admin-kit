@@ -1,8 +1,7 @@
-/*
- * @Date: 2025-10-20 13:46:04
- * @LastEditTime: 2025-12-09 17:12:50
- * @FilePath: /PageTemplate/src/PageTemplate/utils/formDialogHelpers.ts
- * @Description: FormDialog 通用工具方法
+/**
+ * @file FormDialog 通用工具方法
+ * @description 提供 FormDialog 组件的辅助函数
+ * @module PageTemplate/utils/formDialogHelpers
  */
 import type { ComputedRef, Ref, Slots } from "vue";
 import type { FormDialogConfigItem } from "@/types";

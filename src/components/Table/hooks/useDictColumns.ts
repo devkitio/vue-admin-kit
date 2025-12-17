@@ -1,8 +1,7 @@
-/*
- * @Date: 2025-10-23 13:25:30
- * @LastEditTime: 2025-12-09 16:59:15
- * @FilePath: /ruoyi/PageTemplate/src/Table/hooks/useDictColumns.ts
- * @Description: 基于字典配置的表格列渲染与过滤增强
+/**
+ * @file 字典列增强 Hook
+ * @description 基于字典配置的表格列渲染与过滤增强
+ * @module Table/hooks/useDictColumns
  */
 import { computed, h, ref, watch } from "vue";
 import { DictHelper } from "@/components/PageTemplate";

@@ -8,9 +8,9 @@
   <!-- <el-drawer v-model="visible" title="查看详情" direction="rtl" size="60%" :before-close="handleClose" :close-on-click-modal="true"> -->
   <DrawerComponent
     v-model="visible"
-    :handleClose="handleClose"
+    :handle-close="handleClose"
     title="查看详情"
-    :formOptions="{
+    :form-options="{
       ...formOptions,
       drawerWidth: formOptions?.detailDrawerWidth || formOptions?.labelWidth,
     }"
@@ -21,7 +21,7 @@
       style="min-height: 500px"
     >
       <div v-if="!loading" style="padding: 20px">
-        <slot name="detail" :detailData="detailData">
+        <slot name="detail" :detail-data="detailData">
           <!-- 默认详情显示 -->
           <template v-if="formConfig?.length">
             <el-descriptions :column="4" border>

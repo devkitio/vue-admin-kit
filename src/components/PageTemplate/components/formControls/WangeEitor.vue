@@ -6,8 +6,8 @@
 -->
 <script lang="ts" setup name="Editor">
 import "@wangeditor/editor/dist/css/style.css";
-import { onBeforeUnmount, ref, shallowRef, onMounted, computed, h } from "vue";
-// @ts-ignore
+import { onBeforeUnmount, shallowRef, computed } from "vue";
+// @ts-expect-error wangeditor-for-vue 没有类型声明
 import { Editor, Toolbar } from "@wangeditor/editor-for-vue";
 import { IToolbarConfig } from "@wangeditor/editor";
 
@@ -30,8 +30,6 @@ const valueHtml = computed({
     emit("update:modelValue", val);
   },
 });
-type InsertFnType = (url: string, alt: string, href: string) => void;
-
 const toolbarConfig: Partial<IToolbarConfig> = {};
 const editorConfig = {
   placeholder: props.placeholder || "请输入内容...",
@@ -73,15 +71,15 @@ const handleCreated = (editor: any) => {
     <Toolbar
       class="editor-toolbar"
       :editor="editorRef"
-      :defaultConfig="toolbarConfig"
+      :default-config="toolbarConfig"
       :mode="mode"
     />
     <Editor
-      style="height: 400px; overflow-y: hidden"
       v-model="valueHtml"
-      :defaultConfig="editorConfig"
+      style="height: 400px; overflow-y: hidden"
+      :default-config="editorConfig"
       :mode="mode"
-      @onCreated="handleCreated"
+      @on-created="handleCreated"
     />
   </div>
 </template>

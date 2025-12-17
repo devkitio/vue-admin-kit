@@ -1,8 +1,7 @@
-/*
- * @Date: 2025-11-06 16:30:00
- * @LastEditTime: 2025-12-09 10:00:00
- * @FilePath: /PageTemplate/src/Table/hooks/useGridEventListeners.ts
- * @Description: 表格事件监听器处理
+/**
+ * @file 表格事件监听器处理
+ * @description 管理 vxe-grid 的事件监听和转发
+ * @module Table/hooks/useGridEventListeners
  */
 
 import { computed, type ComputedRef, type Ref } from "vue";
@@ -256,7 +255,21 @@ export function useGridEventListeners(
 }
 
 /**
- * 使用 Grid 属性(过滤掉事件监听器)
+ * 使用 Grid 属性（过滤掉事件监听器）
+ *
+ * @description 从 attrs 中过滤掉事件监听器，只保留普通属性。
+ * 用于将非事件属性透传给 vxe-grid
+ *
+ * @param attrs - 组件 attrs 对象
+ * @returns 过滤后的属性计算属性
+ *
+ * @example
+ * ```typescript
+ * const gridAttrs = useGridAttrs(attrs);
+ *
+ * // 在模板中使用
+ * <vxe-grid v-bind="gridAttrs" />
+ * ```
  */
 export function useGridAttrs(
   attrs: Record<string, any>

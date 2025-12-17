@@ -16,7 +16,7 @@ import {
   ElUpload,
   ElIcon,
 } from "element-plus";
-import { ref, inject, computed, reactive } from "vue";
+import { ref, inject, computed } from "vue";
 import { useInjectedFormItemSize } from "@/shared/hooks/useFormItemSize";
 import { usePageTemplateConfig } from "@/components/PageTemplate/config";
 import { defaultOssApi } from "@/shared/utils/oss";
@@ -216,7 +216,6 @@ function beforeUpload(item: any) {
 function customUpload(item: any) {
   return async ({
     file,
-    onProgress,
     onSuccess,
     onError,
   }: {
@@ -427,9 +426,9 @@ function setFileList(fileList: UploadFileItem[]) {
 }
 
 // 下载文件：在当前业务类型中定位 URL
-function handleDownload(file: UploadFileItem, index: number, item: any) {
+function handleDownload(file: UploadFileItem, _index: number, item: any) {
   const url = localFormData.value[item.bizType]?.find(
-    (item) => item.uid === file.uid
+    (f) => f.uid === file.uid
   )?.url;
   if (url) {
     window.open(url, "_blank");
@@ -438,7 +437,7 @@ function handleDownload(file: UploadFileItem, index: number, item: any) {
   }
 }
 // 移除文件：同步组件状态与 OSS 删除
-async function handleRemove(file: UploadFileItem, index: number, item: any) {
+async function handleRemove(file: UploadFileItem, _index: number, item: any) {
   const confim = await ElMessageBox.confirm("确定要删除该文件吗？", "提示", {
     confirmButtonText: "确定",
     cancelButtonText: "取消",
@@ -487,8 +486,8 @@ async function handleRemove(file: UploadFileItem, index: number, item: any) {
 }
 
 // 删除文件前的处理（保留原逻辑，默认允许）
-function beforeRemove(item: any) {
-  return async (file: UploadFileItem, fileList: UploadFileItem[]) => {
+function beforeRemove(_item: any) {
+  return async (_file: UploadFileItem, _fileList: UploadFileItem[]) => {
     // // 如果文件还在上传中，不允许删除
     // if (file.status === 'uploading') {
     //   ElMessage.warning('文件正在上传中，请稍后再试');
@@ -513,7 +512,11 @@ function beforeRemove(item: any) {
 }
 
 // 上传列表发生变化时更新本地缓存
-function onChange(file: UploadFileItem, fileList: UploadFileItem[], item: any) {
+function onChange(
+  _file: UploadFileItem,
+  fileList: UploadFileItem[],
+  item: any
+) {
   localFormData.value[item.bizType] = fileList;
 }
 
@@ -564,17 +567,17 @@ defineExpose({
               :multiple="item.multiple || true"
               :data="item.data"
               :accept="item.accept"
-              :onPreview="item.onPreview"
-              :onRemove="item.onRemove"
-              :onSuccess="item.onSuccess"
-              :onError="item.onError"
-              :onProgress="item.onProgress"
-              :onChange="(file: any, fileList: any) => onChange(file, fileList, item)"
-              :onExceed="item.onExceed"
-              :beforeUpload="beforeUpload(item)"
-              :beforeRemove="beforeRemove(item)"
+              :on-preview="item.onPreview"
+              :on-remove="item.onRemove"
+              :on-success="item.onSuccess"
+              :on-error="item.onError"
+              :on-progress="item.onProgress"
+              :on-change="(file: any, fileList: any) => onChange(file, fileList, item)"
+              :on-exceed="item.onExceed"
+              :before-upload="beforeUpload(item)"
+              :before-remove="beforeRemove(item)"
               :file-list="localFormData[item.bizType]"
-              :autoUpload="false"
+              :auto-upload="false"
               :disabled="item.disabled"
               :limit="item.limit"
               :list-type="item.listType || 'text'"

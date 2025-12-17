@@ -6,8 +6,8 @@
 -->
 <template>
   <el-radio-group
-    :disabled="disabled || item?.disabled || false"
     v-model="localValue"
+    :disabled="disabled || item?.disabled || false"
     :size="formItemSize || ''"
   >
     <el-radio-button

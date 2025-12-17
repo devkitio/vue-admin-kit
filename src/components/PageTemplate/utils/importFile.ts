@@ -1,8 +1,7 @@
-/*
- * @Date: 2025-11-05 11:33:11
- * @LastEditTime: 2025-12-09 10:00:00
- * @FilePath: /PageTemplate/src/PageTemplate/utils/importFile.ts
- * @Description: 导入文件方法
+/**
+ * @file 导入文件方法
+ * @description 提供 Excel 文件导入的通用方法
+ * @module PageTemplate/utils/importFile
  */
 
 import { handleFileChangeExcel } from "@/shared/utils/fileSelection";

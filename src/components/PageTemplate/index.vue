@@ -1,6 +1,6 @@
 <!--
  * @Date: 2025-10-11 17:39:09
- * @LastEditTime: 2025-12-17 10:36:06
+ * @LastEditTime: 2025-12-17 14:39:09
  * @FilePath: /PageTemplate/src/components/PageTemplate/index.vue
  * @Description: 页面模板组件
 -->
@@ -8,10 +8,10 @@
   <div class="admin-kit-page-template">
     <div
       v-if="slots.header || actualSearchConfig?.length"
-      id="page-template-header"
-      class="pb-10px"
-      ref="queryFormRef"
       v-show="pageData.showSearch"
+      id="page-template-header"
+      ref="queryFormRef"
+      class="pb-10px"
     >
       <el-card shadow="hover">
         <slot name="header" />
@@ -19,13 +19,13 @@
         <!-- 搜索区域 -->
         <SearchForm
           v-if="actualSearchConfig?.length"
-          :searchConfig="actualSearchConfig"
-          :searchOptions="searchOptions"
           ref="searchFormRef"
-          :formItemSize="formItemSize"
+          :search-config="actualSearchConfig"
+          :search-options="searchOptions"
+          :form-item-size="formItemSize"
           @search="handleSearch"
           @reset="handleReset"
-          @setTableHeight="setTableHeight"
+          @set-table-height="setTableHeight"
         >
           <template #search>
             <slot name="search" />
@@ -41,39 +41,39 @@
     <!-- 详情弹窗 -->
     <DetailDialog
       v-model="detailVisible"
-      :detailData="detailData"
-      :formConfig="actualFormConfig"
+      :detail-data="detailData"
+      :form-config="actualFormConfig"
       :loading="dialogLoading"
+      :form-options="formOptions"
       @close="handleDetailClose"
-      :formOptions="formOptions"
     >
       <template #detail="{ detailData }">
-        <slot name="detail" :detailData="detailData" />
+        <slot name="detail" :detail-data="detailData" />
       </template>
     </DetailDialog>
 
     <!-- 表单弹窗 -->
     <FormDialog
-      v-model="formVisible"
-      :title="formTitle"
-      v-model:formData="formData"
-      :formConfig="actualFormConfig"
-      :formOptions="formOptions"
-      :isEdit="isEdit"
-      v-model:submitLoading="submitLoading"
       ref="formDialogRef"
+      v-model="formVisible"
+      v-model:form-data="formData"
+      v-model:submit-loading="submitLoading"
+      :title="formTitle"
+      :form-config="actualFormConfig"
+      :form-options="formOptions"
+      :is-edit="isEdit"
       :loading="dialogLoading"
-      :formItemSize="formItemSize"
+      :form-item-size="formItemSize"
       @submit="handleSubmit"
-      @submitDataSuccess="submitDataSuccess"
+      @submit-data-success="submitDataSuccess"
       @close="drawerClose"
     >
       <template #form="{ formData, formRules, isEdit }">
         <slot
           name="form"
-          :formData="formData"
-          :formRules="formRules"
-          :isEdit="isEdit"
+          :form-data="formData"
+          :form-rules="formRules"
+          :is-edit="isEdit"
         />
       </template>
     </FormDialog>
@@ -94,7 +94,11 @@ import { ElCard } from "element-plus";
 
 const slots = useSlots();
 
-import type { pageDataType, ColumnConfigItem, PageTemplateExposed } from "@/types";
+import type {
+  pageDataType,
+  ColumnConfigItem,
+  PageTemplateExposed,
+} from "@/types";
 import SearchForm from "./components/search/SearchForm.vue";
 import DetailDialog from "./components/dialogs/DetailDialog.vue";
 import FormDialog from "./components/dialogs/FormDialog.vue";

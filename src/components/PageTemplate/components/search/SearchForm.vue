@@ -14,10 +14,10 @@
           <div flex-1>
             <el-row :gutter="searchOptions.gutter || 40">
               <el-col
-                flex
-                items-center
                 v-for="(item, index) in primarySearchItems"
                 :key="item.prop ?? index"
+                flex
+                items-center
                 :span="item.span || 8"
               >
                 <div flex w-full items-center>
@@ -38,7 +38,7 @@
             </el-row>
           </div>
 
-          <div flex items-center id="search-form-el">
+          <div id="search-form-el" flex items-center>
             <el-button
               :size="formItemSize"
               type="primary"
@@ -50,30 +50,30 @@
               >重置</el-button
             >
             <div
+              v-if="extraSearchItems.length"
               flex
               items-center
               justify-center
               cursor-pointer
               ml-6
               w-15
-              v-if="extraSearchItems.length"
               class="admin-kit-more-text-color"
               @click="moreSearch"
             >
               <span text-3.6>{{ !showMoreSearch ? "展开" : "收起" }}</span>
               <el-icon
+                v-if="showMoreSearch"
                 style="margin-left: 6px"
                 color="var(--el-color-primary)"
                 size="16"
-                v-if="showMoreSearch"
               >
                 <ArrowUpBold />
               </el-icon>
               <el-icon
+                v-else
                 style="margin-left: 6px"
                 color="var(--el-color-primary)"
                 size="16"
-                v-else
               >
                 <ArrowDownBold />
               </el-icon>
@@ -81,20 +81,20 @@
           </div>
         </div>
         <div
+          v-if="extraSearchItems.length"
+          v-show="showMoreSearch"
           flex
           gap-5
           mt-1
-          v-if="extraSearchItems.length"
-          v-show="showMoreSearch"
           class="expand-content"
         >
           <div flex-1>
             <el-row :gutter="searchOptions.gutter || 40">
               <el-col
-                flex
-                items-center
                 v-for="(item, index) in extraSearchItems"
                 :key="item.prop ?? index"
+                flex
+                items-center
                 :span="item.span || 8"
               >
                 <div flex w-full items-center pb-3>

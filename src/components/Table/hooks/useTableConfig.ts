@@ -1,8 +1,7 @@
-/*
- * @Date: 2025-10-14 16:33:06
- * @LastEditTime: 2025-12-16 15:27:55
- * @FilePath: /PageTemplate/src/components/Table/hooks/useTableConfig.ts
- * @Description: 表格配置组合函数
+/**
+ * @file 表格配置组合函数
+ * @description 组装完整的表格配置，包括列配置和操作列
+ * @module Table/hooks/useTableConfig
  */
 import { computed, type Ref } from "vue";
 import { VxeColumnPropTypes } from "vxe-table";

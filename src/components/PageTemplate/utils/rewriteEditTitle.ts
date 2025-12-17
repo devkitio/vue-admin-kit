@@ -1,8 +1,7 @@
-/*
- * @Date: 2025-11-05 09:56:40
- * @LastEditTime: 2025-12-09 10:00:00
- * @FilePath: /PageTemplate/src/PageTemplate/utils/rewriteEditTitle.ts
- * @Description: 编辑标题重写工具方法
+/**
+ * @file 编辑标题重写工具方法
+ * @description 将标题中的占位符替换为行数据中的实际值
+ * @module PageTemplate/utils/rewriteEditTitle
  */
 
 /**
@@ -35,7 +34,7 @@ export interface RewriteOptions {
 
 // 规整 key：去掉 row.value./row. 前缀与首尾空白
 function normalizeKey(raw: string): string {
-  let k = raw.trim();
+  const k = raw.trim();
   if (k.startsWith("row.value.")) return k.slice("row.value.".length);
   if (k.startsWith("row.")) return k.slice("row.".length);
   return k;

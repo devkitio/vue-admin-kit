@@ -7,7 +7,10 @@ stages:
 variables:
   NODE_VERSION: "18"
 
-# 缓存 node_modules 和 pnpm store
+before_script:
+  - corepack enable
+  - corepack prepare pnpm@9.15.0 --activate
+
 cache:
   key:
     files:
@@ -16,14 +19,9 @@ cache:
     - node_modules/
     - .pnpm-store/
 
-# 安装依赖
 install:
   stage: install
   image: node:${NODE_VERSION}
-  before_script:
-    - corepack enable
-    - corepack prepare pnpm@9.15.0 --activate
-    - pnpm config set store-dir .pnpm-store
   script:
     - pnpm install --frozen-lockfile
   artifacts:
@@ -31,37 +29,25 @@ install:
       - node_modules/
     expire_in: 1 hour
 
-# 代码检查
 lint:
   stage: lint
   image: node:${NODE_VERSION}
   needs: [install]
-  before_script:
-    - corepack enable
-    - corepack prepare pnpm@9.15.0 --activate
   script:
     - pnpm lint
 
-# 单元测试
 test:
   stage: test
   image: node:${NODE_VERSION}
   needs: [install]
-  before_script:
-    - corepack enable
-    - corepack prepare pnpm@9.15.0 --activate
   script:
-    - pnpm test
+    - pnpm run test:coverage
   coverage: '/All files[^|]*\|[^|]*\s+([\d\.]+)/'
 
-# 构建
 build:
   stage: build
   image: node:${NODE_VERSION}
   needs: [lint, test]
-  before_script:
-    - corepack enable
-    - corepack prepare pnpm@9.15.0 --activate
   script:
     - pnpm build
   artifacts:

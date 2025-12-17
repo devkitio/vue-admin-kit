@@ -1405,17 +1405,25 @@ import type {
 
 ### v1.0.1 (2025-12-15)
 
-- **架构升级**：
+- **架构优化与清理**：
+  - 移除了未使用的 `tableWidth.ts`、`asyncComponentMap.ts` 以及相关 `lazy.ts` 文件，精简了代码库。
+  - 将 `defaultOssApi` 实现从类型定义文件中分离，移至 `src/shared/utils/oss.ts`，提升了类型定义的纯粹性。
   - 优化依赖管理，移除不必要的打包依赖，显著减小包体积。
   - 项目结构重构，迁移至 ESLint Flat 配置。
   - 集成 Vitest 单元测试框架与 GitLab CI 自动化流程。
-
+- **类型系统改进**：
+  - 修正了 `PageTemplateExposed` 接口中 `importFile` 方法的类型签名，使其与实际实现保持一致，解决了构建错误。
+  - 移除了 `PageTemplate/index.vue` 中重复的接口定义。
+- **性能优化**：
+  - 将 `src/shared/utils/validate.ts` 中的正则表达式提升为模块级常量，避免了重复创建，提升了验证函数的性能。
+- **组件增强**：
+  - 导出了 `DictTag` 组件，提供了更灵活的字典标签使用方式。
 - **新特性**：
   - **Hook 增强**：新增 `useDialog` 用于简化弹窗管理。
   - **权限控制**：新增 `v-hasPermi` 和 `v-hasRole` 指令及编程式检查。
   - **工具库**：新增 `validURL`、`isPathMatch` 等验证工具及操作辅助函数。
-
-- **文档优化**：
+- **文档更新**：
+  - 补充了 `useTableHeight`、`formatterRes` 和 `checkRes` 等工具的使用文档。
   - 完善配置工具函数文档。
   - 补充核心功能使用说明。
 

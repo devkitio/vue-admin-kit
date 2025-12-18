@@ -89,6 +89,7 @@ import {
   provide,
   onMounted,
   useSlots,
+  defineAsyncComponent,
 } from "vue";
 import { ElCard } from "element-plus";
 
@@ -100,8 +101,6 @@ import type {
   PageTemplateExposed,
 } from "@/types";
 import SearchForm from "./components/search/SearchForm.vue";
-import DetailDialog from "./components/dialogs/DetailDialog.vue";
-import FormDialog from "./components/dialogs/FormDialog.vue";
 import { useSize } from "./hooks/useSize";
 import { importFile } from "./utils/importFile";
 import { downloadFile } from "./utils/downloadFile";
@@ -109,6 +108,14 @@ import { useTableHeightEmitter } from "./utils/useTableHeightEmitter";
 import { applyDefaultValues } from "./utils/applyDefaultValues";
 import { useCrudOperations } from "./hooks/useCrudOperations";
 import { useTableHeight } from "@/shared/hooks/useTableHeight";
+import { useConfigNormalization } from "./hooks/useConfigNormalization";
+
+const DetailDialog = defineAsyncComponent(
+  () => import("./components/dialogs/DetailDialog.vue")
+);
+const FormDialog = defineAsyncComponent(
+  () => import("./components/dialogs/FormDialog.vue")
+);
 
 type FormItemSizeType = "small" | "default" | "large";
 
@@ -121,6 +128,8 @@ const props = withDefaults(
     provideName?: string;
     /** 表单项尺寸，不传则从全局 store 获取 */
     size?: FormItemSizeType;
+    /** 页面数据，不传则尝试注入 */
+    pageData?: pageDataType;
   }>(),
   {
     autoIntegration: true,
@@ -138,10 +147,12 @@ provide("formItemSize", formItemSize);
 
 // 获取注入数据的名称  可共存多个实例
 const provideName = props.provideName;
-const pageData: pageDataType = inject(provideName)!;
+const injectedPageData = inject<pageDataType>(provideName);
+const pageData = props.pageData || injectedPageData!;
+
 if (!pageData) {
   throw new Error(
-    `PageTemplate 组件未找到名为 "${provideName}" 的 pageData，请确保在父组件中通过 useState 提供了该数据。`
+    `PageTemplate 组件未找到名为 "${provideName}" 的 pageData，请确保在父组件中通过 useState 提供了该数据，或通过 props 传入。`
   );
 }
 provide("pageData", pageData);
@@ -194,36 +205,15 @@ const formDialogRef = ref();
 // 使用共享的表格高度状态
 const { queryFormRef } = useTableHeight();
 
-// 搜索配置项目 可能包含两种格式
+// 搜索配置处理
 const rawSearchConfig = computed(() => pageData?.searchConfig);
+const { actualConfig: actualSearchConfig, options: searchOptions } =
+  useConfigNormalization(rawSearchConfig, { labelWidth: undefined });
 
-// 搜索配置
-const actualSearchConfig = computed(() => {
-  if (!rawSearchConfig.value) return [];
-  if (Array.isArray(rawSearchConfig.value)) return rawSearchConfig.value;
-  return rawSearchConfig.value.config;
-});
-
-// 搜索表单选项
-const searchOptions = computed(() => {
-  if (!rawSearchConfig.value || Array.isArray(rawSearchConfig.value))
-    return { labelWidth: undefined };
-  return rawSearchConfig.value.options || { labelWidth: undefined };
-});
-
-// 表单配置
-const actualFormConfig = computed(() => {
-  if (!pageData.formConfig) return [];
-  if (Array.isArray(pageData.formConfig)) return pageData.formConfig;
-  return pageData.formConfig.config;
-});
-
-// 表单选项
-const formOptions = computed(() => {
-  if (!pageData.formConfig || Array.isArray(pageData.formConfig))
-    return { labelWidth: undefined };
-  return pageData.formConfig.options || { labelWidth: undefined };
-});
+// 表单配置处理
+const rawFormConfig = computed(() => pageData?.formConfig);
+const { actualConfig: actualFormConfig, options: formOptions } =
+  useConfigNormalization(rawFormConfig, { labelWidth: undefined });
 
 // 提供搜索数据成功回调 可以修改接口返回的数据
 function searchDataSuccess(res: any) {

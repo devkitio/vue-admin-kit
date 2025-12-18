@@ -13,21 +13,28 @@ import type { DictDataOption } from "./base";
 /**
  * 页面级共享数据类型
  * @description 前向声明，避免循环依赖，实际类型在 table.ts 中定义
+ * @template TEntity - 实体类型
+ * @template TSearchParams - 搜索参数类型
  */
-export interface pageDataType {
-  tableOptions?: any; // 表格配置
+export interface pageDataType<TEntity = any, TSearchParams = any> {
+  tableOptions?: {
+    data?: TEntity[];
+    loading?: boolean;
+    seqConfig?: any;
+    [key: string]: any;
+  }; // 表格配置
   params?: {
     pageNum: number; // 当前页码
     pageSize: number; // 每页条数
-    [key: string]: any; // 其他搜索参数
-  };
+    [key: string]: any; // 兼容其他动态参数
+  } & Partial<TSearchParams>; // 交叉类型，包含基本分页和自定义搜索参数
   total?: number; // 数据总条数
   showSearch?: boolean; // 是否显示搜索栏
   paginationConfig?: {
     pageSizes: number[]; // 每页条数选项
     size: "large" | "default" | "small"; // 分页组件尺寸
   };
-  checkTableData?: any[]; // 已选中的表格数据
+  checkTableData?: TEntity[]; // 已选中的表格数据
   loading?: boolean; // 表格加载状态
   api?: {
     list: (params: any) => Promise<any>; // 列表查询接口
@@ -37,6 +44,10 @@ export interface pageDataType {
   formConfig?: any; // 表单配置
   columnsConfig?: any; // 列配置
   getData?: (api: any, callback?: any) => void; // 获取数据函数
+  /** 参数转换钩子 */
+  transformParams?: (params: TSearchParams) => any;
+  /** 响应转换钩子 */
+  transformResponse?: (response: any) => { rows: TEntity[]; total: number };
   [key: string]: any; // 其他扩展属性
 }
 

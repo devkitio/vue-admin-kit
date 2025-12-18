@@ -18,6 +18,7 @@ import type {
   Logger,
   ParamsProvider,
   UseStateHandlers,
+  ApiResponse,
 } from "@/types";
 import {
   buildResponseErrorHandler,
@@ -30,10 +31,12 @@ import { formatterListRes } from "@/shared/utils/formatterRes";
 /**
  * 数据操作上下文
  * @description 数据操作函数的共享上下文
+ * @template TEntity - 实体类型
+ * @template TSearchParams - 搜索参数类型
  */
-export interface DataOperationsContext {
+export interface DataOperationsContext<TEntity = any, TSearchParams = any> {
   /** 页面状态数据 */
-  data: pageDataType;
+  data: pageDataType<TEntity, TSearchParams>;
   /** 日志器 */
   logger: Required<Logger>;
   /** 请求处理器 */
@@ -61,6 +64,8 @@ export const createParamsSnapshot = (data: pageDataType): ParamsProvider => {
  * @description 创建用于查询列表数据的函数
  * 会自动处理加载状态、错误提示、数据填充
  *
+ * @template TEntity - 实体类型
+ * @template TSearchParams - 搜索参数类型
  * @param ctx - 数据操作上下文
  * @returns getData 函数
  *
@@ -72,12 +77,14 @@ export const createParamsSnapshot = (data: pageDataType): ParamsProvider => {
  * });
  * ```
  */
-export function createGetData(ctx: DataOperationsContext) {
+export function createGetData<TEntity = any, TSearchParams = any>(
+  ctx: DataOperationsContext<TEntity, TSearchParams>
+) {
   const { data, logger, handlers } = ctx;
   const safeParamsSnapshot = createParamsSnapshot(data);
 
   return async function getData(
-    api: (params: any) => Promise<any>,
+    api: (params: any) => Promise<ApiResponse<TEntity[]> | any>,
     callbackFn?: (res: any) => void
   ) {
     if (!api) {
@@ -89,7 +96,12 @@ export function createGetData(ctx: DataOperationsContext) {
     const paramsSnapshot: ParamsProvider = safeParamsSnapshot;
 
     try {
-      const res = await api(data.params);
+      // 应用参数转换
+      const requestParams = data.transformParams
+        ? data.transformParams(data.params as TSearchParams)
+        : data.params;
+
+      const res = await api(requestParams);
       const ok = checkRes(res, {
         logger,
         onError: buildResponseErrorHandler(handlers, "list", paramsSnapshot),
@@ -103,8 +115,20 @@ export function createGetData(ctx: DataOperationsContext) {
 
       callbackFn?.({ res, params: data.params });
 
-      // 使用 formatterListRes 统一格式化响应
-      const { rows, total } = formatterListRes(res);
+      // 应用响应转换，或使用默认格式化
+      let rows: TEntity[] = [];
+      let total = 0;
+
+      if (data.transformResponse) {
+        const result = data.transformResponse(res);
+        rows = result.rows;
+        total = result.total;
+      } else {
+        const result = formatterListRes(res);
+        rows = result.rows;
+        total = result.total;
+      }
+
       data.tableOptions!.data = rows;
       data.total = total;
 
@@ -131,6 +155,8 @@ export function createGetData(ctx: DataOperationsContext) {
  * @description 创建用于删除数据的函数
  * 支持单条删除和批量删除，会弹出确认框
  *
+ * @template TEntity - 实体类型
+ * @template TSearchParams - 搜索参数类型
  * @param ctx - 数据操作上下文
  * @param getData - 数据查询函数（删除后刷新列表）
  * @returns delData 函数
@@ -144,15 +170,15 @@ export function createGetData(ctx: DataOperationsContext) {
  * await delData(api.delete, api.list);
  * ```
  */
-export function createDelData(
-  ctx: DataOperationsContext,
+export function createDelData<TEntity = any, TSearchParams = any>(
+  ctx: DataOperationsContext<TEntity, TSearchParams>,
   getData: ReturnType<typeof createGetData>
 ) {
   const { data, logger, handlers } = ctx;
 
   return async function delData(
-    delApi: (params: any) => Promise<any>,
-    getApi: (params: any) => Promise<any>,
+    delApi: (params: any) => Promise<ApiResponse | any>,
+    getApi: (params: any) => Promise<ApiResponse<TEntity[]> | any>,
     row?: Record<string, any>,
     key: string = "id"
   ) {
@@ -209,7 +235,7 @@ export function createDelData(
         }
         params = data.checkTableData
           .map((item) => {
-            const value = item[key];
+            const value = (item as any)[key];
             if (!value) {
               logger.warn(`数据项缺少字段：${key}`, item);
             }
@@ -268,6 +294,8 @@ export function createDelData(
  * @description 创建用于新增/更新数据的通用函数
  * 会自动处理成功/失败提示
  *
+ * @template TEntity - 实体类型
+ * @template TSearchParams - 搜索参数类型
  * @param ctx - 数据操作上下文
  * @returns crudOperation 函数
  *
@@ -280,12 +308,14 @@ export function createDelData(
  * const success = await crudOperation('update', api.update, formData);
  * ```
  */
-export function createCrudOperation(ctx: DataOperationsContext) {
+export function createCrudOperation<TEntity = any, TSearchParams = any>(
+  ctx: DataOperationsContext<TEntity, TSearchParams>
+) {
   const { logger, handlers } = ctx;
 
   return async function crudOperation(
     type: "add" | "update",
-    api: (params: any) => Promise<any>,
+    api: (params: any) => Promise<ApiResponse | any>,
     formData: any
   ): Promise<boolean> {
     const payloadProvider: ParamsProvider = () => {

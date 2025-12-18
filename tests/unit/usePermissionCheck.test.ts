@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from "vitest";
-import { usePermissionCheck } from "@/Table/hooks/usePermissionCheck";
+import { usePermissionCheck } from "@/components/Table/hooks/usePermissionCheck";
 import {
   providePageTemplateConfig,
   resetPageTemplateConfig,

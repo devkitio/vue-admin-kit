@@ -23,10 +23,12 @@ import { getAutoParams } from "./configHelpers";
 /**
  * 状态工厂选项
  * @description createPageState 函数的参数类型
+ * @template TEntity - 实体类型
+ * @template TSearchParams - 搜索参数类型
  */
-export interface StateFactoryOptions {
+export interface StateFactoryOptions<TEntity = any, TSearchParams = any> {
   /** 初始查询参数 */
-  params?: Record<string, any>;
+  params?: Partial<TSearchParams>;
   /** 表格配置 */
   tableOptions?: Record<string, any>;
   /** 搜索配置 */
@@ -35,6 +37,10 @@ export interface StateFactoryOptions {
   formConfig?: MaybeConfig<FormConfigItem[]>;
   /** 列配置 */
   columnsConfig?: ColumnConfigItem[];
+  /** 参数转换钩子 */
+  transformParams?: (params: TSearchParams) => any;
+  /** 响应转换钩子 */
+  transformResponse?: (response: any) => { rows: TEntity[]; total: number };
   /** 其他扩展属性 */
   [key: string]: any;
 }
@@ -121,7 +127,9 @@ const defaultPaginationConfig = {
  *
  * @internal
  */
-export function createPageState(options: StateFactoryOptions): pageDataType {
+export function createPageState<TEntity = any, TSearchParams = any>(
+  options: StateFactoryOptions<TEntity, TSearchParams>
+): pageDataType<TEntity, TSearchParams> {
   const {
     params = {},
     tableOptions = {},
@@ -133,7 +141,7 @@ export function createPageState(options: StateFactoryOptions): pageDataType {
 
   const autoParams = getAutoParams(searchConfig);
 
-  const data: pageDataType = reactive({
+  const data: pageDataType<TEntity, TSearchParams> = reactive({
     params: {
       pageNum: 1,
       pageSize: 15,

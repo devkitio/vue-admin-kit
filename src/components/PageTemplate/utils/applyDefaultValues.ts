@@ -5,6 +5,41 @@
  */
 
 /**
+ * 读取嵌套路径值，如 'a.b.c'
+ * @param obj 目标对象
+ * @param path 属性路径
+ */
+function getByPath(obj: any, path: string) {
+  if (!obj) return undefined;
+  const keys = path.split(".");
+  let cur = obj;
+  for (const k of keys) {
+    if (cur == null) return undefined;
+    cur = cur[k];
+  }
+  return cur;
+}
+
+/**
+ * 设置嵌套路径值，如 'a.b.c'，必要时创建中间对象
+ * @param obj 目标对象
+ * @param path 属性路径
+ * @param value 要设置的值
+ */
+function setByPath(obj: any, path: string, value: any) {
+  const keys = path.split(".");
+  let cur = obj;
+  for (let i = 0; i < keys.length - 1; i++) {
+    const key = keys[i];
+    if (cur[key] == null || typeof cur[key] !== "object") {
+      cur[key] = {};
+    }
+    cur = cur[key];
+  }
+  cur[keys[keys.length - 1]] = value;
+}
+
+/**
  * 应用默认值到目标对象
  *
  * @description 遍历配置数组，为目标对象中值为空的属性设置默认值。
@@ -41,32 +76,6 @@ export function applyDefaultValues(
   ctx?: any
 ) {
   if (!target || !config?.length) return;
-
-  // 读取嵌套路径值，如 'a.b.c'
-  const getByPath = (obj: any, path: string) => {
-    if (!obj) return undefined;
-    const keys = path.split(".");
-    let cur = obj;
-    for (const k of keys) {
-      if (cur == null) return undefined;
-      cur = cur[k];
-    }
-    return cur;
-  };
-
-  // 设置嵌套路径值，如 'a.b.c'，必要时创建中间对象
-  const setByPath = (obj: any, path: string, value: any) => {
-    const keys = path.split(".");
-    let cur = obj;
-    for (let i = 0; i < keys.length - 1; i++) {
-      const key = keys[i];
-      if (cur[key] == null || typeof cur[key] !== "object") {
-        cur[key] = {};
-      }
-      cur = cur[key];
-    }
-    cur[keys[keys.length - 1]] = value;
-  };
 
   config.forEach((item: any) => {
     const propPath = item?.prop as string | undefined;

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { usePagination } from "@/Table/hooks/usePagination";
+import { usePagination } from "@/components/Table/hooks/usePagination";
 import type { pageDataType } from "@/types";
 
 describe("usePagination", () => {

@@ -102,16 +102,20 @@ export type ParamsProvider = () => Record<string, any> | undefined;
 /**
  * useState 配置选项
  * @description useState Hook 的初始化参数
+ * @template TEntity - 实体类型
+ * @template TSearchParams - 搜索参数类型
  * @template TSearch - 搜索配置类型
  * @template TForm - 表单配置类型
  * @template TColumns - 列配置类型
  */
 export interface UseStateOptions<
+  TEntity = any,
+  TSearchParams = any,
   TSearch extends SearchConfigItem[] = SearchConfigItem[],
   TForm extends FormConfigItem[] = FormConfigItem[],
   TColumns extends ColumnConfigItem[] = ColumnConfigItem[]
 > {
-  params?: Record<string, any>; // 初始查询参数
+  params?: Partial<TSearchParams>; // 初始查询参数
   tableOptions?: Record<string, any>; // 表格配置
   searchConfig?: MaybeConfig<TSearch>; // 搜索配置
   formConfig?: MaybeConfig<TForm>; // 表单配置
@@ -119,6 +123,16 @@ export interface UseStateOptions<
   provideName?: string; // provide 名称
   requestHandlers?: UseStateHandlers; // 请求处理器
   logger?: UseStateLogger; // 日志器
+  /**
+   * 参数转换钩子
+   * @description 在发送请求前对参数进行转换（例如分页字段映射）
+   */
+  transformParams?: (params: TSearchParams) => any;
+  /**
+   * 响应转换钩子
+   * @description 自定义响应数据提取逻辑
+   */
+  transformResponse?: (response: any) => { rows: TEntity[]; total: number };
   [x: string]: any; // 其他扩展属性
 }
 
@@ -133,4 +147,9 @@ export interface UseStateOptions<
 export interface CheckResOptions {
   logger: Logger; // 日志器
   onError?: (context: { message: string; response: any }) => void; // 错误回调
+  /**
+   * 数据校验函数
+   * @description 返回 false 或抛出错误均视为校验失败
+   */
+  validator?: (data: any) => boolean | void;
 }

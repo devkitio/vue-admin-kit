@@ -3,13 +3,14 @@
  * @description 提供增删改查的统一操作逻辑
  * @module PageTemplate/hooks/useCrudOperations
  */
-import { ref, unref, type Ref } from "vue";
+import { unref, type Ref } from "vue";
 import { ElMessage } from "element-plus";
 import { rewriteEditTitle } from "../utils/rewriteEditTitle";
 import { applyDefaultValues } from "../utils/applyDefaultValues";
 import { checkRes } from "@/shared/utils/checkRes";
 import { formatterRes } from "@/shared/utils/formatterRes";
 import type { pageDataType } from "@/types";
+import { useDialogState } from "./useDialogState";
 
 /**
  * CRUD 操作 Hook
@@ -29,31 +30,6 @@ import type { pageDataType } from "@/types";
  * @param options.actualFormConfig - 实际表单配置
  * @param options.searchDataSuccess - 数据查询成功回调
  * @returns 返回 CRUD 操作相关的状态和方法
- *
- * @example
- * ```ts
- * const {
- *   formVisible,
- *   formData,
- *   handleAdd,
- *   handleEdit,
- *   handleDelete
- * } = useCrudOperations(pageData, emit, {
- *   autoIntegration: true,
- *   formOptions,
- *   actualFormConfig,
- *   searchDataSuccess
- * });
- *
- * // 新增
- * handleAdd({ status: '0' });
- *
- * // 编辑
- * handleEdit(row);
- *
- * // 删除
- * handleDelete([row.id]);
- * ```
  */
 export function useCrudOperations(
   pageData: pageDataType,
@@ -65,15 +41,20 @@ export function useCrudOperations(
     searchDataSuccess: (res: any) => void;
   }
 ) {
-  // 弹窗状态
-  const detailVisible = ref(false);
-  const dialogLoading = ref(false); // 弹窗是否加载中
-  const formVisible = ref(false);
-  const formTitle = ref("");
-  const detailData = ref<Record<string, any>>({});
-  const formData = ref<Record<string, any>>({});
-  const submitLoading = ref(false);
-  const isEdit = ref(false);
+  // 使用 useDialogState 管理 UI 状态
+  const {
+    detailVisible,
+    formVisible,
+    dialogLoading,
+    submitLoading,
+    formTitle,
+    isEdit,
+    detailData,
+    formData,
+    resetDetailState,
+    openDetail,
+    openForm,
+  } = useDialogState();
 
   /**
    * 详情：打开详情弹窗，失败回退显示行数据
@@ -83,15 +64,11 @@ export function useCrudOperations(
   async function handleDetail(row: any) {
     try {
       emit("detail", row);
-
-      detailData.value = {};
-      detailVisible.value = true;
-      dialogLoading.value = true;
+      openDetail();
 
       if (pageData?.api?.detail) {
         const res = await pageData.api.detail(row.id || row);
         if (checkRes(res, { logger: console })) {
-          // 使用 formatterRes 统一格式化响应
           detailData.value = formatterRes(res) || row;
         } else {
           detailData.value = row;
@@ -115,11 +92,11 @@ export function useCrudOperations(
    * @param row 可选的行数据，用于动态标题等场景
    */
   function handleAdd(data = {}, row?: any) {
-    formTitle.value =
-      rewriteEditTitle(options.formOptions.value.addTitle, row) || "新增";
-    isEdit.value = false;
-    formData.value = {};
-    formVisible.value = true;
+    const title = rewriteEditTitle(options.formOptions.value.addTitle, row) || "新增";
+    openForm(title, false);
+    
+    formData.value = {}; // 清空之前的表单数据
+    
     // 添加默认值
     applyDefaultValues(
       formData.value,
@@ -138,11 +115,8 @@ export function useCrudOperations(
    */
   async function handleEdit(row: any, params = {}) {
     try {
-      formTitle.value =
-        rewriteEditTitle(options.formOptions.value.editTitle, row) || "编辑";
-      isEdit.value = true;
-      formVisible.value = true;
-      dialogLoading.value = true;
+      const title = rewriteEditTitle(options.formOptions.value.editTitle, row) || "编辑";
+      openForm(title, true);
 
       if (pageData?.api?.detail) {
         const hasParams =
@@ -152,7 +126,6 @@ export function useCrudOperations(
         const detailParams = hasParams ? params : row.id || row;
         const res = await pageData.api.detail(detailParams);
         if (checkRes(res, { logger: console })) {
-          // 使用 formatterRes 统一格式化响应
           const data = formatterRes(res) || row;
           formData.value = { ...data, ...params };
         } else {
@@ -257,8 +230,7 @@ export function useCrudOperations(
 
   // 关闭详情弹窗
   function handleDetailClose() {
-    detailData.value = {};
-    dialogLoading.value = false;
+    resetDetailState();
   }
 
   return {

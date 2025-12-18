@@ -73,5 +73,25 @@ export const checkRes = (
     return false;
   }
 
+  // 执行自定义数据校验
+  if (options.validator) {
+    try {
+      const isValid = options.validator(res);
+      if (isValid === false) {
+        const message = "数据结构校验失败";
+        ElMessage.error(message);
+        options.logger.error(message, res);
+        options.onError?.({ message, response: res });
+        return false;
+      }
+    } catch (e: any) {
+      const message = e.message || "数据校验异常";
+      ElMessage.error(message);
+      options.logger.error(message, e);
+      options.onError?.({ message, response: res });
+      return false;
+    }
+  }
+
   return true;
 };

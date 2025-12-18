@@ -55,6 +55,11 @@ export type {
   ColumnConfigItem,
   PermissionConfig,
   pageDataType,
+  // 标签渲染类型
+  TagType,
+  TagItem,
+  TagData,
+  TagConfig,
 } from "./component";
 
 // ============================================================
@@ -90,7 +95,6 @@ export type {
   OssApi,
   ComponentLibraryApis,
 } from "./api";
-
 
 // ============================================================
 // useState Hook 类型

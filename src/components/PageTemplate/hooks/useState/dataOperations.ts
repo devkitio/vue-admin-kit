@@ -87,63 +87,77 @@ export function createGetData<TEntity = any, TSearchParams = any>(
     api: (params: any) => Promise<ApiResponse<TEntity[]> | any>,
     callbackFn?: (res: any) => void
   ) {
+    // 校验 API 配置
     if (!api) {
       logger.error("缺少 list API 接口配置");
       return;
     }
 
+    // 开启加载状态
     data.tableOptions!.loading = true;
     const paramsSnapshot: ParamsProvider = safeParamsSnapshot;
 
     try {
-      // 应用参数转换
+      // 应用参数转换器（如有）
       const requestParams = data.transformParams
         ? data.transformParams(data.params as TSearchParams)
         : data.params;
 
+      // 发起请求
       const res = await api(requestParams);
+
+      // 校验响应结果
       const ok = checkRes(res, {
         logger,
         onError: buildResponseErrorHandler(handlers, "list", paramsSnapshot),
       });
 
+      // 响应失败则清空数据
       if (!ok) {
         data.tableOptions!.data = [];
         data.total = 0;
         return;
       }
 
+      // 执行成功回调
       callbackFn?.({ res, params: data.params });
 
-      // 应用响应转换，或使用默认格式化
+      // 解析响应数据
       let rows: TEntity[] = [];
       let total = 0;
 
+      // 优先使用自定义转换器
       if (data.transformResponse) {
         const result = data.transformResponse(res);
         rows = result.rows;
         total = result.total;
       } else {
+        // 使用默认格式化
         const result = formatterListRes(res);
         rows = result.rows;
         total = result.total;
       }
 
+      // 更新表格数据
       data.tableOptions!.data = rows;
       data.total = total;
 
+      // 空结果日志
       if (rows.length === 0) {
         logger.info("查询结果为空", paramsSnapshot());
       }
 
+      // 触发成功回调
       emitSuccess(handlers, "list", res, paramsSnapshot);
     } catch (error) {
+      // 请求异常处理
       logger.error("数据请求失败", error);
       ElMessage.error("数据请求失败，请稍后重试");
       data.tableOptions!.data = [];
       data.total = 0;
       emitCaughtError(handlers, "list", error, paramsSnapshot);
     } finally {
+      // 关闭加载状态
       data.tableOptions!.loading = false;
     }
   };
@@ -182,12 +196,14 @@ export function createDelData<TEntity = any, TSearchParams = any>(
     row?: Record<string, any>,
     key: string = "id"
   ) {
+    // 校验删除 API
     if (!delApi) {
       ElMessage.error("缺少删除API接口配置");
       logger.error("缺少删除 API 接口配置");
       return;
     }
 
+    // 校验查询 API（删除后需刷新）
     if (!getApi) {
       ElMessage.error("缺少查询API接口配置");
       logger.error("缺少查询 API 接口配置");
@@ -197,13 +213,16 @@ export function createDelData<TEntity = any, TSearchParams = any>(
     let params: any = null;
 
     try {
-      // 构建确认消息
+      // 根据删除类型构建确认消息
       let confirmMessage = "确认删除已选中的数据？";
       if (row) {
+        // 单条删除
         confirmMessage = "确认删除该条数据？";
       } else if (data.checkTableData?.length) {
+        // 批量删除
         confirmMessage = `确认删除选中的 ${data.checkTableData.length} 条数据？`;
       } else {
+        // 未选择数据
         ElMessage.warning("请选择要删除的数据");
         return;
       }
@@ -219,16 +238,19 @@ export function createDelData<TEntity = any, TSearchParams = any>(
         }
       );
 
+      // 用户取消
       if (!confirm) return;
 
       // 构建删除参数
       if (row) {
+        // 单条：提取主键值
         params = row[key];
         if (!params) {
           ElMessage.error(`数据中缺少字段：${key}`);
           return;
         }
       } else {
+        // 批量：提取所有主键值
         if (!data.checkTableData?.length) {
           ElMessage.warning("请选择要删除的数据");
           return;
@@ -243,19 +265,23 @@ export function createDelData<TEntity = any, TSearchParams = any>(
           })
           .filter(Boolean);
 
+        // 无有效主键
         if (params.length === 0) {
           ElMessage.error("所选数据格式不正确，无法删除");
           return;
         }
       }
 
+      // 创建参数快照
       const paramsProvider: ParamsProvider = () => ({
         key,
         payload: Array.isArray(params) ? [...params] : params,
       });
 
-      // 执行删除
+      // 执行删除请求
       const res = await delApi(params);
+
+      // 校验响应
       const isSuccess = checkRes(res, {
         logger,
         onError: buildResponseErrorHandler(handlers, "delete", paramsProvider),
@@ -265,17 +291,20 @@ export function createDelData<TEntity = any, TSearchParams = any>(
         return;
       }
 
+      // 提示成功
       const count = Array.isArray(params) ? params.length : 1;
       ElMessage.success(`成功删除 ${count} 条数据`);
       emitSuccess(handlers, "delete", res, paramsProvider);
 
-      // 刷新列表
+      // 刷新列表数据
       await getData(getApi);
     } catch (error) {
+      // 用户取消操作
       if (error === "cancel") {
         return;
       }
 
+      // 删除异常处理
       logger.error("删除操作失败", error);
       ElMessage.error("删除失败，请稍后重试");
 
@@ -318,6 +347,7 @@ export function createCrudOperation<TEntity = any, TSearchParams = any>(
     api: (params: any) => Promise<ApiResponse | any>,
     formData: any
   ): Promise<boolean> {
+    // 创建参数快照提供器
     const payloadProvider: ParamsProvider = () => {
       if (formData && typeof formData === "object") {
         return { ...formData } as Record<string, any>;
@@ -328,8 +358,10 @@ export function createCrudOperation<TEntity = any, TSearchParams = any>(
       return undefined;
     };
 
+    // 操作类型标签
     const actionLabel = type === "add" ? "新增" : "更新";
 
+    // 校验 API 配置
     if (!api) {
       ElMessage.error("缺少对应的 API 接口配置");
       logger.error(`${actionLabel}操作缺少 API 配置`);
@@ -338,7 +370,10 @@ export function createCrudOperation<TEntity = any, TSearchParams = any>(
     }
 
     try {
+      // 执行请求
       const res = await api(formData);
+
+      // 校验响应
       const isSuccess = checkRes(res, {
         logger,
         onError: buildResponseErrorHandler(handlers, type, payloadProvider),
@@ -348,10 +383,12 @@ export function createCrudOperation<TEntity = any, TSearchParams = any>(
         return false;
       }
 
+      // 操作成功提示
       ElMessage.success(`${actionLabel}成功`);
       emitSuccess(handlers, type, res, payloadProvider);
       return true;
     } catch (error) {
+      // 异常处理
       logger.error(`${actionLabel}操作失败`, error);
       ElMessage.error(`${actionLabel}失败，请稍后重试`);
       emitCaughtError(handlers, type, error, payloadProvider);
@@ -381,6 +418,7 @@ export function createSelectChangeEvent(data: pageDataType) {
    * @param selection - 当前选中的行数据数组
    */
   return function selectChangeEvent(selection: any[]) {
+    // 同步选中数据到页面状态
     data.checkTableData = selection;
   };
 }
@@ -410,12 +448,13 @@ export function createResetSearchParams(data: pageDataType) {
   return function resetSearchParams(
     excludeKeys: string[] = ["pageNum", "pageSize"]
   ) {
+    // 无参数则跳过
     if (!data.params) return;
 
     // 创建参数副本
     const resetParams: Record<string, any> = { ...data.params };
 
-    // 将非排除字段重置为空字符串
+    // 遍历重置非排除字段
     Object.keys(resetParams).forEach((key) => {
       if (!excludeKeys.includes(key)) {
         resetParams[key] = "";
@@ -425,7 +464,7 @@ export function createResetSearchParams(data: pageDataType) {
     // 应用重置后的参数
     Object.assign(data.params, resetParams);
 
-    // 重置页码为第一页
+    // 重置到第一页
     data.params.pageNum = 1;
   };
 }

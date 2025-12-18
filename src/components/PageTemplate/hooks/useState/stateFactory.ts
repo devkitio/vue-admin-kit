@@ -130,6 +130,7 @@ const defaultPaginationConfig = {
 export function createPageState<TEntity = any, TSearchParams = any>(
   options: StateFactoryOptions<TEntity, TSearchParams>
 ): pageDataType<TEntity, TSearchParams> {
+  // 解构配置选项
   const {
     params = {},
     tableOptions = {},
@@ -139,9 +140,12 @@ export function createPageState<TEntity = any, TSearchParams = any>(
     ...otherData
   } = options;
 
+  // 从搜索配置中提取自动参数
   const autoParams = getAutoParams(searchConfig);
 
+  // 创建响应式状态对象
   const data = reactive({
+    // 合并分页参数、自动参数、用户参数
     params: {
       pageNum: 1,
       pageSize: 15,
@@ -154,6 +158,7 @@ export function createPageState<TEntity = any, TSearchParams = any>(
     searchConfig,
     formConfig,
     columnsConfig,
+    // 合并默认表格配置和用户配置
     tableOptions: {
       ...defaultTableOptions,
       ...tableOptions,
@@ -162,7 +167,7 @@ export function createPageState<TEntity = any, TSearchParams = any>(
     ...otherData,
   }) as unknown as pageDataType<TEntity, TSearchParams>;
 
-  // 设置序号计算方法（需要访问 data）
+  // 设置序号计算方法（需要访问 data 计算分页序号）
   (data.tableOptions as any).seqConfig = createSeqMethod(data);
 
   return data;

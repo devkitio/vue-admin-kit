@@ -37,11 +37,11 @@ import { getDictManager } from "@/shared/utils/DictManager";
  * ```
  */
 export function useDictColumns(pageData: pageDataType) {
-  // 渲染器缓存
+  // 渲染器缓存，避免重复创建
   type CellRenderer = (arg: { row: any }) => any;
   const dictComponentCache = new Map<string, CellRenderer>();
 
-  // 统一获取列配置源（优先取 tableOptions.columns，支持动态列；兜底 columnsConfig）
+  // 获取列配置源（优先动态列，兜底静态配置）
   const rawColumns = computed<ColumnConfigItem[]>(() => {
     const dynamicCols = pageData.tableOptions?.columns;
     if (Array.isArray(dynamicCols) && dynamicCols.length > 0) {
@@ -50,10 +50,11 @@ export function useDictColumns(pageData: pageDataType) {
     return (pageData.columnsConfig as ColumnConfigItem[]) || [];
   });
 
-  // 收集所需字典类型（响应式）
+  // 收集所有需要的字典类型
   const uniqueDictTypes = computed<string[]>(() => {
     const cols = rawColumns.value;
     const set = new Set<string>();
+    // 遍历列配置提取字典类型
     cols.forEach((col) => {
       if (!col || typeof col !== "object") return;
       if (col.dictType) set.add(String(col.dictType));
@@ -62,18 +63,25 @@ export function useDictColumns(pageData: pageDataType) {
     return Array.from(set);
   });
 
-  // 预加载字典
+  // 已加载字典快照
   const loadedSnapshot = new Set<string>();
-  const dictRefreshTick = ref(0); // 异步加载完成后触发重算
+  // 刷新触发器
+  const dictRefreshTick = ref(0);
+
+  // 确保字典已加载
   const ensureDictsLoaded = async (types: string[]) => {
+    // 筛选未加载的类型
     const needLoad = types.filter((t) => !loadedSnapshot.has(t));
     if (needLoad.length === 0) return;
+    // 预加载字典
     await preloadDicts(needLoad);
+    // 标记已加载
     needLoad.forEach((t) => loadedSnapshot.add(t));
-    // 触发刷新
+    // 触发列配置重算
     dictRefreshTick.value++;
   };
-  // 首次与变化时加载
+
+  // 监听字典类型变化，自动加载
   watch(
     uniqueDictTypes,
     (types) => {
@@ -82,25 +90,27 @@ export function useDictColumns(pageData: pageDataType) {
     { immediate: true }
   );
 
-  // 基于当前列建立响应式字典数据源（触发重算用）
+  // 建立响应式字典数据源
   const initialTypes = uniqueDictTypes.value;
   const { dictData } = useDictReactive(...initialTypes);
   const dictDataMap = computed<Record<string, DictDataOption[]>>(() => {
-    // 仅作依赖锚点
+    // 作为依赖锚点触发重算
     const raw = (
       dictData as unknown as { value: Record<string, DictDataOption[]> }
     ).value;
     return raw || {};
   });
 
-  // 缓存 key
+  // 生成缓存 key
   const getDictCacheKey = (column: ColumnConfigItem) =>
     `${column.field}-${column.dictType}-${column.displayType || "text"}`;
 
   // 创建并缓存字典渲染函数
   const createCachedDictRenderer = (column: ColumnConfigItem): CellRenderer => {
     const cacheKey = getDictCacheKey(column);
+    // 命中缓存则直接返回
     if (!dictComponentCache.has(cacheKey)) {
+      // 创建渲染函数
       const renderer: CellRenderer = ({ row }) =>
         h(DictHelper, {
           dictType: column.dictType,
@@ -112,24 +122,25 @@ export function useDictColumns(pageData: pageDataType) {
     return dictComponentCache.get(cacheKey)!;
   };
 
-  // 构建筛选项（随字典变化）
+  // 从字典构建筛选选项
   const buildFilterOptionsFromDict = (
     dictType: string
   ): { label: string; value: string | number }[] => {
-    // 优先响应式数据
+    // 优先使用响应式数据
     const reactiveList = dictDataMap.value?.[dictType];
     const list =
       reactiveList && reactiveList.length > 0
         ? reactiveList
         : getDictManager().get(dictType) || [];
+    // 转换为筛选选项格式
     return list.map((d) => ({ label: d.label, value: d.value }));
   };
 
-  // 增强单列（渲染/筛选）
+  // 增强单列配置
   const enhanceColumn = (column: ColumnConfigItem): ColumnConfigItem => {
     const processedColumn: ColumnConfigItem = { ...column };
 
-    // 注入字典渲染（未自定义时）
+    // 注入字典渲染器（未自定义 slot 时）
     if (processedColumn.field && processedColumn.dictType) {
       const prevSlots = processedColumn.slots
         ? { ...processedColumn.slots }
@@ -140,7 +151,7 @@ export function useDictColumns(pageData: pageDataType) {
       processedColumn.slots = prevSlots;
     }
 
-    // 注入 filters（未自定义时）
+    // 注入筛选选项（未自定义 filters 时）
     if (processedColumn.filtersDictType) {
       const hasCustomFilters =
         Array.isArray(processedColumn.filters) &&
@@ -154,12 +165,13 @@ export function useDictColumns(pageData: pageDataType) {
     return processedColumn;
   };
 
-  // 处理后的列配置
+  // 处理后的列配置（响应式）
   const processedColumns = computed<ColumnConfigItem[]>(() => {
-    // 依赖 tick 以触发重算
+    // 依赖 tick 触发重算
     void dictRefreshTick.value;
     const cols = rawColumns.value;
     if (!cols.length) return [];
+    // 逐列增强
     return cols.map((col) => enhanceColumn(col));
   });
 

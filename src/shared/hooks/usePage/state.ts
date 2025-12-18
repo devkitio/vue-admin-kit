@@ -1,5 +1,6 @@
 /**
  * @file 页面状态管理 Hook
+ * @description 提供简化版的页面状态管理，适用于简单 CRUD 场景
  * @module shared/hooks/usePage/state
  */
 
@@ -10,16 +11,48 @@ import { checkRes } from "@/shared/utils/checkRes";
 import { formatterListRes } from "@/shared/utils/formatterRes";
 import type { pageDataType } from "@/types";
 
+/**
+ * useState Hook 配置选项
+ * @description 页面状态管理 Hook 的初始化参数
+ */
 type UsePageStateOptions = {
-  params?: Record<string, any>;
-  tableOptions?: any;
-  searchConfig?: any;
-  formConfig?: any;
-  columnsConfig?: any;
-  provideName?: string;
-  [x: string]: any;
+  params?: Record<string, any>; // 初始查询参数
+  tableOptions?: any; // 表格配置选项
+  searchConfig?: any; // 搜索配置
+  formConfig?: any; // 表单配置
+  columnsConfig?: any; // 列配置
+  provideName?: string; // provide 注入的名称，默认 'pageData'
+  [x: string]: any; // 其他扩展属性
 };
 
+/**
+ * 页面状态管理 Hook（简化版）
+ *
+ * @description 提供简化版的页面状态管理，包括：
+ * - 响应式的页面数据状态
+ * - 数据查询、删除、CRUD 操作方法
+ * - 自动集成操作按钮
+ * - 通过 provide 注入页面数据
+ *
+ * @param options - 配置选项
+ * @returns 返回页面数据和操作方法
+ *
+ * @example
+ * ```ts
+ * const { data, getData, delData } = useState({
+ *   params: { status: '1' },
+ *   searchConfig: [...],
+ *   formConfig: [...],
+ *   columnsConfig: [...]
+ * });
+ *
+ * // 查询数据
+ * getData(api.list);
+ *
+ * // 删除数据
+ * delData(api.delete, api.list, row);
+ * ```
+ */
 export function useState({
   params = {},
   tableOptions = {},

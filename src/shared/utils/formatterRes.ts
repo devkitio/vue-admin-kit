@@ -46,20 +46,23 @@ type ResponseType<T = any> = StandardResponse<T> | TupleResponse<T>;
  * @returns 提取的 data 数据，失败时返回 null
  */
 export function formatterRes<T = any>(res: ResponseType<T>): T | null {
-  // 适配元组响应格式：[error, data]
+  // 处理元组格式 [error, data]
   if (Array.isArray(res)) {
     const [err, data] = res;
+    // 无错误则返回数据
     if (!err) {
       return data ?? null;
     }
+    // 有错误返回 null
     return null;
   }
 
-  // 适配标准响应格式：{ code, msg, data }
-  if (res && typeof res === 'object' && 'code' in res && res.code === 200) {
+  // 处理标准格式 { code, msg, data }
+  if (res && typeof res === "object" && "code" in res && res.code === 200) {
     return res.data ?? null;
   }
 
+  // 其他情况返回 null
   return null;
 }
 
@@ -86,7 +89,7 @@ export function formatterListRes<T = any>(
     // 优先取 data，如果 data 不存在，尝试取外层的 rows (兼容旧逻辑)
     data = res.data;
     if (!data && Array.isArray(res.rows)) {
-        return { rows: res.rows as unknown as T[], total: res.total || 0 };
+      return { rows: res.rows as unknown as T[], total: res.total || 0 };
     }
   } else {
     return { rows: [], total: 0 };
@@ -101,7 +104,7 @@ export function formatterListRes<T = any>(
   }
 
   // 情况 B: data 是对象，包含 rows 或 list
-  if (typeof data === 'object') {
+  if (typeof data === "object") {
     const rows = data.rows || data.list || [];
     const total = data.total || rows.length || 0;
     return { rows, total };

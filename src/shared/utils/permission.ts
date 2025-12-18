@@ -28,7 +28,7 @@ import { usePageTemplateConfig } from "@/components/PageTemplate/config";
  * ```
  */
 export const checkPermi = (value: any) => {
-  // 优先使用自定义权限检查器
+  // 优先使用自定义权限检查器（通过 setupPageTemplate 注入）
   const customChecker = usePageTemplateConfig().dependencies.permissionChecker;
   if (customChecker) {
     return !!customChecker(value);
@@ -36,12 +36,15 @@ export const checkPermi = (value: any) => {
 
   // 内置权限检查逻辑
   if (value && value instanceof Array && value.length > 0) {
+    // 获取当前用户权限列表
     const permissions = useUserStore().permissions.value;
     const permissionDatas = value;
-    /** 超级管理员权限标识 */
+    // 超级管理员权限标识（拥有所有权限）
     const all_permission = "*:*:*";
 
+    // 检查是否有匹配的权限
     const hasPermission = permissions.some((permission) => {
+      // 超级管理员或权限列表包含目标权限
       return (
         all_permission === permission || permissionDatas.includes(permission)
       );
@@ -52,6 +55,7 @@ export const checkPermi = (value: any) => {
     }
     return true;
   } else {
+    // 参数格式错误提示
     console.error(
       `need roles! Like checkPermi="['system:user:add','system:user:edit']"`
     );
@@ -80,12 +84,15 @@ export const checkPermi = (value: any) => {
  */
 export const checkRole = (value: any): boolean => {
   if (value && value instanceof Array && value.length > 0) {
+    // 获取当前用户角色列表
     const roles = useUserStore().roles.value;
     const permissionRoles = value;
-    /** 超级管理员角色标识 */
+    // 超级管理员角色标识
     const super_admin = "admin";
 
+    // 检查是否有匹配的角色
     const hasRole = roles.some((role) => {
+      // 超级管理员或角色列表包含目标角色
       return super_admin === role || permissionRoles.includes(role);
     });
 
@@ -94,6 +101,7 @@ export const checkRole = (value: any): boolean => {
     }
     return true;
   } else {
+    // 参数格式错误提示
     console.error(`need roles! Like checkRole="['admin','editor']"`);
     return false;
   }
@@ -119,12 +127,14 @@ export const checkRole = (value: any): boolean => {
  */
 export const checkPagePermi = (value: any): boolean => {
   if (value && value instanceof Array && value.length > 0) {
-    // 特殊标识：不进行权限控制
+    // 特殊标识：*:*:* 表示不进行权限控制，所有用户可见
     if (value[0] == "*:*:*") {
       return true;
     } else {
+      // 其他情况走标准权限检查
       return checkPermi(value);
     }
   }
+  // 无权限配置返回 false
   return false;
 };

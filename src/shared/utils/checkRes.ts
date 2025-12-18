@@ -51,12 +51,14 @@ export const checkRes = (
   res: { code: number; msg?: string } | [any, any],
   options: CheckResOptions
 ): boolean => {
-  // 适配元组响应格式：[error, data]
+  // 处理元组格式 [error, data]
   if (Array.isArray(res)) {
     const [err] = res;
+    // 无错误则成功
     if (!err) {
       return true;
     }
+    // 提取错误信息并提示
     const message = err?.message || err?.msg || "请求失败";
     ElMessage.error(message);
     options.logger.error(message, err);
@@ -64,8 +66,9 @@ export const checkRes = (
     return false;
   }
 
-  // 适配标准响应格式：{ code, msg, data }
+  // 处理标准格式 { code, msg, data }
   if (res.code !== 200) {
+    // 非 200 状态码视为失败
     const message = res.msg || "请求失败";
     ElMessage.error(message);
     options.logger.error(message, res);
@@ -73,10 +76,11 @@ export const checkRes = (
     return false;
   }
 
-  // 执行自定义数据校验
+  // 执行自定义校验器
   if (options.validator) {
     try {
       const isValid = options.validator(res);
+      // 校验返回 false 则失败
       if (isValid === false) {
         const message = "数据结构校验失败";
         ElMessage.error(message);
@@ -85,6 +89,7 @@ export const checkRes = (
         return false;
       }
     } catch (e: any) {
+      // 校验器抛出异常
       const message = e.message || "数据校验异常";
       ElMessage.error(message);
       options.logger.error(message, e);

@@ -68,6 +68,7 @@ import type { pageDataType } from "@/types";
 import tableOperation from "./components/tableOperation";
 import { useTableConfig } from "./hooks/useTableConfig";
 import { useDictColumns } from "./hooks/useDictColumns";
+import { useTagColumns } from "./hooks/useTagColumns";
 import { usePagination } from "./hooks/usePagination";
 import {
   useGridEventListeners,
@@ -103,7 +104,10 @@ const gridRef = ref();
 const { checkPermission } = usePermissionCheck();
 
 // 字典列处理
-const { processedColumns } = useDictColumns(pageData);
+const { processedColumns: dictProcessedColumns } = useDictColumns(pageData);
+
+// 标签列处理
+const { processedColumns } = useTagColumns(dictProcessedColumns);
 
 // 表格配置
 const { baseTableOptions, finalColumns } = useTableConfig(

@@ -1,7 +1,7 @@
 <!--
  * @Date: 2025-10-11 17:39:09
- * @LastEditTime: 2025-10-16 16:40:26
- * @FilePath: /ruoyi-36000Mng/src/components/PageTemplate/components/Editor.vue
+ * @LastEditTime: 2025-12-18 10:04:59
+ * @FilePath: /PageTemplate/src/components/PageTemplate/components/formControls/WangeEitor.vue
  * @Description: 富文本编辑器
 -->
 <script lang="ts" setup name="Editor">

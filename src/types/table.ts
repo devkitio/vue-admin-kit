@@ -55,15 +55,37 @@ export interface QueryParams {
 
 /**
  * API 配置
- * @description 定义 CRUD 操作的接口配置
+ * @description 定义 CRUD 操作的接口配置，用于 defineApiConfig
+ *
+ * @example
+ * ```ts
+ * import { defineApiConfig } from 'vue-admin-kit'
+ *
+ * const api = defineApiConfig({
+ *   list: (params) => request.get('/api/users', { params }),
+ *   add: (data) => request.post('/api/users', data),
+ *   update: (data) => request.put(`/api/users/${data.id}`, data),
+ *   delete: (id) => request.delete(`/api/users/${id}`),
+ *   detail: (id) => request.get(`/api/users/${id}`),
+ *   // 自定义接口
+ *   export: (params) => request.get('/api/users/export', { params, responseType: 'blob' }),
+ *   batchDelete: (ids) => request.delete('/api/users/batch', { data: { ids } })
+ * })
+ * ```
  */
 export interface ApiConfig {
-  list: (params: any) => Promise<any>; // 列表查询接口
-  add?: (data: any) => Promise<any>; // 新增接口
-  update?: (data: any) => Promise<any>; // 更新接口
-  delete?: (ids: any) => Promise<any>; // 删除接口
-  detail?: (id: any) => Promise<any>; // 详情接口
-  [key: string]: any; // 其他自定义接口
+  /** 列表查询接口（必填） */
+  list: (params: any) => Promise<any>;
+  /** 新增接口 */
+  add?: (data: any) => Promise<any>;
+  /** 更新接口 */
+  update?: (data: any) => Promise<any>;
+  /** 删除接口 */
+  delete?: (ids: any) => Promise<any>;
+  /** 详情接口 */
+  detail?: (id: any) => Promise<any>;
+  /** 其他自定义接口 */
+  [key: string]: any;
 }
 
 /**

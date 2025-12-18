@@ -75,19 +75,29 @@ export function applyDefaultValues(
   config: Array<{ prop?: string; defaultValue?: any }> | undefined,
   ctx?: any
 ) {
+  // 无目标或无配置则跳过
   if (!target || !config?.length) return;
 
+  // 遍历配置项
   config.forEach((item: any) => {
+    // 获取属性路径
     const propPath = item?.prop as string | undefined;
     if (!propPath) return;
+
+    // 检查是否有默认值配置
     const hasDefault = item?.defaultValue !== undefined;
+    // 获取当前值
     const currentVal = getByPath(target, propPath);
+    // 判断是否需要设置（空字符串、null、undefined）
     const needSet = currentVal === "" || currentVal == null;
+
     if (hasDefault && needSet) {
+      // 解析默认值（支持函数形式）
       const defVal =
         typeof item.defaultValue === "function"
           ? item.defaultValue(ctx)
           : item.defaultValue;
+      // 设置默认值
       setByPath(target, propPath, defVal);
     }
   });

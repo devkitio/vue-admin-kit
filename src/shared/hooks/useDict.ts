@@ -66,15 +66,17 @@ export function useDict(
   const manager = getDictManager();
   const result = ref<Record<string, DictDataOption[]>>({});
 
-  // 初始化：优先从缓存获取
+  // 初始化：优先从缓存获取已有数据
   dictTypes.forEach((dictType) => {
     result.value[dictType] = manager.get(dictType) ?? [];
   });
 
   // 异步加载未缓存的字典
   const loadUncached = async () => {
+    // 筛选未缓存的类型
     const uncached = dictTypes.filter((t) => !manager.has(t));
     if (uncached.length > 0) {
+      // 批量加载并更新结果
       const loaded = await manager.loadBatch(uncached);
       loaded.forEach((data, dictType) => {
         result.value[dictType] = data;
@@ -82,6 +84,7 @@ export function useDict(
     }
   };
 
+  // 触发异步加载
   loadUncached();
 
   return result.value;
@@ -112,33 +115,40 @@ export function useDict(
 export function useDictReactive(...dictTypes: string[]) {
   const manager = getDictManager();
 
+  // 响应式状态
   const dictData = ref<Record<string, DictDataOption[]>>({});
   const loading = ref<Record<string, boolean>>({});
   const loaded = ref<Record<string, boolean>>({});
   const errors = ref<Record<string, string | null>>({});
 
-  // 初始化状态
+  // 初始化各字典的状态
   dictTypes.forEach((dictType) => {
     const cached = manager.get(dictType);
     const hasCache = cached !== null && cached.length > 0;
+    // 有缓存则直接使用
     dictData.value[dictType] = hasCache ? cached : [];
     loading.value[dictType] = false;
     loaded.value[dictType] = hasCache;
     errors.value[dictType] = null;
   });
 
-  // 加载函数
+  // 加载字典数据
   const loadDicts = async () => {
+    // 并行加载所有未加载的字典
     const tasks = dictTypes.map(async (dictType) => {
+      // 已加载则跳过
       if (loaded.value[dictType]) return;
 
+      // 标记加载中
       loading.value[dictType] = true;
       try {
+        // 从管理器加载
         const data = await manager.load(dictType);
         dictData.value[dictType] = data;
         loaded.value[dictType] = true;
         errors.value[dictType] = null;
       } catch (e) {
+        // 记录错误信息
         errors.value[dictType] = e instanceof Error ? e.message : "加载失败";
         dictData.value[dictType] = [];
       } finally {
@@ -146,11 +156,13 @@ export function useDictReactive(...dictTypes: string[]) {
       }
     });
 
+    // 等待所有任务完成
     await Promise.allSettled(tasks);
   };
 
-  // 重新加载
+  // 重新加载所有字典
   const reload = async () => {
+    // 重置状态并清除缓存
     dictTypes.forEach((dictType) => {
       loaded.value[dictType] = false;
       manager.remove(dictType);
@@ -158,7 +170,7 @@ export function useDictReactive(...dictTypes: string[]) {
     await loadDicts();
   };
 
-  // 初始加载
+  // 触发初始加载
   loadDicts();
 
   return {
@@ -196,14 +208,17 @@ export function useDictLabel(
   const manager = getDictManager();
   const label = ref("");
 
+  // 更新标签值
   const updateLabel = () => {
+    // 解包 Ref 或直接使用原始值
     const val =
       typeof value === "object" && "value" in value ? value.value : value;
     label.value = manager.getLabel(dictType, val);
   };
 
-  // 确保字典已加载
+  // 初始化：确保字典已加载
   const init = async () => {
+    // 未缓存则先加载
     if (!manager.has(dictType)) {
       await manager.load(dictType);
     }
@@ -212,7 +227,7 @@ export function useDictLabel(
 
   init();
 
-  // 监听响应式值变化
+  // 响应式值变化时自动更新
   if (typeof value === "object" && "value" in value) {
     watch(value, updateLabel);
   }
@@ -242,13 +257,16 @@ export function useDictOptions(dictType: string) {
   const options = ref<DictDataOption[]>([]);
   const loading = ref(false);
 
+  // 加载字典选项
   const load = async () => {
+    // 优先使用缓存
     const cached = manager.get(dictType);
     if (cached && cached.length > 0) {
       options.value = cached;
       return;
     }
 
+    // 无缓存则异步加载
     loading.value = true;
     try {
       options.value = await manager.load(dictType);
@@ -257,6 +275,7 @@ export function useDictOptions(dictType: string) {
     }
   };
 
+  // 触发初始加载
   load();
 
   return {
@@ -288,12 +307,15 @@ export function useDictTagType(
   const manager = getDictManager();
   const tagType = ref("");
 
+  // 更新 Tag 类型
   const updateTagType = () => {
+    // 解包 Ref 或直接使用原始值
     const val =
       typeof value === "object" && "value" in value ? value.value : value;
     tagType.value = manager.getTagType(dictType, val);
   };
 
+  // 初始化：确保字典已加载
   const init = async () => {
     if (!manager.has(dictType)) {
       await manager.load(dictType);
@@ -303,6 +325,7 @@ export function useDictTagType(
 
   init();
 
+  // 响应式值变化时自动更新
   if (typeof value === "object" && "value" in value) {
     watch(value, updateTagType);
   }

@@ -1,6 +1,6 @@
 <!--
  * @Date: 2025-11-25 15:31:18
- * @LastEditTime: 2025-12-17 10:00:00
+ * @LastEditTime: 2025-12-18 11:24:22
  * @FilePath: /PageTemplate/README.md
  * @Description:
 -->
@@ -277,6 +277,113 @@ const columnsConfig = defineColumnsConfig([
   { field: "createTime", title: "创建时间", width: 160 },
 ]);
 ```
+
+### 标签列渲染 (tags)
+
+在单元格内容后追加显示标签数组，适用于展示客户标签、风险标识等场景。
+
+```typescript
+import { defineColumnsConfig } from "vue-admin-kit";
+
+const columnsConfig = defineColumnsConfig([
+  {
+    field: "customerName",
+    title: "客户名称",
+    // 静态标签：直接写死标签数据，支持 Element Plus Tag 所有属性
+    tags: {
+      data: [
+        { label: "VIP", type: "success" },
+        { label: "重点客户", type: "warning", effect: "dark" },
+      ],
+    },
+  },
+  {
+    field: "tagList",
+    title: "标签",
+    // 最简用法：不写 field，自动从当前列的 field 读取
+    tags: {},
+  },
+  {
+    field: "supplierName",
+    title: "供应商名称",
+    // 从其他字段读取标签数据
+    tags: {
+      field: "riskTags", // 标签数据来源字段
+    },
+  },
+  {
+    field: "supplierName",
+    title: "供应商名称",
+    // 按标签文本映射类型样式
+    tags: {
+      field: "riskTags",
+      typeMap: {
+        利宝黑: "danger",
+        黑名单: "danger",
+        VIP: "success",
+        新客户: "info",
+      },
+    },
+  },
+  {
+    field: "productName",
+    title: "产品名称",
+    // 限制显示数量
+    tags: {
+      field: "labels",
+      max: 3, // 最多显示 3 个，超出显示 "+N"
+      size: "small",
+      effect: "plain",
+    },
+  },
+  {
+    field: "orderNo",
+    title: "订单号",
+    // 按标签文本映射完整属性
+    tags: {
+      field: "statusTags",
+      propsMap: {
+        紧急: { type: "danger", effect: "dark" },
+        已完成: { type: "success", effect: "light" },
+        处理中: { type: "warning", effect: "plain" },
+      },
+    },
+  },
+]);
+```
+
+#### 支持的数据格式
+
+```typescript
+// 1. 字符串数组（最常用）
+row.tagList = ["利宝黑", "VIP", "新客户"];
+
+// 2. 对象数组（自带类型）
+row.tagList = [
+  { label: "利宝黑", type: "danger" },
+  { label: "VIP", type: "success" },
+];
+
+// 3. 单字符串
+row.tagList = "利宝黑";
+```
+
+#### TagConfig 配置项
+
+| 属性       | 类型                                | 说明                                       |
+| ---------- | ----------------------------------- | ------------------------------------------ |
+| `data`     | `TagData`                           | 静态标签数据，直接渲染（优先级高于 field） |
+| `field`    | `string`                            | 标签数据来源字段，默认使用当前列的 `field` |
+| `typeMap`  | `Record<string, TagType>`           | 按标签文本映射类型样式                     |
+| `propsMap` | `Record<string, Partial<TagProps>>` | 按标签文本映射完整 Tag 属性                |
+| `max`      | `number`                            | 最大显示数量，超出显示 "+N"                |
+| `type`     | `TagType`                           | 默认标签类型                               |
+| `size`     | `'large' \| 'default' \| 'small'`   | 标签尺寸                                   |
+| `effect`   | `'dark' \| 'light' \| 'plain'`      | 标签主题                                   |
+
+#### 属性优先级
+
+从低到高：内置默认值 → TagConfig 属性 → propsMap 映射 → typeMap 映射 → TagItem 自带属性
 
 ### API 配置
 
@@ -1389,6 +1496,11 @@ import type {
   DictAdapterConfig,
   DictDataOption,
 
+  // 标签类型
+  TagItem,
+  TagData,
+  TagConfig,
+
   // 权限类型
   PermissionGetter,
   RoleGetter,
@@ -1402,6 +1514,18 @@ import type {
 ```
 
 ## 最近更新
+
+### v1.0.2 (2025-12-18)
+
+- **新特性**：
+  - **标签列渲染**：新增 `tags` 配置，支持在表格单元格内容后追加显示标签数组。
+    - 支持字符串数组、对象数组、单字符串三种数据格式
+    - 支持 `typeMap` 按标签文本映射类型样式
+    - 支持 `propsMap` 按标签文本映射完整 Tag 属性
+    - 支持 `max` 限制显示数量，超出显示 "+N" 省略提示
+    - 继承 Element Plus Tag 所有属性作为默认值
+- **类型导出**：
+  - 新增 `TagItem`、`TagData`、`TagConfig` 类型导出
 
 ### v1.0.1 (2025-12-15)
 

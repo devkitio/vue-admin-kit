@@ -90,12 +90,44 @@ export interface DictConfig {
 
 /**
  * 字典适配器配置
- * @description 自定义字典数据源的适配器配置
+ * @description 自定义字典数据源的适配器配置，用于将任意 API 转换为字典格式
+ *
+ * @example
+ * ```ts
+ * // 在 setupPageTemplate 中配置
+ * setupPageTemplate({
+ *   dependencies: {
+ *     customAdapters: {
+ *       // 用户列表适配器
+ *       user_list: {
+ *         api: () => getUserList(),
+ *         params: () => ({ status: '1' }),
+ *         transform: (res) => res.data.map(user => ({
+ *           label: user.name,
+ *           value: String(user.id)
+ *         }))
+ *       },
+ *       // 带参数的适配器
+ *       department_users: {
+ *         api: (params) => getDeptUsers(params),
+ *         params: (context) => ({ deptId: context?.deptId }),
+ *         transform: (res) => res.data.map(u => ({
+ *           label: u.nickname,
+ *           value: u.userId
+ *         }))
+ *       }
+ *     }
+ *   }
+ * })
+ *
+ * // 在组件中使用
+ * { type: 'select', prop: 'userId', label: '用户', dictType: 'user_list' }
+ * ```
  */
 export interface DictAdapterConfig {
-  api: (...args: any[]) => Promise<any>; // API 调用函数
-  params?: Record<string, any> | ((context?: any) => Record<string, any>); // API 调用参数
-  transform: (data: any[]) => DictDataOption[]; // 数据转换函数
+  api: (...args: any[]) => Promise<any>; // API 调用函数，返回原始数据
+  params?: Record<string, any> | ((context?: any) => Record<string, any>); // API 调用参数，可以是静态对象或返回对象的函数（支持动态参数）
+  transform: (data: any[]) => DictDataOption[]; // 数据转换函数，将 API 返回的数据转换为 DictDataOption 数组
 }
 
 /**

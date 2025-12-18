@@ -7,7 +7,6 @@
 <script lang="ts" setup name="Editor">
 import "@wangeditor/editor/dist/css/style.css";
 import { onBeforeUnmount, shallowRef, computed } from "vue";
-// @ts-expect-error wangeditor-for-vue 没有类型声明
 import { Editor, Toolbar } from "@wangeditor/editor-for-vue";
 import { IToolbarConfig } from "@wangeditor/editor";
 

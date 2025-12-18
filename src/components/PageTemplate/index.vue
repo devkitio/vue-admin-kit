@@ -89,7 +89,6 @@ import {
   provide,
   onMounted,
   useSlots,
-  defineAsyncComponent,
 } from "vue";
 import { ElCard } from "element-plus";
 
@@ -101,6 +100,8 @@ import type {
   PageTemplateExposed,
 } from "@/types";
 import SearchForm from "./components/search/SearchForm.vue";
+import DetailDialog from "./components/dialogs/DetailDialog.vue";
+import FormDialog from "./components/dialogs/FormDialog.vue";
 import { useSize } from "./hooks/useSize";
 import { importFile } from "./utils/importFile";
 import { downloadFile } from "./utils/downloadFile";
@@ -109,13 +110,6 @@ import { applyDefaultValues } from "./utils/applyDefaultValues";
 import { useCrudOperations } from "./hooks/useCrudOperations";
 import { useTableHeight } from "@/shared/hooks/useTableHeight";
 import { useConfigNormalization } from "./hooks/useConfigNormalization";
-
-const DetailDialog = defineAsyncComponent(
-  () => import("./components/dialogs/DetailDialog.vue")
-);
-const FormDialog = defineAsyncComponent(
-  () => import("./components/dialogs/FormDialog.vue")
-);
 
 type FormItemSizeType = "small" | "default" | "large";
 

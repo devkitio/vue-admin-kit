@@ -141,7 +141,7 @@ export function createPageState<TEntity = any, TSearchParams = any>(
 
   const autoParams = getAutoParams(searchConfig);
 
-  const data: pageDataType<TEntity, TSearchParams> = reactive({
+  const data = reactive({
     params: {
       pageNum: 1,
       pageSize: 15,
@@ -160,10 +160,10 @@ export function createPageState<TEntity = any, TSearchParams = any>(
     },
     paginationConfig: { ...defaultPaginationConfig },
     ...otherData,
-  });
+  }) as unknown as pageDataType<TEntity, TSearchParams>;
 
   // 设置序号计算方法（需要访问 data）
-  data.tableOptions!.seqConfig = createSeqMethod(data);
+  (data.tableOptions as any).seqConfig = createSeqMethod(data);
 
   return data;
 }

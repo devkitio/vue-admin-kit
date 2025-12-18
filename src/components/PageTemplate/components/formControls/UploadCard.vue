@@ -1,7 +1,7 @@
 <!--
  * @Date: 2025-10-24 16:05:26
- * @LastEditTime: 2025-12-11 14:18:54
- * @FilePath: /ruoyi/PageTemplate/src/PageTemplate/components/formControls/UploadCard.vue
+ * @LastEditTime: 2025-12-18 09:51:27
+ * @FilePath: /PageTemplate/src/components/PageTemplate/components/formControls/UploadCard.vue
  * @Description: 上传卡片
 -->
 <script lang="ts" setup name="upload">
@@ -261,7 +261,6 @@ function customUpload(item: any) {
 // 表单验证：收集待上传文件并返回校验结果
 async function validate() {
   try {
-    console.log("localFormData", localFormData.value);
     await formRef.value.validate();
 
     // 验证通过，开始生成上传文件任务列表 等待开始上传文件
@@ -276,8 +275,6 @@ async function validate() {
         const filesToUpload = localFormData.value[bizType].filter(
           (item) => !item.ossId
         );
-
-        console.log("filesToUpload", filesToUpload);
 
         if (filesToUpload.length === 0) {
           return;
@@ -377,7 +374,6 @@ async function startUploadTask() {
   } finally {
     // 清空待上传任务列表
     uploadTaskList = [];
-    console.log("上传文件任务完成", localFormData.value);
   }
 }
 

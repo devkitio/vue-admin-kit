@@ -48,7 +48,7 @@ export async function importFile(
     ElMessage.success(`${res.msg}`);
     getData();
   } catch (e: any) {
-    console.log(e);
+    console.error("导入文件失败:", e);
     if (downloadErrorFileApi) {
       const errorFile = await downloadErrorFileApi(e.data.data);
       const link = document.createElement("a");

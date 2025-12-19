@@ -54,7 +54,10 @@ export type FormItemSizeType = SizeType;
  * };
  * ```
  */
-export type CalculateHeightFn = (formHeight: number) => number;
+export type CalculateHeightFn = (
+  formHeight: number,
+  otherHeight: number
+) => number;
 
 /**
  * PageTemplate 依赖注入配置

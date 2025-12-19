@@ -1,6 +1,6 @@
 <!--
  * @Date: 2025-11-25 15:31:18
- * @LastEditTime: 2025-12-18 11:24:22
+ * @LastEditTime: 2025-12-19 17:31:18
  * @FilePath: /PageTemplate/README.md
  * @Description:
 -->
@@ -97,7 +97,10 @@ export function setupPageTemplateConfig() {
         },
       },
       // 表格高度计算（可选）
-      tableHeightResolver: () => window.innerHeight - 300,
+      // formHeight: 搜索表单高度，otherHeight: Table 组件传入的额外高度偏移
+      calculateHeight: (formHeight, otherHeight = 0) => {
+        return window.innerHeight - formHeight - otherHeight - 200;
+      },
       // 自定义字典适配器（可选）
       customAdapters: {},
     },
@@ -1282,6 +1285,138 @@ const statusOptions = useDictOptions("sys_status");
 | `showValue` | `boolean`                   | `true` | 未匹配时是否显示原值 |
 | `separator` | `string`                    | `,`    | 多值字符串的分隔符   |
 
+## Descriptions 组件
+
+数据展示组件，基于 Element Plus Descriptions 封装，支持字典、文件、富文本等多种展示类型。
+
+### 基础用法
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+import { Descriptions, defineDescriptionsConfig } from "vue-admin-kit";
+
+const config = defineDescriptionsConfig([
+  {
+    title: "基本信息",
+    column: 3,
+    children: [
+      { label: "客户名称", value: "customerName" },
+      { label: "联系电话", value: "phone" },
+      { label: "状态", value: "status", dictType: "sys_status" },
+    ],
+  },
+  {
+    title: "附件信息",
+    column: 2,
+    children: [
+      { label: "合同附件", value: "contractFiles", type: "file" },
+      { label: "备注说明", value: "remark", type: "richText" },
+    ],
+  },
+]);
+
+const data = ref({
+  customerName: "张三",
+  phone: "13800138000",
+  status: "1",
+  contractFiles: [
+    { url: "https://example.com/file.pdf", originalName: "合同.pdf" },
+  ],
+  remark: "<p>这是一段<strong>富文本</strong>内容</p>",
+});
+</script>
+
+<template>
+  <Descriptions :config="config" :data="data" />
+</template>
+```
+
+### Props
+
+| 属性     | 类型                         | 说明     |
+| -------- | ---------------------------- | -------- |
+| `config` | `DescriptionSectionConfig[]` | 配置数组 |
+| `data`   | `Record<string, unknown>`    | 数据对象 |
+
+### 配置项
+
+#### DescriptionSectionConfig（分组配置）
+
+| 属性         | 类型                            | 默认值    | 说明         |
+| ------------ | ------------------------------- | --------- | ------------ |
+| `title`      | `string`                        | -         | 分组标题     |
+| `column`     | `number`                        | `3`       | 每行显示列数 |
+| `children`   | `DescriptionItemConfig[]`       | -         | 子项配置     |
+| `labelWidth` | `string`                        | `'200px'` | 标签宽度     |
+| `width`      | `number`                        | `500`     | 内容宽度     |
+| `align`      | `'left' \| 'center' \| 'right'` | `'left'`  | 内容对齐方式 |
+| `labelAlign` | `'left' \| 'center' \| 'right'` | `'left'`  | 标签对齐方式 |
+| `style`      | `Record<string, unknown>`       | -         | 自定义样式   |
+
+#### DescriptionItemConfig（子项配置）
+
+| 属性         | 类型                            | 说明                          |
+| ------------ | ------------------------------- | ----------------------------- |
+| `label`      | `string`                        | 标签文本                      |
+| `value`      | `string`                        | 数据字段名                    |
+| `span`       | `number`                        | 占用列数                      |
+| `type`       | `'file' \| 'richText'`          | 展示类型                      |
+| `dictType`   | `string`                        | 字典类型                      |
+| `options`    | `DictDataOption[]`              | 自定义选项（优先于 dictType） |
+| `format`     | `(value, row) => string`        | 自定义格式化函数              |
+| `labelWidth` | `string`                        | 标签宽度（覆盖分组配置）      |
+| `align`      | `'left' \| 'center' \| 'right'` | 内容对齐方式                  |
+| `labelAlign` | `'left' \| 'center' \| 'right'` | 标签对齐方式                  |
+
+### 展示类型
+
+```typescript
+const config = defineDescriptionsConfig([
+  {
+    title: "展示类型示例",
+    column: 2,
+    children: [
+      // 普通文本
+      { label: "名称", value: "name" },
+
+      // 字典类型（自动转换为标签文本）
+      { label: "状态", value: "status", dictType: "sys_status" },
+
+      // 自定义选项
+      {
+        label: "类型",
+        value: "type",
+        options: [
+          { label: "类型A", value: "a" },
+          { label: "类型B", value: "b" },
+        ],
+      },
+
+      // 文件类型（点击弹出文件列表）
+      { label: "附件", value: "files", type: "file" },
+
+      // 富文本类型（安全渲染 HTML）
+      { label: "描述", value: "description", type: "richText" },
+
+      // 自定义格式化
+      {
+        label: "金额",
+        value: "amount",
+        format: (val) => `¥${Number(val).toFixed(2)}`,
+      },
+
+      // 复杂格式化（访问整行数据）
+      {
+        label: "全名",
+        value: "firstName",
+        format: (val, row) => `${val} ${row.lastName}`,
+      },
+    ],
+  },
+]);
+```
+
 ## 子组件导出
 
 除了 PageTemplate 和 Table 主组件外，还导出以下子组件：
@@ -1296,6 +1431,9 @@ import {
 
   // 搜索组件
   SearchForm, // 搜索表单
+
+  // 数据展示
+  Descriptions, // 数据展示组件
 
   // 表单控件
   Input, // 输入框
@@ -1426,6 +1564,53 @@ if (hasRole(["admin"])) {
 
 ## 表格高度管理
 
+### 高度计算配置
+
+在 `setupPageTemplate` 中配置 `calculateHeight` 函数，用于计算表格高度。
+
+```typescript
+setupPageTemplate({
+  dependencies: {
+    // formHeight: 搜索表单高度
+    // otherHeight: Table 组件传入的额外高度偏移（用于特殊页面布局）
+    calculateHeight: (formHeight, otherHeight = 0) => {
+      const navbarHeight = 50;
+      const tagsHeight = 34;
+      const padding = 16;
+      const paginationHeight = 56;
+
+      return (
+        window.innerHeight -
+        navbarHeight -
+        tagsHeight -
+        padding -
+        formHeight -
+        otherHeight -
+        paginationHeight
+      );
+    },
+  },
+});
+```
+
+### Table 组件 otherHeight 属性
+
+当页面有额外的固定高度元素（如 Tab 栏、统计卡片等）时，可以通过 `otherHeight` 属性传入额外的高度偏移。
+
+```vue
+<template>
+  <!-- 页面有额外的 Tab 栏，高度 40px -->
+  <div class="tab-bar" style="height: 40px">...</div>
+
+  <PageTemplate>
+    <template #table>
+      <!-- 传入额外高度偏移 -->
+      <Table :otherHeight="40" />
+    </template>
+  </PageTemplate>
+</template>
+```
+
 ### 高度事件发射器
 
 用于在表格高度变化时触发更新。
@@ -1439,26 +1624,6 @@ const { emitSetTableHeight } = useTableHeightEmitter(emit);
 
 // 手动触发高度更新
 emitSetTableHeight();
-
-// 自动触发：当 appStore.tableHeight 变化时会自动触发
-```
-
-### 高度计算 Hook
-
-自动计算表格高度，使其适应屏幕剩余空间。
-
-```typescript
-import { useTableHeight } from "vue-admin-kit";
-
-const { tableHeight } = useTableHeight({
-  // 底部留白（可选，默认 20）
-  resizeHeightOffset: 20,
-  // 额外的依赖项（可选）
-  resizeHeightDeps: [someRef],
-});
-
-// 在 vxe-table 中使用
-// <vxe-grid :height="tableHeight" ... />
 ```
 
 ## 类型导出

@@ -16,6 +16,9 @@ import {
 } from "vue";
 import { usePageTemplateConfig } from "@/components/PageTemplate/config";
 
+/** 其他高度偏移量获取函数（模块级共享） */
+let getShareOtherHeight: () => number = () => 0;
+
 // ============================================================
 // 滚动条工具函数
 // ============================================================
@@ -82,7 +85,10 @@ function getInitialHeight(): number {
   try {
     const { dependencies } = usePageTemplateConfig();
     if (dependencies.calculateHeight) {
-      return Math.max(dependencies.calculateHeight(0), 200);
+      return Math.max(
+        dependencies.calculateHeight(0, getShareOtherHeight()),
+        200
+      );
     }
   } catch {
     // 配置未就绪时使用默认值
@@ -137,7 +143,7 @@ const calculateTableHeight = async () => {
 
   // 如果用户配置了计算函数，调用它
   if (userCalculateHeight) {
-    const height = userCalculateHeight(formHeight);
+    const height = userCalculateHeight(formHeight, getShareOtherHeight());
     tableHeight.value = Math.max(height, 200);
     // 标记高度已计算完成
     isHeightReady.value = true;
@@ -186,7 +192,7 @@ const preCalculateHeight = (extraFormHeight: number) => {
   const newFormHeight = currentFormHeight + extraFormHeight;
 
   // 同步设置新的表格高度
-  const height = userCalculateHeight(newFormHeight);
+  const height = userCalculateHeight(newFormHeight, getShareOtherHeight());
   tableHeight.value = Math.max(height, 200);
 
   // 设置跳过标志，避免 ResizeObserver 触发的重复计算
@@ -327,7 +333,16 @@ function cleanupListeners() {
  * await calculateTableHeight();
  * ```
  */
-export function useTableHeight(): TableHeightState {
+export function useTableHeight(
+  otherHeight: number | (() => number) = 0
+): TableHeightState {
+  // 支持传入函数（用于响应式 props）或直接传值
+  // 只有传入非零值时才更新获取函数，避免其他组件调用时覆盖
+  if (otherHeight !== 0) {
+    getShareOtherHeight =
+      typeof otherHeight === "function" ? otherHeight : () => otherHeight;
+  }
+
   const instance = getCurrentInstance();
 
   // 只有在组件上下文中才注册生命周期

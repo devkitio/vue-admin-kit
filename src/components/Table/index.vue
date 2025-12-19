@@ -1,6 +1,6 @@
 <!--
  * @Date: 2025-10-23 13:25:30
- * @LastEditTime: 2025-12-17 11:28:57
+ * @LastEditTime: 2025-12-19 17:09:26
  * @FilePath: /PageTemplate/src/components/Table/index.vue
  * @Description: 表格组件
 -->
@@ -81,15 +81,27 @@ import { usePermissionCheck } from "./hooks/usePermissionCheck";
 const appConfig = usePackageAppConfig();
 const pageData: pageDataType = inject("pageData")!;
 const searchDataSuccessCallback = inject("searchDataSuccessCallback");
+const props = withDefaults(
+  defineProps<{
+    otherHeight?: number;
+  }>(),
+  {
+    otherHeight: 0,
+  }
+);
+
 const emit = defineEmits<{
   (event: "checkbox", records: unknown[]): void;
   (event: "getData"): void;
   (event: string, ...args: any[]): void;
 }>();
-const formItemSize = inject<"small" | "default" | "large" | "">("formItemSize");
 
+const formItemSize = inject<"small" | "default" | "large" | "">("formItemSize");
 // 表格高度状态（单实例共享）
-const { tableHeight, calculateTableHeight } = useTableHeight();
+// 传入 getter 函数以支持响应式
+const { tableHeight, calculateTableHeight } = useTableHeight(
+  () => props.otherHeight
+);
 
 async function setTableHeight() {
   await calculateTableHeight();

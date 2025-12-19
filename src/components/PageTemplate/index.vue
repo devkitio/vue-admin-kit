@@ -9,7 +9,6 @@
     <div
       v-if="slots.header || actualSearchConfig?.length"
       v-show="pageData.showSearch"
-      id="page-template-header"
       ref="queryFormRef"
       class="pb-10px"
     >

@@ -1,7 +1,7 @@
 /*
  * @Date: 2025-11-07 09:29:39
- * @LastEditTime: 2025-12-15 16:10:07
- * @FilePath: /PageTemplate/src/index.ts
+ * @LastEditTime: 2025-12-18 13:56:12
+ * @FilePath: /ruoyi/PageTemplate/src/index.ts
  * @Description: 包导出方内容
  */
 
@@ -42,6 +42,7 @@ export {
   useTableHeightEmitter,
 } from "./components/PageTemplate/index";
 export { default as Table } from "./components/Table/index.vue";
+export { default as Descriptions } from "./components/Descriptions/index.vue";
 
 // 导出 Hooks
 export { useState } from "./components/PageTemplate/hooks/useState";
@@ -235,6 +236,17 @@ export type {
   DictApiMap,
   DictTypeConstants,
 } from "./types";
+
+// Descriptions 组件类型
+export type {
+  DescriptionItemType,
+  DescriptionItemConfig,
+  DescriptionSectionConfig,
+  FileItem,
+} from "./types";
+
+// Descriptions 配置辅助函数
+export { defineDescriptionsConfig } from "./components/Descriptions/utils";
 
 // API 相关类型
 export type {

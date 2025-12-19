@@ -155,6 +155,17 @@ export type {
 export type { PageTemplateExposed } from "./exposed";
 
 // ============================================================
+// Descriptions 组件类型
+// ============================================================
+
+export type {
+  DescriptionItemType,
+  DescriptionItemConfig,
+  DescriptionSectionConfig,
+  FileItem,
+} from "../components/Descriptions/types";
+
+// ============================================================
 // 兼容别名
 // ============================================================
 

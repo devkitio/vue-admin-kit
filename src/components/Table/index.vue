@@ -1,6 +1,6 @@
 <!--
  * @Date: 2025-10-23 13:25:30
- * @LastEditTime: 2025-12-17 11:28:57
+ * @LastEditTime: 2025-12-22 10:46:07
  * @FilePath: /PageTemplate/src/components/Table/index.vue
  * @Description: 表格组件
 -->
@@ -10,7 +10,7 @@
     <template
       v-for="(slotFn, slotName) in slots"
       :key="slotName"
-      v-slot:[slotName]="slotProps"
+      #[slotName]="slotProps"
     >
       <slot :name="slotName" v-bind="slotProps"></slot>
     </template>
@@ -18,12 +18,8 @@
     <template #toolbarButtons>
       <div mb-2 flex gap-4>
         <tableOperation
-          :tableOperationConfig="
-            tableOperationConfig.filter(
-              (item: any) => item.fixed && item.fixed == 'left'
-            )
-          "
-          :formItemSize="formItemSize"
+          :table-operation-config="tableOperationConfig.filter((item: any) => item.fixed && item.fixed == 'left')"
+          :form-item-size="formItemSize"
         ></tableOperation>
       </div>
     </template>
@@ -32,8 +28,8 @@
       <div mb-2>
         <RightTableToolbar
           @query-table="getData()"
-          @setTableHeight="setTableHeight"
-          @reloadColumn="reloadColumn"
+          @set-table-height="setTableHeight"
+          @reload-column="reloadColumn"
         />
       </div>
     </template>
@@ -59,7 +55,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref, useSlots, inject, useAttrs, watch } from "vue";
+import { computed, ref, useSlots, inject, useAttrs } from "vue";
 import { ElPagination } from "element-plus";
 import { VxeGrid } from "vxe-table";
 
@@ -68,6 +64,7 @@ import type { pageDataType } from "@/types";
 import tableOperation from "./components/tableOperation";
 import { useTableConfig } from "./hooks/useTableConfig";
 import { useDictColumns } from "./hooks/useDictColumns";
+import { useTagColumns } from "./hooks/useTagColumns";
 import { usePagination } from "./hooks/usePagination";
 import {
   useGridEventListeners,
@@ -80,30 +77,57 @@ import { usePermissionCheck } from "./hooks/usePermissionCheck";
 const appConfig = usePackageAppConfig();
 const pageData: pageDataType = inject("pageData")!;
 const searchDataSuccessCallback = inject("searchDataSuccessCallback");
+
+// 从 PageTemplate 注入的 instanceKey（用于实例隔离）
+const injectedInstanceKey = inject<string | symbol | undefined>(
+  "tableHeightInstanceKey",
+  undefined
+);
+
+const props = withDefaults(
+  defineProps<{
+    otherHeight?: number;
+    /**
+     * 实例隔离标识符（可选）
+     * - 优先使用 props 传入的值
+     * - 其次使用从 PageTemplate 注入的值
+     * - 都没有则使用默认单例模式
+     */
+    instanceKey?: string | symbol;
+  }>(),
+  {
+    otherHeight: 0,
+  }
+);
+
 const emit = defineEmits<{
   (event: "checkbox", records: unknown[]): void;
   (event: "getData"): void;
   (event: string, ...args: any[]): void;
 }>();
+
 const formItemSize = inject<"small" | "default" | "large" | "">("formItemSize");
 
-// 表格高度状态（单实例共享）
-const { tableHeight, calculateTableHeight } = useTableHeight();
+// 表格高度状态（支持实例隔离）
+// 优先使用 props.instanceKey，其次使用注入的 instanceKey
+const { tableHeight, calculateTableHeight } = useTableHeight({
+  instanceKey: props.instanceKey ?? injectedInstanceKey,
+  otherHeight: () => props.otherHeight,
+});
 
 async function setTableHeight() {
   await calculateTableHeight();
 }
-
-// onMounted(async () => {
-//   await setTableHeight();
-// });
 
 const slots = useSlots();
 const gridRef = ref();
 const { checkPermission } = usePermissionCheck();
 
 // 字典列处理
-const { processedColumns } = useDictColumns(pageData);
+const { processedColumns: dictProcessedColumns } = useDictColumns(pageData);
+
+// 标签列处理
+const { processedColumns } = useTagColumns(dictProcessedColumns);
 
 // 表格配置
 const { baseTableOptions, finalColumns } = useTableConfig(
@@ -157,8 +181,6 @@ function reloadColumn() {
     console.error("没有获取到表格实例");
     return;
   }
-  // 传入最新的列配置，确保对齐方式等变更能立即生效
-  // $grid.reloadColumn(finalColumns.value);
 }
 
 const attrs = useAttrs();

@@ -1,6 +1,7 @@
-/*
- * @Date: 2025-11-26
- * @Description: 统一字典管理器 - 单例模式，提供字典加载、缓存、查询的统一入口
+/**
+ * @file 统一字典管理器
+ * @description 单例模式，提供字典加载、缓存、查询的统一入口
+ * @module shared/utils/DictManager
  */
 import { ref, readonly, type Ref, type DeepReadonly } from "vue";
 import type {
@@ -133,9 +134,10 @@ class DictManager {
     const cached = this.cache.get(dictType);
     if (!cached) return null;
 
-    // 检查是否过期
+    // 检查缓存是否过期
     const now = Date.now();
     if (now - cached.timestamp > cached.ttl) {
+      // 过期则清除缓存
       this.cache.delete(dictType);
       this._dictData.value.delete(dictType);
       return null;
@@ -152,11 +154,11 @@ class DictManager {
 
     const config = this.getConfig();
 
-    // 检查缓存大小限制
+    // 缓存容量检查
     if (this.cache.size >= config.maxSize) {
-      this.cleanExpired();
-      // 如果仍然超出，删除最早的
+      this.cleanExpired(); // 先清理过期项
       if (this.cache.size >= config.maxSize) {
+        // 仍超出则删除最早的
         const firstKey = this.cache.keys().next().value;
         if (firstKey) {
           this.cache.delete(firstKey);
@@ -165,12 +167,14 @@ class DictManager {
       }
     }
 
+    // 构建缓存项
     const cacheItem: DictCacheItem = {
       data,
       timestamp: Date.now(),
       ttl: ttl ?? config.defaultTTL,
     };
 
+    // 写入缓存并清除错误状态
     this.cache.set(dictType, cacheItem);
     this._dictData.value.set(dictType, data);
     this.errors.delete(dictType);
@@ -245,13 +249,13 @@ class DictManager {
   ): Promise<DictDataOption[]> {
     if (!dictType) return [];
 
-    // 优先返回缓存
+    // 1. 优先返回缓存
     const cached = this.get(dictType);
     if (cached && cached.length > 0) {
       return cached;
     }
 
-    // 检查是否有进行中的请求（去重）
+    // 2. 请求去重：复用进行中的请求
     const pending = this.pendingRequests.get(dictType);
     if (pending) {
       const result = await pending;
@@ -261,15 +265,17 @@ class DictManager {
     const mergedOptions = this.mergeOptions(options);
 
     try {
+      // 3. 设置加载状态
       this.setLoading(dictType, true);
       this.setError(dictType, null);
 
-      // 创建加载请求
+      // 4. 发起请求并缓存 Promise
       const requestPromise = this.performLoad(dictType, mergedOptions);
       this.pendingRequests.set(dictType, requestPromise);
 
       const result = await requestPromise;
 
+      // 5. 处理结果
       if (result.success && result.data.length > 0) {
         this.set(dictType, result.data);
         return result.data;
@@ -280,12 +286,14 @@ class DictManager {
         return [];
       }
     } catch (error) {
+      // 6. 异常处理
       const errorMsg = error instanceof Error ? error.message : "加载失败";
       if (!mergedOptions.silent) {
         this.setError(dictType, errorMsg);
       }
       return [];
     } finally {
+      // 7. 清理状态
       this.setLoading(dictType, false);
       this.pendingRequests.delete(dictType);
     }
@@ -299,29 +307,27 @@ class DictManager {
     options: DictLoadOptions = {}
   ): Promise<Map<string, DictDataOption[]>> {
     const result = new Map<string, DictDataOption[]>();
-
     if (!dictTypes || dictTypes.length === 0) {
       return result;
     }
 
-    // 分离已缓存和未缓存的
+    // 1. 分离已缓存和未缓存的字典
     const uncached: string[] = [];
     dictTypes.forEach((dictType) => {
       const cached = this.get(dictType);
       if (cached && cached.length > 0) {
-        result.set(dictType, cached);
+        result.set(dictType, cached); // 直接使用缓存
       } else {
-        uncached.push(dictType);
+        uncached.push(dictType); // 需要加载
       }
     });
 
-    // 并发加载未缓存的
+    // 2. 并发加载未缓存的字典
     if (uncached.length > 0) {
       const loadPromises = uncached.map(async (dictType) => {
         const data = await this.load(dictType, options);
         result.set(dictType, data);
       });
-
       await Promise.allSettled(loadPromises);
     }
 
@@ -525,6 +531,23 @@ class DictManager {
 
 /**
  * 获取字典管理器实例
+ *
+ * @description 获取 DictManager 单例实例，首次调用时会创建实例
+ *
+ * @param config - 可选的配置参数，仅在首次创建时生效
+ * @returns DictManager 单例实例
+ *
+ * @example
+ * ```typescript
+ * // 获取实例
+ * const manager = getDictManager();
+ *
+ * // 加载字典
+ * const data = await manager.load('sys_status');
+ *
+ * // 获取标签
+ * const label = manager.getLabel('sys_status', '1');
+ * ```
  */
 export const getDictManager = (
   config?: Partial<DictManagerConfig>
@@ -534,6 +557,17 @@ export const getDictManager = (
 
 /**
  * 重置字典管理器（用于测试）
+ *
+ * @description 重置 DictManager 单例，清除所有缓存数据。
+ * 主要用于单元测试中重置状态
+ *
+ * @example
+ * ```typescript
+ * // 在测试的 beforeEach 中使用
+ * beforeEach(() => {
+ *   resetDictManager();
+ * });
+ * ```
  */
 export const resetDictManager = (): void => {
   DictManager.resetInstance();

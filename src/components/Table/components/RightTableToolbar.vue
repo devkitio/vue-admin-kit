@@ -8,8 +8,8 @@
   <div flex items-center>
     <div flex gap-4 pr-4>
       <tableOperation
-        :tableOperationConfig="squareButton"
-        :formItemSize="formItemSize"
+        :table-operation-config="squareButton"
+        :form-item-size="formItemSize"
       ></tableOperation>
     </div>
 
@@ -31,7 +31,7 @@
       <el-button circle icon="Refresh" @click="refresh()" />
     </el-tooltip>
 
-    <div class="align-wrapper mx-2" ref="alignWrapperRef">
+    <div ref="alignWrapperRef" class="align-wrapper mx-2">
       <el-tooltip class="item" effect="dark" content="表格配置" placement="top">
         <el-button circle icon="Operation" @click="toggleAlignDropdown" />
       </el-tooltip>

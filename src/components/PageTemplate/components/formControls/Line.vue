@@ -11,9 +11,9 @@
     </div>
     <el-button
       v-if="item.btnTitle"
-      @click="btnClick"
       size="default"
       type="primary"
+      @click="btnClick"
     >
       {{ item.btnTitle }}
     </el-button>
@@ -27,7 +27,9 @@ const emit = defineEmits(["update:modelValue", "getLocalData"]);
 
 function btnClick() {
   emit("getLocalData", (localData: any) => {
-    props.item.btnClick && props.item.btnClick({ formData: localData });
+    if (props.item.btnClick) {
+      props.item.btnClick({ formData: localData });
+    }
   });
 }
 </script>

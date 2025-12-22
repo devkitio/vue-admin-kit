@@ -54,26 +54,63 @@ export type FormItemSizeType = SizeType;
  * };
  * ```
  */
-export type CalculateHeightFn = (formHeight: number) => number;
+export type CalculateHeightFn = (
+  formHeight: number,
+  otherHeight: number
+) => number;
 
 /**
  * PageTemplate 依赖注入配置
- * @description 组件库运行时依赖的外部服务配置
+ * @description 组件库运行时依赖的外部服务配置，在 setupPageTemplate 中传入
+ *
+ * @example
+ * ```ts
+ * import { setupPageTemplate } from 'vue-admin-kit'
+ *
+ * setupPageTemplate({
+ *   dependencies: {
+ *     oss: {
+ *       uploadOSS: async (file) => {
+ *         const res = await uploadApi(file)
+ *         return { url: res.url, fileName: res.name, ossId: res.id }
+ *       },
+ *       deleteOSS: async (ossId) => {
+ *         return await deleteApi(ossId)
+ *       }
+ *     },
+ *     dictLoader: async (dictType) => {
+ *       const res = await getDicts(dictType)
+ *       return {
+ *         success: true,
+ *         data: res.data.map(item => ({
+ *           label: item.dictLabel,
+ *           value: item.dictValue,
+ *           elTagType: item.listClass
+ *         }))
+ *       }
+ *     },
+ *     customAdapters: {
+ *       user_list: {
+ *         api: () => getUserList(),
+ *         transform: (res) => res.data.map(u => ({ label: u.name, value: u.id }))
+ *       }
+ *     }
+ *   }
+ * })
+ * ```
  */
 export interface PageTemplateDependencies {
-  oss?: OssApi; // OSS 文件操作 API
-  permissionChecker?: (value?: string[]) => boolean; // 权限检查函数
+  oss?: OssApi; // OSS 文件操作 API，Upload 组件需要此配置才能正常上传/删除文件
+  permissionChecker?: (value?: string[]) => boolean; // 权限检查函数，用于检查用户是否拥有指定权限
   dictLoader?: (
-    // 字典加载函数
     dictType: string,
     options: DictLoadOptions
-  ) => Promise<DictLoadResult>;
-  calculateHeight?: CalculateHeightFn; // 表格高度计算函数
+  ) => Promise<DictLoadResult>; // 字典加载函数，从后端加载字典数据
+  calculateHeight?: CalculateHeightFn; // 表格高度计算函数，根据搜索表单高度计算表格高度
   calculateWidth?: (options?: {
-    // 表格宽度计算函数
     waitForVisible?: boolean;
-  }) => Promise<number> | number;
-  customAdapters?: Record<string, DictAdapterConfig>; // 自定义字典适配器映射
+  }) => Promise<number> | number; // 表格宽度计算函数，计算表格宽度，用于响应式布局
+  customAdapters?: Record<string, DictAdapterConfig>; // 自定义字典适配器映射，将自定义数据源转换为字典格式
 }
 
 // ============================================================
@@ -83,6 +120,15 @@ export interface PageTemplateDependencies {
 /**
  * 字典配置选项
  * @description 字典系统的配置选项
+ *
+ * @example
+ * ```ts
+ * const dictOptions: PageTemplateDictOptions = {
+ *   preload: true,
+ *   commonTypes: ['sys_status', 'sys_yes_no'],
+ *   cacheTime: 300000
+ * }
+ * ```
  */
 export interface PageTemplateDictOptions extends DictLoadOptions {
   preload?: boolean; // 是否自动预加载常用字典
@@ -97,9 +143,21 @@ export interface PageTemplateDictOptions extends DictLoadOptions {
 /**
  * UI 配置选项
  * @description 组件 UI 相关的配置
+ *
+ * @example
+ * ```ts
+ * const uiOptions: PageTemplateUIOptions = {
+ *   formItemSize: 'default'
+ * }
+ *
+ * // 响应式尺寸
+ * const uiOptions: PageTemplateUIOptions = {
+ *   formItemSize: () => screenStore.isLarge ? 'large' : 'default'
+ * }
+ * ```
  */
 export interface PageTemplateUIOptions {
-  formItemSize?: FormItemSizeType | (() => FormItemSizeType); // 表单项尺寸
+  formItemSize?: FormItemSizeType | (() => FormItemSizeType); // 表单项尺寸，支持静态值或响应式函数
 }
 
 // ============================================================
@@ -108,13 +166,33 @@ export interface PageTemplateUIOptions {
 
 /**
  * PageTemplate 配置接口
- * @description 组件库初始化配置
+ * @description 组件库初始化配置，通过 setupPageTemplate 函数传入
+ *
+ * @example
+ * ```ts
+ * import { setupPageTemplate } from 'vue-admin-kit'
+ *
+ * setupPageTemplate({
+ *   ui: {
+ *     formItemSize: 'default'
+ *   },
+ *   dependencies: {
+ *     dictLoader: async (dictType) => { ... },
+ *     oss: { uploadOSS, deleteOSS },
+ *     customAdapters: { ... }
+ *   },
+ *   dict: {
+ *     preload: true,
+ *     commonTypes: ['sys_status', 'sys_yes_no']
+ *   }
+ * })
+ * ```
  */
 export interface PageTemplateConfig {
-  dict?: PageTemplateDictOptions; // 字典配置
-  dependencies?: PageTemplateDependencies; // 依赖注入配置
-  ui?: PageTemplateUIOptions; // UI 配置
-  VXETableConfig?: VXETableConfig.VxeGlobalConfig;
+  dict?: PageTemplateDictOptions; // 字典系统配置
+  dependencies?: PageTemplateDependencies; // 依赖注入配置（OSS、字典加载器等）
+  ui?: PageTemplateUIOptions; // UI 配置（表单尺寸等）
+  VXETableConfig?: VXETableConfig.VxeGlobalConfig; // VXE-Table 全局配置
 }
 
 /**

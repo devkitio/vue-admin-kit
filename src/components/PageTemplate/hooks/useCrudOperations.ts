@@ -1,16 +1,16 @@
-/*
- * @Date: 2025-10-23 13:25:30
- * @LastEditTime: 2025-12-12 16:20:42
- * @FilePath: /ruoyi/PageTemplate/src/PageTemplate/hooks/useCrudOperations.ts
- * @Description: CRUD 操作 Hook - 提供增删改查的统一操作逻辑
+/**
+ * @file CRUD 操作 Hook
+ * @description 提供增删改查的统一操作逻辑
+ * @module PageTemplate/hooks/useCrudOperations
  */
-import { ref, unref, type Ref } from "vue";
+import { unref, type Ref } from "vue";
 import { ElMessage } from "element-plus";
 import { rewriteEditTitle } from "../utils/rewriteEditTitle";
 import { applyDefaultValues } from "../utils/applyDefaultValues";
 import { checkRes } from "@/shared/utils/checkRes";
 import { formatterRes } from "@/shared/utils/formatterRes";
 import type { pageDataType } from "@/types";
+import { useDialogState } from "./useDialogState";
 
 /**
  * CRUD 操作 Hook
@@ -30,31 +30,6 @@ import type { pageDataType } from "@/types";
  * @param options.actualFormConfig - 实际表单配置
  * @param options.searchDataSuccess - 数据查询成功回调
  * @returns 返回 CRUD 操作相关的状态和方法
- *
- * @example
- * ```ts
- * const {
- *   formVisible,
- *   formData,
- *   handleAdd,
- *   handleEdit,
- *   handleDelete
- * } = useCrudOperations(pageData, emit, {
- *   autoIntegration: true,
- *   formOptions,
- *   actualFormConfig,
- *   searchDataSuccess
- * });
- *
- * // 新增
- * handleAdd({ status: '0' });
- *
- * // 编辑
- * handleEdit(row);
- *
- * // 删除
- * handleDelete([row.id]);
- * ```
  */
 export function useCrudOperations(
   pageData: pageDataType,
@@ -66,15 +41,20 @@ export function useCrudOperations(
     searchDataSuccess: (res: any) => void;
   }
 ) {
-  // 弹窗状态
-  const detailVisible = ref(false);
-  const dialogLoading = ref(false); // 弹窗是否加载中
-  const formVisible = ref(false);
-  const formTitle = ref("");
-  const detailData = ref<Record<string, any>>({});
-  const formData = ref<Record<string, any>>({});
-  const submitLoading = ref(false);
-  const isEdit = ref(false);
+  // 使用 useDialogState 管理 UI 状态
+  const {
+    detailVisible,
+    formVisible,
+    dialogLoading,
+    submitLoading,
+    formTitle,
+    isEdit,
+    detailData,
+    formData,
+    resetDetailState,
+    openDetail,
+    openForm,
+  } = useDialogState();
 
   /**
    * 详情：打开详情弹窗，失败回退显示行数据
@@ -83,28 +63,32 @@ export function useCrudOperations(
    */
   async function handleDetail(row: any) {
     try {
+      // 触发详情事件
       emit("detail", row);
+      // 打开详情弹窗
+      openDetail();
 
-      detailData.value = {};
-      detailVisible.value = true;
-      dialogLoading.value = true;
-
+      // 有 detail API 则调用
       if (pageData?.api?.detail) {
         const res = await pageData.api.detail(row.id || row);
+        // 校验响应并填充数据
         if (checkRes(res, { logger: console })) {
-          // 使用 formatterRes 统一格式化响应
           detailData.value = formatterRes(res) || row;
         } else {
+          // 响应失败则使用行数据
           detailData.value = row;
         }
       } else {
+        // 无 API 则直接使用行数据
         detailData.value = { ...row };
       }
     } catch (error) {
       console.error("获取详情失败:", error);
       ElMessage.error("获取详情失败");
-      detailData.value = { ...row }; // 失败时至少显示基础数据
+      // 异常时回退显示行数据
+      detailData.value = { ...row };
     } finally {
+      // 关闭加载状态
       dialogLoading.value = false;
     }
   }
@@ -116,18 +100,24 @@ export function useCrudOperations(
    * @param row 可选的行数据，用于动态标题等场景
    */
   function handleAdd(data = {}, row?: any) {
-    formTitle.value =
+    // 解析动态标题
+    const title =
       rewriteEditTitle(options.formOptions.value.addTitle, row) || "新增";
-    isEdit.value = false;
+    // 打开表单弹窗（非编辑模式）
+    openForm(title, false);
+
+    // 清空之前的表单数据
     formData.value = {};
-    formVisible.value = true;
-    // 添加默认值
+
+    // 应用表单配置中的默认值
     applyDefaultValues(
       formData.value,
       options.actualFormConfig.value as any,
       pageData
     );
-    formData.value = { ...formData.value, ...data }; // 合并传入的数据
+    // 合并传入的初始数据
+    formData.value = { ...formData.value, ...data };
+    // 触发新增事件
     emit("add", formData.value);
   }
 
@@ -139,43 +129,51 @@ export function useCrudOperations(
    */
   async function handleEdit(row: any, params = {}) {
     try {
-      formTitle.value =
+      // 解析动态标题
+      const title =
         rewriteEditTitle(options.formOptions.value.editTitle, row) || "编辑";
-      isEdit.value = true;
-      formVisible.value = true;
-      dialogLoading.value = true;
+      // 打开表单弹窗（编辑模式）
+      openForm(title, true);
 
+      // 有 detail API 则调用获取最新数据
       if (pageData?.api?.detail) {
+        // 判断是否有额外参数
         const hasParams =
           params &&
           typeof params === "object" &&
           Object.keys(params).length > 0;
+        // 构建请求参数
         const detailParams = hasParams ? params : row.id || row;
         const res = await pageData.api.detail(detailParams);
+        // 校验响应并填充表单
         if (checkRes(res, { logger: console })) {
-          // 使用 formatterRes 统一格式化响应
           const data = formatterRes(res) || row;
+          // 合并额外参数
           formData.value = { ...data, ...params };
         } else {
           formData.value = row;
         }
       } else {
+        // 无 API 则直接使用行数据
         formData.value = { ...row };
       }
 
-      // 添加默认值
+      // 应用表单配置中的默认值
       applyDefaultValues(
         formData.value,
         options.actualFormConfig.value as any,
         pageData
       );
 
+      // 触发编辑事件
       emit("edit", formData.value);
     } catch (error) {
       console.error("获取编辑数据失败:", error);
       ElMessage.error("获取编辑数据失败");
-      formData.value = { ...row }; // 失败时至少显示基础数据
+      // 异常时回退显示行数据
+      formData.value = { ...row };
     } finally {
+      // 关闭加载状态
       dialogLoading.value = false;
     }
   }
@@ -186,28 +184,34 @@ export function useCrudOperations(
     edit: boolean,
     callback?: (error?: Error) => void
   ) {
+    // 开启提交加载状态
     submitLoading.value = true;
     try {
-      // 等待父组件的验证完成
+      // 验证状态标记
       let validationPassed = false;
 
+      // 等待父组件验证完成
       await new Promise<void>((resolve, reject) => {
         const submitCallback = (error?: Error) => {
           if (error) {
+            // 验证失败
             reject(error);
           } else {
+            // 验证通过
             validationPassed = true;
             resolve();
           }
-          // 同时调用从FormDialog传递过来的回调
+          // 调用 FormDialog 传递的回调
           callback?.(error);
         };
+        // 触发提交事件
         emit("submit", data, edit, submitCallback);
       });
 
+      // 检查是否自动集成
       const shouldIntegrate = unref(options.autoIntegration);
 
-      // 只有在验证通过时才刷新数据
+      // 验证通过且开启自动集成时刷新列表
       if (
         validationPassed &&
         shouldIntegrate &&
@@ -219,6 +223,7 @@ export function useCrudOperations(
     } catch (error) {
       console.error("提交失败:", error);
     } finally {
+      // 关闭提交加载状态
       submitLoading.value = false;
     }
   }
@@ -230,11 +235,15 @@ export function useCrudOperations(
    */
   async function handleDelete(ids: any[]) {
     try {
+      // 触发删除事件
       emit("delete", ids);
 
+      // 检查是否自动集成
       const shouldIntegrate = unref(options.autoIntegration);
 
+      // 自动集成模式下执行删除
       if (shouldIntegrate && pageData?.api?.delete && pageData?.api?.list) {
+        // 单条删除（传入行对象）
         if (ids.length === 1 && typeof ids[0] === "object" && ids[0].id) {
           await pageData.delData(
             pageData.api.delete,
@@ -243,6 +252,7 @@ export function useCrudOperations(
             "id"
           );
         } else {
+          // 批量删除（使用 checkTableData）
           await pageData.delData(
             pageData.api.delete,
             pageData.api.list,
@@ -258,8 +268,7 @@ export function useCrudOperations(
 
   // 关闭详情弹窗
   function handleDetailClose() {
-    detailData.value = {};
-    dialogLoading.value = false;
+    resetDetailState();
   }
 
   return {

@@ -22,6 +22,9 @@
 /** 字典列增强 Hook - 自动处理字典类型列的渲染和筛选 */
 export * from "./useDictColumns";
 
+/** 标签列增强 Hook - 自动处理 tags 配置的列渲染 */
+export * from "./useTagColumns";
+
 /** 表格事件监听器 Hook - 管理 vxe-grid 事件的监听和转发 */
 export * from "./useGridEventListeners";
 

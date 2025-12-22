@@ -1,8 +1,7 @@
-/*
- * @Date: 2025-10-23 13:25:30
- * @LastEditTime: 2025-10-30 10:05:00
- * @FilePath: /PageTemplate/src/PageTemplate/hooks/useUploadSync.ts
- * @Description: 上传组件与表单数据同步 Hook
+/**
+ * @file 上传组件与表单数据同步 Hook
+ * @description 处理上传组件与表单数据之间的双向同步
+ * @module PageTemplate/hooks/useUploadSync
  */
 
 import { computed, nextTick, ref } from "vue";
@@ -64,13 +63,8 @@ interface UseUploadSyncOptions {
  * ```
  */
 export function useUploadSync(options: UseUploadSyncOptions) {
-  const {
-    uploadRef,
-    getFormData,
-    getDialogVisible,
-    isEdit,
-    getResolvedFormConfig,
-  } = options;
+  const { uploadRef, getDialogVisible, isEdit, getResolvedFormConfig } =
+    options;
 
   const isSettingFileList = ref(false);
   const pendingFileList = ref<UploadFileItem[]>([]);

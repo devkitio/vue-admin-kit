@@ -1,8 +1,7 @@
-/*
- * @Date: 2025-10-23 13:25:30
- * @LastEditTime: 2025-11-06 08:53:07
- * @FilePath: /PageTemplate/src/PageTemplate/utils/componentMap.ts
- * @Description: 组件映射
+/**
+ * @file 组件映射
+ * @description 所有表单组件类型的单一源头，统一维护可用的表单组件类型与实现
+ * @module PageTemplate/utils/componentMap
  */
 import Input from "../components/formControls/Input.vue";
 import Textarea from "../components/formControls/Textarea.vue";
@@ -56,8 +55,20 @@ export const componentMap = {
 
 /**
  * 根据类型获取对应组件
- * @param type 组件类型字符串
+ *
+ * @description 根据组件类型字符串获取对应的 Vue 组件，未找到时返回 Input 组件作为默认值
+ *
+ * @param type - 组件类型字符串
  * @returns Vue 组件
+ *
+ * @example
+ * ```typescript
+ * const InputComponent = getComponent('input');
+ * const SelectComponent = getComponent('select');
+ *
+ * // 动态渲染
+ * <component :is="getComponent(item.type)" v-bind="props" />
+ * ```
  */
 export const getComponent = (type: string) => {
   return componentMap[type as keyof typeof componentMap] || componentMap.input;
@@ -71,7 +82,19 @@ export type ComponentType = keyof typeof componentMap;
 
 /**
  * 校验组件类型是否有效
- * @param type 待校验的类型字符串
+ *
+ * @description 检查给定的类型字符串是否是有效的组件类型
+ *
+ * @param type - 待校验的类型字符串
+ * @returns 是有效类型返回 true，同时类型收窄为 ComponentType
+ *
+ * @example
+ * ```typescript
+ * if (isValidComponentType(item.type)) {
+ *   // item.type 类型为 ComponentType
+ *   const component = componentMap[item.type];
+ * }
+ * ```
  */
 export const isValidComponentType = (type: string): type is ComponentType => {
   return type in componentMap;
@@ -79,6 +102,21 @@ export const isValidComponentType = (type: string): type is ComponentType => {
 
 /**
  * 获取所有可用的组件类型
+ *
+ * @description 返回所有已注册的组件类型名称数组
+ *
+ * @returns 组件类型名称数组
+ *
+ * @example
+ * ```typescript
+ * const types = getAllComponentTypes();
+ * // ['input', 'textarea', 'number', 'select', ...]
+ *
+ * // 用于配置校验
+ * if (!types.includes(item.type)) {
+ *   console.error(`无效的组件类型: ${item.type}`);
+ * }
+ * ```
  */
 export const getAllComponentTypes = (): ComponentType[] => {
   return Object.keys(componentMap) as ComponentType[];

@@ -1,13 +1,6 @@
-/*
- * @Date: 2025-12-10 17:20:06
- * @LastEditTime: 2025-12-10 17:33:18
- * @FilePath: /ruoyi/PageTemplate/src/shared/utils/validate.ts
- * @Description: 通用验证工具函数
- */
-
 /**
- * @file validate.ts
- * @description 通用验证工具函数
+ * @file 通用验证工具函数
+ * @description 提供 URL、邮箱、手机号等常用验证功能
  * @module shared/utils/validate
  */
 

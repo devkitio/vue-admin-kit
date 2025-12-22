@@ -52,6 +52,8 @@ import type {
  * - 搜索参数重置（resetSearchParams）
  * - 自动集成操作按钮（autoIntegrateOperations）
  *
+ * @template TEntity - 实体类型
+ * @template TSearchParams - 搜索参数类型
  * @template TSearch - 搜索配置类型
  * @template TForm - 表单配置类型
  * @template TColumns - 列配置类型
@@ -102,6 +104,8 @@ import type {
  * ```
  */
 export function useState<
+  TEntity = any,
+  TSearchParams = any,
   TSearch extends SearchConfigItem[] = SearchConfigItem[],
   TForm extends FormConfigItem[] = FormConfigItem[],
   TColumns extends ColumnConfigItem[] = ColumnConfigItem[]
@@ -115,7 +119,7 @@ export function useState<
   requestHandlers,
   logger: customLogger,
   ...otherData
-}: UseStateOptions<TSearch, TForm, TColumns>) {
+}: UseStateOptions<TEntity, TSearchParams, TSearch, TForm, TColumns>) {
   // 初始化日志器
   const logger = resolveLogger(customLogger);
 
@@ -123,7 +127,7 @@ export function useState<
   const handlers: UseStateHandlers = requestHandlers || {};
 
   // 创建页面状态
-  const data = createPageState({
+  const data = createPageState<TEntity, TSearchParams>({
     params,
     tableOptions,
     searchConfig,
@@ -133,12 +137,16 @@ export function useState<
   });
 
   // 创建操作上下文
-  const ctx: DataOperationsContext = { data, logger, handlers };
+  const ctx: DataOperationsContext<TEntity, TSearchParams> = {
+    data,
+    logger,
+    handlers,
+  };
 
   // 创建数据操作函数
-  const getData = createGetData(ctx);
-  const delData = createDelData(ctx, getData);
-  const crudOperation = createCrudOperation(ctx);
+  const getData = createGetData<TEntity, TSearchParams>(ctx);
+  const delData = createDelData<TEntity, TSearchParams>(ctx, getData);
+  const crudOperation = createCrudOperation<TEntity, TSearchParams>(ctx);
   const selectChangeEvent = createSelectChangeEvent(data);
   const resetSearchParams = createResetSearchParams(data);
 

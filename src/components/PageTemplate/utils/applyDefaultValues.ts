@@ -1,9 +1,43 @@
-/*
- * @Date: 2025-11-26 13:43:37
- * @LastEditTime: 2025-12-09 17:03:14
- * @FilePath: /PageTemplate/src/PageTemplate/utils/applyDefaultValues.ts
- * @Description: 表单默认值应用工具
+/**
+ * @file 表单默认值应用工具
+ * @description 为表单数据应用配置中定义的默认值
+ * @module PageTemplate/utils/applyDefaultValues
  */
+
+/**
+ * 读取嵌套路径值，如 'a.b.c'
+ * @param obj 目标对象
+ * @param path 属性路径
+ */
+function getByPath(obj: any, path: string) {
+  if (!obj) return undefined;
+  const keys = path.split(".");
+  let cur = obj;
+  for (const k of keys) {
+    if (cur == null) return undefined;
+    cur = cur[k];
+  }
+  return cur;
+}
+
+/**
+ * 设置嵌套路径值，如 'a.b.c'，必要时创建中间对象
+ * @param obj 目标对象
+ * @param path 属性路径
+ * @param value 要设置的值
+ */
+function setByPath(obj: any, path: string, value: any) {
+  const keys = path.split(".");
+  let cur = obj;
+  for (let i = 0; i < keys.length - 1; i++) {
+    const key = keys[i];
+    if (cur[key] == null || typeof cur[key] !== "object") {
+      cur[key] = {};
+    }
+    cur = cur[key];
+  }
+  cur[keys[keys.length - 1]] = value;
+}
 
 /**
  * 应用默认值到目标对象
@@ -41,45 +75,29 @@ export function applyDefaultValues(
   config: Array<{ prop?: string; defaultValue?: any }> | undefined,
   ctx?: any
 ) {
+  // 无目标或无配置则跳过
   if (!target || !config?.length) return;
 
-  // 读取嵌套路径值，如 'a.b.c'
-  const getByPath = (obj: any, path: string) => {
-    if (!obj) return undefined;
-    const keys = path.split(".");
-    let cur = obj;
-    for (const k of keys) {
-      if (cur == null) return undefined;
-      cur = cur[k];
-    }
-    return cur;
-  };
-
-  // 设置嵌套路径值，如 'a.b.c'，必要时创建中间对象
-  const setByPath = (obj: any, path: string, value: any) => {
-    const keys = path.split(".");
-    let cur = obj;
-    for (let i = 0; i < keys.length - 1; i++) {
-      const key = keys[i];
-      if (cur[key] == null || typeof cur[key] !== "object") {
-        cur[key] = {};
-      }
-      cur = cur[key];
-    }
-    cur[keys[keys.length - 1]] = value;
-  };
-
+  // 遍历配置项
   config.forEach((item: any) => {
+    // 获取属性路径
     const propPath = item?.prop as string | undefined;
     if (!propPath) return;
+
+    // 检查是否有默认值配置
     const hasDefault = item?.defaultValue !== undefined;
+    // 获取当前值
     const currentVal = getByPath(target, propPath);
+    // 判断是否需要设置（空字符串、null、undefined）
     const needSet = currentVal === "" || currentVal == null;
+
     if (hasDefault && needSet) {
+      // 解析默认值（支持函数形式）
       const defVal =
         typeof item.defaultValue === "function"
           ? item.defaultValue(ctx)
           : item.defaultValue;
+      // 设置默认值
       setByPath(target, propPath, defVal);
     }
   });

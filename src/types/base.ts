@@ -66,16 +66,31 @@ export type ElTagType =
 
 /**
  * 字典数据选项
- * @description 单个字典项的数据结构
+ * @description 单个字典项的数据结构，用于 Select、Radio 等组件的选项
+ *
+ * @example
+ * ```ts
+ * // 基础用法
+ * const options: DictDataOption[] = [
+ *   { label: '启用', value: '1' },
+ *   { label: '禁用', value: '0' }
+ * ]
+ *
+ * // 带 Tag 样式（用于表格列显示）
+ * const statusOptions: DictDataOption[] = [
+ *   { label: '启用', value: '1', elTagType: 'success' },
+ *   { label: '禁用', value: '0', elTagType: 'danger' }
+ * ]
+ * ```
  */
 export interface DictDataOption {
   label: string; // 显示标签
   value: string | number; // 实际值
-  elTagType?: ElTagType; // Element Plus Tag 类型（用于表格展示）
+  elTagType?: ElTagType; // Element Plus Tag 类型，用于表格列 displayType: 'tag' 时的样式
   elTagClass?: string; // 自定义 Tag CSS 类名
-  dictCode?: string | number; // 字典编码（原始数据）
-  dictLabel?: string; // 字典标签（原始数据）
-  dictValue?: string | number; // 字典值（原始数据）
+  dictCode?: string | number; // 字典编码（原始数据，可选）
+  dictLabel?: string; // 字典标签（原始数据，可选）
+  dictValue?: string | number; // 字典值（原始数据，可选）
 }
 
 // ============================================================
@@ -85,6 +100,16 @@ export interface DictDataOption {
 /**
  * 配置选项
  * @description 表单/搜索配置的通用选项
+ *
+ * @example
+ * ```ts
+ * const options: ConfigOptions = {
+ *   labelWidth: '120px',
+ *   drawerWidth: '600px',
+ *   addTitle: '新增用户',
+ *   editTitle: '编辑【name】'
+ * }
+ * ```
  */
 export interface ConfigOptions {
   labelWidth?: string | number; // 标签宽度
@@ -105,6 +130,15 @@ export interface ConfigOptions {
 /**
  * 日志器类型
  * @description 定义日志输出方法
+ *
+ * @example
+ * ```ts
+ * const logger: Logger = {
+ *   info: (msg, payload) => console.log(`[INFO] ${msg}`, payload),
+ *   warn: (msg, payload) => console.warn(`[WARN] ${msg}`, payload),
+ *   error: (msg, payload) => console.error(`[ERROR] ${msg}`, payload)
+ * }
+ * ```
  */
 export interface Logger {
   info?: (message: string, payload?: unknown) => void; // 信息日志
@@ -118,25 +152,60 @@ export interface Logger {
 
 /**
  * 操作按钮基础配置
- * @description 定义表格操作按钮的属性
+ * @description 定义表格操作按钮的属性，用于 defineOperateColumns 和 defineTableOperations
+ *
+ * @example
+ * ```ts
+ * import { defineOperateColumns, showWhen } from 'vue-admin-kit'
+ *
+ * const operateColumns = defineOperateColumns([
+ *   {
+ *     title: '编辑',
+ *     type: 'primary',
+ *     link: true,
+ *     hasPermi: ['system:user:edit'],
+ *     onClick: (row) => handleEdit(row)
+ *   },
+ *   {
+ *     title: '删除',
+ *     type: 'danger',
+ *     link: true,
+ *     hasPermi: ['system:user:remove'],
+ *     show: showWhen('status', '0'),
+ *     onClick: (row) => handleDelete(row)
+ *   }
+ * ])
+ * ```
  */
 export interface OperateColumnBase {
-  type?: ButtonType; // 按钮类型
+  type?: ButtonType; // 按钮类型，影响颜色样式
   title?: string; // 按钮标题/文字
-  hasPermi?: string[]; // 权限码数组
+  hasPermi?: string[]; // 权限码数组，配合 v-hasPermi 使用
   size?: SizeType; // 按钮尺寸
-  icon?: string; // 图标名称
-  disabled?: boolean | (() => boolean); // 禁用状态
+  icon?: string; // 图标名称（Element Plus 图标）
+  disabled?: boolean | (() => boolean); // 禁用状态，支持布尔值或函数
   text?: boolean; // 是否为文本按钮样式
-  link?: boolean; // 是否为链接样式
-  onClick?: (row: any) => void; // 点击回调函数
-  show?: ((pageData: any, row?: any) => boolean) | boolean; // 显示条件
-  fixed?: "left" | "right"; // 固定位置
+  link?: boolean; // 是否为链接样式（推荐用于行内操作）
+  onClick?: (row: any) => void; // 点击回调函数，row 为当前行数据
+  show?: ((pageData: any, row?: any) => boolean) | boolean; // 显示条件，支持布尔值或函数，函数参数为 pageData 和 row
+  fixed?: "left" | "right"; // 固定位置（用于工具栏按钮）
 }
 
 /**
  * 下拉分组操作按钮
  * @description 包含子按钮的下拉菜单形式
+ *
+ * @example
+ * ```ts
+ * const dropdown: OperateColumnDropdown = {
+ *   title: '更多',
+ *   dropdown: true,
+ *   children: [
+ *     { title: '复制', onClick: (row) => handleCopy(row) },
+ *     { title: '导出', onClick: (row) => handleExport(row) }
+ *   ]
+ * }
+ * ```
  */
 export interface OperateColumnDropdown extends OperateColumnBase {
   dropdown: true; // 标记为下拉分组

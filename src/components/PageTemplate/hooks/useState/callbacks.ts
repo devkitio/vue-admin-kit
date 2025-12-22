@@ -1,8 +1,7 @@
-/*
- * @Date: 2025-11-25 15:11:22
- * @LastEditTime: 2025-12-15 14:07:58
- * @FilePath: /PageTemplate/src/PageTemplate/hooks/useState/callbacks.ts
- * @Description: useState 钩子回调函数构建
+/**
+ * @file useState 回调函数构建
+ * @description 提供 useState Hook 的回调函数工厂
+ * @module PageTemplate/hooks/useState/callbacks
  */
 import type {
   ParamsProvider,

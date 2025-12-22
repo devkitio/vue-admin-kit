@@ -23,10 +23,12 @@ import { getAutoParams } from "./configHelpers";
 /**
  * 状态工厂选项
  * @description createPageState 函数的参数类型
+ * @template TEntity - 实体类型
+ * @template TSearchParams - 搜索参数类型
  */
-export interface StateFactoryOptions {
+export interface StateFactoryOptions<TEntity = any, TSearchParams = any> {
   /** 初始查询参数 */
-  params?: Record<string, any>;
+  params?: Partial<TSearchParams>;
   /** 表格配置 */
   tableOptions?: Record<string, any>;
   /** 搜索配置 */
@@ -35,6 +37,10 @@ export interface StateFactoryOptions {
   formConfig?: MaybeConfig<FormConfigItem[]>;
   /** 列配置 */
   columnsConfig?: ColumnConfigItem[];
+  /** 参数转换钩子 */
+  transformParams?: (params: TSearchParams) => any;
+  /** 响应转换钩子 */
+  transformResponse?: (response: any) => { rows: TEntity[]; total: number };
   /** 其他扩展属性 */
   [key: string]: any;
 }
@@ -121,7 +127,10 @@ const defaultPaginationConfig = {
  *
  * @internal
  */
-export function createPageState(options: StateFactoryOptions): pageDataType {
+export function createPageState<TEntity = any, TSearchParams = any>(
+  options: StateFactoryOptions<TEntity, TSearchParams>
+): pageDataType<TEntity, TSearchParams> {
+  // 解构配置选项
   const {
     params = {},
     tableOptions = {},
@@ -131,9 +140,12 @@ export function createPageState(options: StateFactoryOptions): pageDataType {
     ...otherData
   } = options;
 
+  // 从搜索配置中提取自动参数
   const autoParams = getAutoParams(searchConfig);
 
-  const data: pageDataType = reactive({
+  // 创建响应式状态对象
+  const data = reactive({
+    // 合并分页参数、自动参数、用户参数
     params: {
       pageNum: 1,
       pageSize: 15,
@@ -146,16 +158,17 @@ export function createPageState(options: StateFactoryOptions): pageDataType {
     searchConfig,
     formConfig,
     columnsConfig,
+    // 合并默认表格配置和用户配置
     tableOptions: {
       ...defaultTableOptions,
       ...tableOptions,
     },
     paginationConfig: { ...defaultPaginationConfig },
     ...otherData,
-  });
+  }) as unknown as pageDataType<TEntity, TSearchParams>;
 
-  // 设置序号计算方法（需要访问 data）
-  data.tableOptions!.seqConfig = createSeqMethod(data);
+  // 设置序号计算方法（需要访问 data 计算分页序号）
+  (data.tableOptions as any).seqConfig = createSeqMethod(data);
 
   return data;
 }

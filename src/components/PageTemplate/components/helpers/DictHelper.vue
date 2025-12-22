@@ -87,8 +87,8 @@ const dictError = ref<string | null>(null);
 const dictManager = getDictManager();
 let loadAbortController: AbortController | null = null;
 
-// 组件实例缓存
-const componentInstanceKey = computed(() => {
+// 组件实例缓存（保留用于调试或未来扩展）
+const _componentInstanceKey = computed(() => {
   return `${props.dictType || "static"}_${props.displayType}_${
     props.activeValue
   }_${props.inactiveValue}`;

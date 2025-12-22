@@ -1,8 +1,7 @@
-/*
- * @Date: 2025-10-23 13:25:30
- * @LastEditTime: 2025-12-16 18:00:00
- * @FilePath: /PageTemplate/src/Table/hooks/useOperateButtons.ts
- * @Description: 表格操作按钮渲染（合并 useOperateButton）
+/**
+ * @file 表格操作按钮渲染
+ * @description 提供表格操作列的按钮渲染逻辑
+ * @module Table/hooks/useOperateButtons
  */
 import { h } from "vue";
 import {
@@ -21,6 +20,14 @@ import type { pageDataType, OperateColumn } from "@/types";
 
 /**
  * 创建操作按钮或下拉分组按钮
+ *
+ * @description 根据配置创建单个操作按钮，支持普通按钮和下拉分组按钮
+ *
+ * @param item - 操作按钮配置
+ * @param row - 当前行数据
+ * @param onClick - 点击回调函数
+ * @param size - 按钮尺寸
+ * @returns VNode 按钮节点
  */
 export function createOperateButton(
   item: OperateColumn,
@@ -28,6 +35,7 @@ export function createOperateButton(
   onClick: (row: any) => void,
   size: "small" | "default" | "large" | ""
 ) {
+  // 解析禁用状态
   let disabled: boolean = false;
   if (typeof item.disabled === "function") {
     disabled = !!item.disabled();
@@ -35,6 +43,7 @@ export function createOperateButton(
     disabled = item.disabled;
   }
 
+  // 下拉分组按钮
   if ("dropdown" in item && item.dropdown && Array.isArray(item.children)) {
     return h(
       ElDropdown,
@@ -46,7 +55,9 @@ export function createOperateButton(
         onClick: () => onClick(row),
       },
       {
+        // 主按钮文本
         default: () => item.title,
+        // 下拉菜单项
         dropdown: () =>
           h(ElDropdownMenu, {}, () =>
             item.children?.map((child) => {
@@ -61,6 +72,7 @@ export function createOperateButton(
     );
   }
 
+  // 普通按钮
   return h(
     ElButton,
     {
@@ -87,6 +99,28 @@ export function createOperateButton(
  * - 权限过滤：根据 hasPermi 配置过滤无权限的按钮
  * - 显示控制：根据 show 配置动态控制按钮显示
  * - 折叠处理：超过 3 个按钮时，前 2 个直接显示，其余折叠到"更多"下拉菜单
+ *
+ * @param formItemSize - 按钮尺寸
+ * @returns 返回包含 renderOperateButtons 方法的对象
+ *
+ * @example
+ * ```typescript
+ * const { renderOperateButtons } = useOperateButtons('small');
+ *
+ * // 在表格列配置中使用
+ * const operateColumn = {
+ *   field: 'option',
+ *   title: '操作',
+ *   slots: {
+ *     default: ({ row }) => renderOperateButtons(
+ *       operateColumns,
+ *       pageData,
+ *       checkPermission,
+ *       row
+ *     )
+ *   }
+ * };
+ * ```
  */
 export function useOperateButtons(
   formItemSize: "small" | "default" | "large" | ""
@@ -107,6 +141,7 @@ export function useOperateButtons(
           alignItems: "center",
           verticalAlign: "middle",
         },
+        // 点击菜单项时触发对应配置的 onClick
         onCommand: (index: number) => {
           const config = moreButtonConfigs[index];
           if (config && config.onClick) {
@@ -115,6 +150,7 @@ export function useOperateButtons(
         },
       },
       {
+        // 触发按钮
         default: () =>
           h(
             ElButton,
@@ -131,6 +167,7 @@ export function useOperateButtons(
             {
               default: () => [
                 "更多",
+                // 下拉箭头图标
                 h(
                   ElIcon,
                   { style: { marginLeft: "4px" } },
@@ -139,6 +176,7 @@ export function useOperateButtons(
               ],
             }
           ),
+        // 下拉菜单内容
         dropdown: () =>
           h(
             ElDropdownMenu,
@@ -183,6 +221,7 @@ export function useOperateButtons(
     checkPermission: (perms?: string[]) => boolean,
     row: any
   ) => {
+    // 过滤：权限检查 + 显示条件
     const filteredColumns = operateColumns
       .filter((item) => checkPermission(item.hasPermi))
       .filter((item) =>
@@ -193,6 +232,7 @@ export function useOperateButtons(
           : true
       );
 
+    // 创建按钮节点
     let buttons = filteredColumns.map((item) => {
       return createOperateButton(
         item,
@@ -202,8 +242,11 @@ export function useOperateButtons(
       );
     });
 
+    // 超过 3 个按钮时折叠到"更多"
     if (buttons.length > 3) {
+      // 前 2 个直接显示
       const mainButtons = buttons.slice(0, 2);
+      // 剩余折叠到下拉菜单
       const moreButtonConfigs = filteredColumns.slice(2);
       const moreButtons = moreButtonConfigs.map((item) => {
         return createOperateButton(
@@ -219,6 +262,7 @@ export function useOperateButtons(
       ];
     }
 
+    // 添加分隔符
     return addSeparators(buttons);
   };
 

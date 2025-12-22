@@ -31,8 +31,12 @@ export type {
 
 /**
  * 创建默认配置
- * @description 返回一个新的默认配置对象
+ *
+ * @description 返回一个新的默认配置对象，包含字典、依赖和 UI 的默认设置
+ *
  * @returns 默认配置对象
+ *
+ * @internal
  */
 const createDefaultConfig = (): InternalConfig => ({
   dict: {
@@ -89,6 +93,33 @@ const mergeConfig = (
 
 /**
  * 提供/合并 PageTemplate 配置
+ *
+ * @description 设置或合并 PageTemplate 的全局配置。
+ * 多次调用会深度合并配置，后调用的配置会覆盖先前的同名配置
+ *
+ * @param config - PageTemplate 配置对象
+ * @returns 合并后的内部配置对象
+ *
+ * @example
+ * ```typescript
+ * // 在 main.ts 中初始化配置
+ * providePageTemplateConfig({
+ *   dict: {
+ *     cacheTime: 4 * 60 * 60 * 1000, // 4小时缓存
+ *     commonTypes: ['sys_status', 'sys_user_sex']
+ *   },
+ *   dependencies: {
+ *     dictLoader: async (dictType) => {
+ *       const res = await getDictData(dictType);
+ *       return { success: true, data: res.data };
+ *     },
+ *     permissionChecker: (perms) => hasPermission(perms)
+ *   },
+ *   ui: {
+ *     formItemSize: 'default'
+ *   }
+ * });
+ * ```
  */
 export function providePageTemplateConfig(config: PageTemplateConfig = {}) {
   mergeConfig(internalConfig.dict, config.dict);
@@ -110,6 +141,22 @@ export function providePageTemplateConfig(config: PageTemplateConfig = {}) {
 
 /**
  * 获取当前 PageTemplate 配置
+ *
+ * @description 获取当前的 PageTemplate 全局配置，用于在组件或 Hook 中读取配置
+ *
+ * @returns 当前的内部配置对象
+ *
+ * @example
+ * ```typescript
+ * // 在组件或 Hook 中使用
+ * const config = usePageTemplateConfig();
+ *
+ * // 获取字典加载器
+ * const dictLoader = config.dependencies.dictLoader;
+ *
+ * // 获取表单项尺寸
+ * const size = config.ui.formItemSize;
+ * ```
  */
 export function usePageTemplateConfig(): InternalConfig {
   return internalConfig;
@@ -117,6 +164,25 @@ export function usePageTemplateConfig(): InternalConfig {
 
 /**
  * 重置 PageTemplate 配置
+ *
+ * @description 重置配置为默认值，可选传入新配置进行初始化。
+ * 主要用于测试场景或需要完全重置配置的情况
+ *
+ * @param config - 可选的新配置，重置后会应用此配置
+ * @returns 重置后的内部配置对象
+ *
+ * @example
+ * ```typescript
+ * // 在测试中重置配置
+ * beforeEach(() => {
+ *   resetPageTemplateConfig();
+ * });
+ *
+ * // 重置并应用新配置
+ * resetPageTemplateConfig({
+ *   ui: { formItemSize: 'small' }
+ * });
+ * ```
  */
 export function resetPageTemplateConfig(config?: PageTemplateConfig) {
   internalConfig = createDefaultConfig();

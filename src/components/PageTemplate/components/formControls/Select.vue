@@ -1,7 +1,7 @@
 <!--
  * @Date: 2025-10-16 15:55:55
- * @LastEditTime: 2025-12-10 13:40:15
- * @FilePath: /ruoyi/PageTemplate/src/PageTemplate/components/formControls/Select.vue
+ * @LastEditTime: 2025-12-17 14:30:07
+ * @FilePath: /PageTemplate/src/components/PageTemplate/components/formControls/Select.vue
  * @Description: 下拉选择组件
 -->
 <template>
@@ -30,7 +30,7 @@
 
 <script setup lang="ts">
 import { ref, watchEffect, inject, computed, onUnmounted } from "vue";
-import { ElSelect, ElOption } from "element-plus";
+import { ElSelect, ElOption, ElMessage } from "element-plus";
 import { useInjectedFormItemSize } from "@/shared/hooks/useFormItemSize";
 import type {
   SelectType,
@@ -125,7 +125,7 @@ async function remoteMethod(query: string) {
   }
 
   if (!props.item.remote || !props.item.remoteParam) {
-    console.error("远程搜索需要配置 remote 和 remoteParam");
+    ElMessage.error("远程搜索需要配置 remote 和 remoteParam");
     return;
   }
 
@@ -134,13 +134,13 @@ async function remoteMethod(query: string) {
     "dictType" in props.item ? props.item.dictType : undefined
   ) as string | undefined;
   if (!dictType) {
-    console.error("远程搜索需要配置 dictType");
+    ElMessage.error("远程搜索需要配置 dictType");
     loading.value = false;
     return;
   }
   const adapter = getCustomAdapter(dictType);
   if (!adapter) {
-    console.error(`未找到自定义适配器: ${dictType}`);
+    ElMessage.error(`未找到自定义适配器: ${dictType}`);
     loading.value = false;
     return;
   }

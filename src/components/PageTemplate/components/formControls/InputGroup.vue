@@ -148,14 +148,14 @@ onMounted(() => {
     <template v-for="(group, groupIndex) in localFormData" :key="groupIndex">
       <div class="form-group">
         <el-button
+          v-if="localFormData.length > 1"
           type="danger"
           size="default"
           icon="Delete"
           circle
           class="delete-group-btn"
-          @click="removeGroup(groupIndex)"
-          v-if="localFormData.length > 1"
           title="删除此组"
+          @click="removeGroup(groupIndex)"
         />
         <template v-for="(item, itemIndex) in group" :key="itemIndex">
           <el-form-item
@@ -165,21 +165,21 @@ onMounted(() => {
             <el-input
               v-if="item.type === 'input'"
               :model-value="item.value"
-              @input="updateItemValue(groupIndex, itemIndex, $event)"
               :placeholder="`请输入${item.label}`"
+              @input="updateItemValue(groupIndex, itemIndex, $event)"
             />
             <el-input
               v-else-if="item.type === 'textarea'"
               type="textarea"
               :rows="3"
               :model-value="item.value"
-              @input="updateItemValue(groupIndex, itemIndex, $event)"
               :placeholder="`请输入${item.label}`"
+              @input="updateItemValue(groupIndex, itemIndex, $event)"
             />
           </el-form-item>
         </template>
       </div>
-      <div class="group-actions" v-if="groupIndex === localFormData.length - 1">
+      <div v-if="groupIndex === localFormData.length - 1" class="group-actions">
         <el-button
           type="primary"
           :size="formItemSize"

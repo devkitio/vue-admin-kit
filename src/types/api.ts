@@ -39,8 +39,18 @@ export interface OssUploadResult {
  * @description 定义 OSS 文件上传和删除的方法
  */
 export interface OssApi {
-  uploadOSS(file: File | FormData): Promise<OssUploadResult>; // 上传文件到 OSS
-  deleteOSS(ossId: string | number): Promise<ApiResponse>; // 删除 OSS 文件
+  /**
+   * 上传文件到 OSS
+   * @param file - 要上传的文件或 FormData
+   * @returns 上传结果
+   */
+  uploadOSS(file: File | FormData): Promise<OssUploadResult>;
+  /**
+   * 删除 OSS 文件
+   * @param ossId - OSS 文件 ID
+   * @returns API 响应
+   */
+  deleteOSS(ossId: string | number): Promise<ApiResponse>;
 }
 
 /**
@@ -50,4 +60,3 @@ export interface OssApi {
 export interface ComponentLibraryApis {
   oss?: OssApi; // OSS 文件操作 API
 }
-

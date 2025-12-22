@@ -1,8 +1,7 @@
-/*
- * @Date: 2025-11-03 13:09:36
- * @LastEditTime: 2025-12-09 10:00:00
- * @FilePath: /PageTemplate/src/shared/hooks/useFormItemSize.ts
- * @Description: 表单项尺寸注入 Hook
+/**
+ * @file 表单项尺寸注入 Hook
+ * @description 从 Vue 的 provide/inject 机制中获取表单项尺寸配置
+ * @module shared/hooks/useFormItemSize
  */
 import { computed, inject, unref } from "vue";
 

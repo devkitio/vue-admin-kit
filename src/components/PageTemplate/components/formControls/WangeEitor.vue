@@ -1,13 +1,12 @@
 <!--
  * @Date: 2025-10-11 17:39:09
- * @LastEditTime: 2025-10-16 16:40:26
- * @FilePath: /ruoyi-36000Mng/src/components/PageTemplate/components/Editor.vue
+ * @LastEditTime: 2025-12-18 10:04:59
+ * @FilePath: /PageTemplate/src/components/PageTemplate/components/formControls/WangeEitor.vue
  * @Description: 富文本编辑器
 -->
 <script lang="ts" setup name="Editor">
 import "@wangeditor/editor/dist/css/style.css";
-import { onBeforeUnmount, ref, shallowRef, onMounted, computed, h } from "vue";
-// @ts-ignore
+import { onBeforeUnmount, shallowRef, computed } from "vue";
 import { Editor, Toolbar } from "@wangeditor/editor-for-vue";
 import { IToolbarConfig } from "@wangeditor/editor";
 
@@ -30,8 +29,6 @@ const valueHtml = computed({
     emit("update:modelValue", val);
   },
 });
-type InsertFnType = (url: string, alt: string, href: string) => void;
-
 const toolbarConfig: Partial<IToolbarConfig> = {};
 const editorConfig = {
   placeholder: props.placeholder || "请输入内容...",
@@ -73,15 +70,15 @@ const handleCreated = (editor: any) => {
     <Toolbar
       class="editor-toolbar"
       :editor="editorRef"
-      :defaultConfig="toolbarConfig"
+      :default-config="toolbarConfig"
       :mode="mode"
     />
     <Editor
-      style="height: 400px; overflow-y: hidden"
       v-model="valueHtml"
-      :defaultConfig="editorConfig"
+      style="height: 400px; overflow-y: hidden"
+      :default-config="editorConfig"
       :mode="mode"
-      @onCreated="handleCreated"
+      @on-created="handleCreated"
     />
   </div>
 </template>

@@ -41,7 +41,7 @@ test:
   image: node:${NODE_VERSION}
   needs: [install]
   script:
-    - pnpm test
+    - pnpm run test:coverage
   coverage: '/All files[^|]*\|[^|]*\s+([\d\.]+)/'
 
 build:

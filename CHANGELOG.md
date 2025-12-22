@@ -22,16 +22,24 @@
 
 - **Descriptions 组件**: 新增数据展示组件，支持字典、文件、富文本等多种展示类型
 - **Table 组件**: 新增 `otherHeight` 属性，支持传入额外高度偏移用于特殊页面布局
+- **instanceKey 实例隔离**: PageTemplate 和 Table 组件新增 `instanceKey` 属性，支持同一页面多个表格实例独立管理高度状态
+  - 解决 Tab 切换、v-show 等场景下多表格高度计算冲突问题
+  - 支持 `string` 或 `Symbol` 类型的实例标识符
+  - 自动优化：隔离实例在高度未变化时跳过重复计算，避免切换闪烁
 
 ### 🔧 修改
 
 - **表格高度计算**: `calculateHeight` 函数签名更新为 `(formHeight, otherHeight) => number`，支持动态高度偏移
-- **useTableHeight**: 优化为支持响应式 `otherHeight`，通过 getter 函数实现动态更新
+- **useTableHeight**:
+  - 优化为支持响应式 `otherHeight`，通过 getter 函数实现动态更新
+  - 重构为支持单例模式和实例隔离模式的混合架构
+  - 新增 `instanceKey` 参数，传入后创建独立的高度状态实例
 
 ### 📚 文档
 
 - 更新 README 中表格高度配置说明
 - 新增 Table 组件 `otherHeight` 属性使用文档
+- 新增 `instanceKey` 实例隔离功能文档及 Tab 切换完整示例代码
 
 ---
 

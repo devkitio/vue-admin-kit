@@ -293,5 +293,12 @@ export {
 } from "./components/PageTemplate/config";
 
 // 导出表格高度 Hook
-export { useTableHeight } from "./shared/hooks/useTableHeight";
-export type { TableHeightState } from "./shared/hooks/useTableHeight";
+export {
+  useTableHeight,
+  resetTableHeightState,
+  resetAllTableHeightStates,
+} from "./shared/hooks/useTableHeight";
+export type {
+  TableHeightState,
+  UseTableHeightOptions,
+} from "./shared/hooks/useTableHeight";

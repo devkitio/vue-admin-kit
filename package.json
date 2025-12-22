@@ -63,7 +63,10 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
-    "test:legacy": "node tests/unit/run.cjs"
+    "test:legacy": "node tests/unit/run.cjs",
+    "docs:dev": "pnpm --dir docs docs:dev",
+    "docs:build": "pnpm --dir docs docs:build",
+    "docs:preview": "pnpm --dir docs docs:preview"
   },
   "peerDependencies": {
     "@element-plus/icons-vue": "^2.0.0",

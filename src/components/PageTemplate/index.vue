@@ -1,6 +1,6 @@
 <!--
  * @Date: 2025-10-11 17:39:09
- * @LastEditTime: 2025-12-17 14:39:09
+ * @LastEditTime: 2025-12-22 10:45:43
  * @FilePath: /PageTemplate/src/components/PageTemplate/index.vue
  * @Description: 页面模板组件
 -->
@@ -123,6 +123,14 @@ const props = withDefaults(
     size?: FormItemSizeType;
     /** 页面数据，不传则尝试注入 */
     pageData?: pageDataType;
+    /**
+     * 实例隔离标识符
+     * - 不传：使用默认单例模式（适用于一个页面一个表格）
+     * - 传入 string 或 Symbol：创建独立的高度状态实例（适用于同一页面多个表格、Tab/v-show 切换等场景）
+     *
+     * 注意：同一个 instanceKey 的 PageTemplate 和 Table 会共享高度状态
+     */
+    instanceKey?: string | symbol;
   }>(),
   {
     autoIntegration: true,
@@ -149,6 +157,9 @@ if (!pageData) {
   );
 }
 provide("pageData", pageData);
+
+// 提供 instanceKey 给子组件（Table）使用
+provide("tableHeightInstanceKey", props.instanceKey);
 
 /**
  * 事件定义
@@ -195,8 +206,10 @@ function setTableHeight() {
 const searchFormRef = ref();
 const formDialogRef = ref();
 
-// 使用共享的表格高度状态
-const { queryFormRef } = useTableHeight();
+// 使用共享的表格高度状态（支持实例隔离）
+const { queryFormRef } = useTableHeight({
+  instanceKey: props.instanceKey,
+});
 
 // 搜索配置处理
 const rawSearchConfig = computed(() => pageData?.searchConfig);

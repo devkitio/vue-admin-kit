@@ -1,6 +1,6 @@
 {
   "name": "vue-admin-kit",
-  "version": "1.0.2",
+  "version": "1.0.3",
   "description": "企业级 Vue3 后台管理系统组件工具套件，基于 Element Plus 和 VXE-Table，提供开箱即用的 CRUD 页面模板",
   "author": "devkitio",
   "license": "MIT",

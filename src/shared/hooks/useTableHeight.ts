@@ -1,24 +1,18 @@
 /**
  * @file 表格高度管理 Hook
- * @description 支持单例模式和实例隔离模式，在 PageTemplate 和 Table 组件间共享表格高度状态
+ * @description 管理 PageTemplate 和 Table 组件间的表格高度状态
  * @module shared/hooks/useTableHeight
- *
- * 使用方式：
- * 1. 单例模式（默认）：不传 instanceKey，所有组件共享同一个高度状态
- * 2. 实例隔离模式：传入 instanceKey，每个 key 对应独立的高度状态
- *
- * @example
- * ```ts
- * // 单例模式（适用于一个页面一个表格的场景）
- * const { tableHeight } = useTableHeight();
- *
- * // 实例隔离模式（适用于同一页面多个表格、Tab 切换等场景）
- * const { tableHeight } = useTableHeight({ instanceKey: 'table1' });
- * const { tableHeight } = useTableHeight({ instanceKey: Symbol('unique') });
- * ```
  */
-import { ref, watch, nextTick, onMounted, onActivated, onDeactivated, onBeforeUnmount, getCurrentInstance, type Ref } from 'vue'
-import { usePageTemplateConfig } from '@/components/PageTemplate/config'
+import {
+  ref,
+  watch,
+  nextTick,
+  onMounted,
+  onBeforeUnmount,
+  getCurrentInstance,
+  type Ref,
+} from "vue";
+import { usePageTemplateConfig } from "@/components/PageTemplate/config";
 
 // ============================================================
 // 类型定义
@@ -30,340 +24,67 @@ import { usePageTemplateConfig } from '@/components/PageTemplate/config'
 export interface UseTableHeightOptions {
   /**
    * 其他高度偏移量（用于补偿额外的 UI 元素高度）
-   * 可以是固定数值或返回数值的函数（支持响应式）
    */
-  otherHeight?: number | (() => number)
-  /**
-   * 实例标识符
-   * - 不传或传 undefined：使用默认单例模式
-   * - 传入 string 或 Symbol：创建独立的实例状态
-   *
-   * 同一个 instanceKey 的组件会共享状态，不同 key 的组件互不干扰
-   */
-  instanceKey?: string | symbol
+  otherHeight?: number | (() => number);
 }
 
 /**
- * 表格高度 Hook 返回类型
+ * 表格高度状态
  */
 export interface TableHeightState {
   /** 表格高度 */
-  tableHeight: Ref<number>
+  tableHeight: Ref<number>;
   /** 搜索表单引用 */
-  queryFormRef: Ref<any>
+  queryFormRef: Ref<HTMLElement | null>;
   /** 是否显示搜索 */
-  showSearch: Ref<boolean>
-  /** 高度是否已计算完成（用于避免初始渲染闪烁） */
-  isHeightReady: Ref<boolean>
+  showSearch: Ref<boolean>;
+  /** 高度是否已计算完成 */
+  isHeightReady: Ref<boolean>;
   /** 手动触发高度计算 */
-  calculateTableHeight: () => Promise<void>
+  calculateTableHeight: () => Promise<void>;
   /** 防抖计算高度 */
-  debouncedCalculateHeight: (delay?: number) => void
-  /** 预计算并设置表格高度（用于展开/收起前同步设置） */
-  preCalculateHeight: (extraFormHeight: number) => void
-}
-
-/**
- * 实例状态结构
- */
-interface InstanceState {
-  tableHeight: Ref<number>
-  queryFormRef: Ref<any>
-  showSearch: Ref<boolean>
-  isHeightReady: Ref<boolean>
-  getOtherHeight: () => number
-  refCount: number
-  heightCalculationTimer: number | null
-  formResizeObserver: ResizeObserver | null
-  stopWatchers: (() => void)[]
-  skipNextCalculation: boolean
-  skipCalculationTimer: number | null
-  originalHtmlOverflow: string
-  isScrollbarLocked: boolean
-  /** 上次计算的表单高度，用于判断是否需要重新计算 */
-  lastFormHeight: number
-  /** 是否是隔离实例（非默认单例） */
-  isIsolated: boolean
+  debouncedCalculateHeight: (delay?: number) => void;
+  /** 预计算并设置表格高度 */
+  preCalculateHeight: (extraFormHeight: number) => void;
+  /** 设置激活状态（keep-alive 场景） */
+  setActive: (active: boolean) => void;
 }
 
 // ============================================================
-// 滚动条工具函数
+// 工具函数
 // ============================================================
 
 /**
- * 获取滚动条宽度
- */
-function getScrollbarWidth(): number {
-  return window.innerWidth - document.documentElement.clientWidth
-}
-
-/**
- * 锁定滚动条状态（计算期间临时锁定）
+ * 锁定滚动条状态（计算期间临时锁定，避免抖动）
  */
 function lockScrollbar(): () => void {
-  const scrollbarWidth = getScrollbarWidth()
-  const html = document.documentElement
-  const originalOverflow = html.style.overflowY
-  const originalPaddingRight = html.style.paddingRight
+  const html = document.documentElement;
+  const originalOverflow = html.style.overflowY;
+  const scrollbarWidth =
+    window.innerWidth - document.documentElement.clientWidth;
 
   if (scrollbarWidth > 0) {
-    html.style.overflowY = 'scroll'
+    html.style.overflowY = "scroll";
   }
 
   return () => {
-    html.style.overflowY = originalOverflow
-    html.style.paddingRight = originalPaddingRight
-  }
+    html.style.overflowY = originalOverflow;
+  };
 }
-
-// ============================================================
-// 实例管理
-// ============================================================
-
-/** 默认单例的 key */
-const DEFAULT_INSTANCE_KEY = Symbol('__default__')
-
-/** 实例状态存储 */
-const instanceMap = new Map<string | symbol, InstanceState>()
 
 /**
  * 获取初始高度
  */
 function getInitialHeight(getOtherHeight: () => number): number {
   try {
-    const { dependencies } = usePageTemplateConfig()
+    const { dependencies } = usePageTemplateConfig();
     if (dependencies.calculateHeight) {
-      return Math.max(dependencies.calculateHeight(0, getOtherHeight()), 200)
+      return Math.max(dependencies.calculateHeight(0, getOtherHeight()), 200);
     }
   } catch {
     // 配置未就绪时使用默认值
   }
-  return 500
-}
-
-/**
- * 创建新的实例状态
- */
-function createInstanceState(getOtherHeight: () => number, isIsolated: boolean): InstanceState {
-  return {
-    tableHeight: ref<number>(getInitialHeight(getOtherHeight)),
-    queryFormRef: ref<any>(null),
-    showSearch: ref<boolean>(true),
-    isHeightReady: ref<boolean>(false),
-    getOtherHeight,
-    refCount: 0,
-    heightCalculationTimer: null,
-    formResizeObserver: null,
-    stopWatchers: [],
-    skipNextCalculation: false,
-    skipCalculationTimer: null,
-    originalHtmlOverflow: '',
-    isScrollbarLocked: false,
-    lastFormHeight: -1,
-    isIsolated
-  }
-}
-
-/**
- * 获取或创建实例状态
- */
-function getOrCreateInstance(key: string | symbol, getOtherHeight: () => number): InstanceState {
-  let instance = instanceMap.get(key)
-  const isIsolated = key !== DEFAULT_INSTANCE_KEY
-
-  if (!instance) {
-    instance = createInstanceState(getOtherHeight, isIsolated)
-    instanceMap.set(key, instance)
-  } else if (getOtherHeight !== instance.getOtherHeight) {
-    // 更新 otherHeight 获取函数（仅当传入非默认值时）
-    const defaultFn = () => 0
-    if (getOtherHeight.toString() !== defaultFn.toString()) {
-      instance.getOtherHeight = getOtherHeight
-    }
-  }
-
-  return instance
-}
-
-// ============================================================
-// 核心函数工厂
-// ============================================================
-
-/**
- * 创建计算表格高度函数
- */
-function createCalculateTableHeight(state: InstanceState) {
-  return async (force: boolean = false) => {
-    const unlockScrollbar = lockScrollbar()
-    await nextTick()
-
-    const { dependencies } = usePageTemplateConfig()
-    const userCalculateHeight = dependencies.calculateHeight
-
-    const refValue = state.queryFormRef.value
-    const formHeight = refValue?.offsetHeight ?? refValue?.$el?.offsetHeight ?? 0
-
-    // 对于隔离实例，如果高度已计算过且表单高度没变，跳过计算（避免 v-show 切换时的闪烁）
-    if (!force && state.isIsolated && state.isHeightReady.value && state.lastFormHeight === formHeight) {
-      unlockScrollbar()
-      return
-    }
-
-    if (userCalculateHeight) {
-      const height = userCalculateHeight(formHeight, state.getOtherHeight())
-      state.tableHeight.value = Math.max(height, 200)
-      state.isHeightReady.value = true
-      state.lastFormHeight = formHeight
-    }
-
-    await nextTick()
-    unlockScrollbar()
-  }
-}
-
-/**
- * 创建防抖计算高度函数
- */
-function createDebouncedCalculateHeight(state: InstanceState, calculateTableHeight: (force?: boolean) => Promise<void>) {
-  return (delay: number = 100, force: boolean = false) => {
-    if (state.skipNextCalculation && !force) {
-      return
-    }
-
-    if (state.heightCalculationTimer !== null) {
-      clearTimeout(state.heightCalculationTimer)
-    }
-
-    state.heightCalculationTimer = window.setTimeout(() => {
-      calculateTableHeight(force)
-      state.heightCalculationTimer = null
-    }, delay)
-  }
-}
-
-/**
- * 创建预计算高度函数
- */
-function createPreCalculateHeight(state: InstanceState) {
-  return (extraFormHeight: number) => {
-    const { dependencies } = usePageTemplateConfig()
-    const userCalculateHeight = dependencies.calculateHeight
-
-    if (!userCalculateHeight) return
-
-    const refValue = state.queryFormRef.value
-    const currentFormHeight = refValue?.offsetHeight ?? refValue?.$el?.offsetHeight ?? 0
-    const newFormHeight = currentFormHeight + extraFormHeight
-
-    const height = userCalculateHeight(newFormHeight, state.getOtherHeight())
-    state.tableHeight.value = Math.max(height, 200)
-    state.lastFormHeight = newFormHeight
-
-    state.skipNextCalculation = true
-
-    if (state.skipCalculationTimer !== null) {
-      clearTimeout(state.skipCalculationTimer)
-    }
-
-    state.skipCalculationTimer = window.setTimeout(() => {
-      state.skipNextCalculation = false
-      state.skipCalculationTimer = null
-    }, 300)
-  }
-}
-
-/**
- * 锁定页面滚动条
- */
-function lockPageScrollbar(state: InstanceState) {
-  if (state.isScrollbarLocked) return
-
-  const html = document.documentElement
-  state.originalHtmlOverflow = html.style.overflowY
-  html.style.overflowY = 'scroll'
-  state.isScrollbarLocked = true
-}
-
-/**
- * 解锁页面滚动条
- */
-function unlockPageScrollbar(state: InstanceState) {
-  if (!state.isScrollbarLocked) return
-
-  const html = document.documentElement
-  html.style.overflowY = state.originalHtmlOverflow
-  state.isScrollbarLocked = false
-}
-
-/**
- * 初始化事件监听
- */
-function setupListeners(state: InstanceState, debouncedCalculateHeight: (delay?: number, force?: boolean) => void) {
-  // 只有非隔离实例才锁定滚动条
-  if (!state.isIsolated) {
-    lockPageScrollbar(state)
-  }
-
-  const handleResize = () => debouncedCalculateHeight(150, true)
-  window.addEventListener('resize', handleResize)
-
-  const stopShowSearchWatch = watch(state.showSearch, () => {
-    debouncedCalculateHeight(100, true)
-  })
-
-  const stopQueryFormWatch = watch(
-    () => state.queryFormRef.value,
-    (refValue) => {
-      if (state.formResizeObserver) {
-        state.formResizeObserver.disconnect()
-        state.formResizeObserver = null
-      }
-
-      const formElement = refValue?.$el ?? refValue
-
-      if (formElement instanceof Element) {
-        state.formResizeObserver = new ResizeObserver(() => {
-          // 对于隔离实例，ResizeObserver 触发时不强制计算
-          // 这样 v-show 切换时不会重新计算（因为高度没变）
-          debouncedCalculateHeight(100, false)
-        })
-        state.formResizeObserver.observe(formElement)
-      }
-    },
-    { immediate: true }
-  )
-
-  state.stopWatchers = [stopShowSearchWatch, stopQueryFormWatch, () => window.removeEventListener('resize', handleResize)]
-
-  // 初始计算（强制）
-  debouncedCalculateHeight(100, true)
-}
-
-/**
- * 清理事件监听
- */
-function cleanupListeners(state: InstanceState) {
-  if (!state.isIsolated) {
-    unlockPageScrollbar(state)
-  }
-
-  if (state.heightCalculationTimer !== null) {
-    clearTimeout(state.heightCalculationTimer)
-    state.heightCalculationTimer = null
-  }
-
-  if (state.skipCalculationTimer !== null) {
-    clearTimeout(state.skipCalculationTimer)
-    state.skipCalculationTimer = null
-  }
-
-  if (state.formResizeObserver) {
-    state.formResizeObserver.disconnect()
-    state.formResizeObserver = null
-  }
-
-  state.stopWatchers.forEach((stop) => stop())
-  state.stopWatchers = []
+  return 500;
 }
 
 // ============================================================
@@ -373,145 +94,243 @@ function cleanupListeners(state: InstanceState) {
 /**
  * 表格高度管理 Hook
  *
- * @description 支持单例模式和实例隔离模式
- *
- * 单例模式（默认）：
- * - 所有不传 instanceKey 的组件共享同一个高度状态
- * - 适用于一个页面一个表格的标准 CRUD 场景
- *
- * 实例隔离模式：
- * - 传入 instanceKey 创建独立的高度状态
- * - 同一个 key 的组件共享状态，不同 key 互不干扰
- * - 适用于同一页面多个表格、Tab 切换、v-show 切换等场景
- * - 自动优化：v-show 切换时不会重复计算高度（避免闪烁）
+ * @description 创建独立的表格高度状态，每次调用返回新的状态实例
  *
  * @example
  * ```ts
- * // 单例模式
- * const { tableHeight } = useTableHeight();
+ * // 在 PageTemplate 中创建状态
+ * const heightState = useTableHeight();
+ * provide('tableHeightState', heightState);
  *
- * // 实例隔离模式
- * const { tableHeight } = useTableHeight({ instanceKey: 'myTable' });
- *
- * // 带 otherHeight 的实例隔离
- * const { tableHeight } = useTableHeight({
- *   instanceKey: 'myTable',
- *   otherHeight: () => props.extraHeight
- * });
+ * // 在 Table 中使用状态
+ * const heightState = inject('tableHeightState');
  * ```
- *
- * @param options - 配置选项或 otherHeight 值（兼容旧 API）
  */
-export function useTableHeight(options?: number | (() => number) | UseTableHeightOptions): TableHeightState {
-  // 兼容旧 API：支持直接传入 otherHeight
-  let instanceKey: string | symbol = DEFAULT_INSTANCE_KEY
-  let otherHeight: number | (() => number) = 0
+export function useTableHeight(
+  options?: UseTableHeightOptions
+): TableHeightState {
+  const otherHeight = options?.otherHeight ?? 0;
+  const getOtherHeight =
+    typeof otherHeight === "function" ? otherHeight : () => otherHeight;
 
-  if (typeof options === 'number' || typeof options === 'function') {
-    // 旧 API：useTableHeight(otherHeight)
-    otherHeight = options
-  } else if (options) {
-    // 新 API：useTableHeight({ instanceKey, otherHeight })
-    instanceKey = options.instanceKey ?? DEFAULT_INSTANCE_KEY
-    otherHeight = options.otherHeight ?? 0
+  // 创建响应式状态
+  const tableHeight = ref<number>(getInitialHeight(getOtherHeight));
+  const queryFormRef = ref<HTMLElement | null>(null);
+  const showSearch = ref<boolean>(true);
+  const isHeightReady = ref<boolean>(false);
+
+  // 内部状态
+  let heightCalculationTimer: number | null = null;
+  let formResizeObserver: ResizeObserver | null = null;
+  let stopWatchers: (() => void)[] = [];
+  let skipNextCalculation = false;
+  let skipCalculationTimer: number | null = null;
+  let lastFormHeight = -1;
+  let isCalculating = false; // 防止并发计算
+
+  /**
+   * 检查元素是否可见（用于 keep-alive 场景）
+   */
+  function isElementVisible(el: HTMLElement | null): boolean {
+    if (!el) return false;
+    // 检查元素及其父元素是否可见
+    const rect = el.getBoundingClientRect();
+    // 如果元素没有尺寸，说明不可见
+    if (rect.width === 0 && rect.height === 0) return false;
+    // 检查 offsetParent，如果为 null 且不是 body/html，说明不可见
+    if (el.offsetParent === null && el !== document.body) return false;
+    return true;
   }
 
-  const getOtherHeight = typeof otherHeight === 'function' ? otherHeight : () => otherHeight
+  /**
+   * 计算表格高度
+   * @param _force - 是否强制计算（保留参数用于 API 兼容性）
+   */
+  async function calculateTableHeight(_force: boolean = false): Promise<void> {
+    // 防止并发计算
+    if (isCalculating) return;
 
-  // 获取或创建实例状态
-  const state = getOrCreateInstance(instanceKey, getOtherHeight)
+    const refValue = queryFormRef.value;
+    const formHeight = refValue?.offsetHeight ?? 0;
 
-  // 创建操作函数
-  const calculateTableHeight = createCalculateTableHeight(state)
-  const debouncedCalculateHeight = createDebouncedCalculateHeight(state, calculateTableHeight)
-  const preCalculateHeight = createPreCalculateHeight(state)
+    // 检查元素是否可见（keep-alive 场景）
+    if (refValue && !isElementVisible(refValue)) {
+      return;
+    }
 
-  const instance = getCurrentInstance()
+    // 如果表单高度没变，跳过计算（减少不必要的调用）
+    if (lastFormHeight === formHeight && isHeightReady.value) {
+      return;
+    }
 
+    isCalculating = true;
+
+    const unlockScrollbar = lockScrollbar();
+    await nextTick();
+
+    const { dependencies } = usePageTemplateConfig();
+    const userCalculateHeight = dependencies.calculateHeight;
+
+    if (userCalculateHeight) {
+      const height = userCalculateHeight(formHeight, getOtherHeight());
+      tableHeight.value = Math.max(height, 200);
+      isHeightReady.value = true;
+      lastFormHeight = formHeight;
+    }
+
+    await nextTick();
+    unlockScrollbar();
+    isCalculating = false;
+  }
+
+  /**
+   * 设置激活状态（keep-alive 场景）
+   */
+  function setActive(_active: boolean): void {
+    // 保留接口兼容性，但不再使用 isActive 标志
+  }
+
+  /**
+   * 防抖计算高度
+   */
+  function debouncedCalculateHeight(
+    delay: number = 100,
+    force: boolean = false
+  ): void {
+    if (skipNextCalculation && !force) {
+      return;
+    }
+
+    if (heightCalculationTimer !== null) {
+      clearTimeout(heightCalculationTimer);
+    }
+
+    heightCalculationTimer = window.setTimeout(() => {
+      calculateTableHeight(force);
+      heightCalculationTimer = null;
+    }, delay);
+  }
+
+  /**
+   * 预计算高度（用于展开/收起前同步设置）
+   */
+  function preCalculateHeight(extraFormHeight: number): void {
+    const { dependencies } = usePageTemplateConfig();
+    const userCalculateHeight = dependencies.calculateHeight;
+
+    if (!userCalculateHeight) return;
+
+    const currentFormHeight = queryFormRef.value?.offsetHeight ?? 0;
+    const newFormHeight = currentFormHeight + extraFormHeight;
+
+    const height = userCalculateHeight(newFormHeight, getOtherHeight());
+    tableHeight.value = Math.max(height, 200);
+    lastFormHeight = newFormHeight;
+
+    skipNextCalculation = true;
+
+    if (skipCalculationTimer !== null) {
+      clearTimeout(skipCalculationTimer);
+    }
+
+    skipCalculationTimer = window.setTimeout(() => {
+      skipNextCalculation = false;
+      skipCalculationTimer = null;
+    }, 300);
+  }
+
+  /**
+   * 初始化事件监听
+   */
+  function setupListeners(): void {
+    const handleResize = () => debouncedCalculateHeight(150, true);
+    window.addEventListener("resize", handleResize);
+
+    const stopShowSearchWatch = watch(showSearch, () => {
+      debouncedCalculateHeight(100, true);
+    });
+
+    // 监听 queryFormRef 变化，设置 ResizeObserver
+    const stopQueryFormWatch = watch(
+      () => queryFormRef.value,
+      (refValue, oldValue) => {
+        // 清理旧的 observer
+        if (formResizeObserver) {
+          formResizeObserver.disconnect();
+          formResizeObserver = null;
+        }
+
+        // 如果 ref 没变，不重复设置
+        if (refValue === oldValue) return;
+
+        if (refValue instanceof Element) {
+          formResizeObserver = new ResizeObserver(() => {
+            // ResizeObserver 触发时使用较长的防抖时间
+            debouncedCalculateHeight(200, false);
+          });
+          formResizeObserver.observe(refValue);
+        }
+      },
+      { immediate: true }
+    );
+
+    stopWatchers = [
+      stopShowSearchWatch,
+      stopQueryFormWatch,
+      () => window.removeEventListener("resize", handleResize),
+    ];
+
+    // 初始计算使用较长的延迟，等待 DOM 稳定
+    debouncedCalculateHeight(200, true);
+  }
+
+  /**
+   * 清理事件监听
+   */
+  function cleanupListeners(): void {
+    if (heightCalculationTimer !== null) {
+      clearTimeout(heightCalculationTimer);
+      heightCalculationTimer = null;
+    }
+
+    if (skipCalculationTimer !== null) {
+      clearTimeout(skipCalculationTimer);
+      skipCalculationTimer = null;
+    }
+
+    if (formResizeObserver) {
+      formResizeObserver.disconnect();
+      formResizeObserver = null;
+    }
+
+    stopWatchers.forEach((stop) => stop());
+    stopWatchers = [];
+  }
+
+  // 生命周期管理
+  const instance = getCurrentInstance();
   if (instance) {
     onMounted(() => {
-      state.refCount++
-      if (state.refCount === 1) {
-        setupListeners(state, debouncedCalculateHeight)
-      } else {
-        debouncedCalculateHeight(100, false)
-      }
-    })
+      setupListeners();
+    });
 
-    onActivated(() => {
-      // keep-alive 激活时，强制重新计算
-      debouncedCalculateHeight(100, true)
-    })
-
-    onDeactivated(() => {
-      // keep-alive 停用时可以暂停监听（可选优化）
-    })
+    // 注意：onActivated 的计算由 PageTemplate 组件统一处理
+    // 这里不再重复触发，避免多次计算
 
     onBeforeUnmount(() => {
-      state.refCount--
-      if (state.refCount === 0) {
-        cleanupListeners(state)
-        // 清理实例（非默认实例）
-        if (instanceKey !== DEFAULT_INSTANCE_KEY) {
-          instanceMap.delete(instanceKey)
-        }
-      }
-    })
+      cleanupListeners();
+    });
   }
 
   return {
-    tableHeight: state.tableHeight,
-    queryFormRef: state.queryFormRef,
-    showSearch: state.showSearch,
-    isHeightReady: state.isHeightReady,
+    tableHeight,
+    queryFormRef,
+    showSearch,
+    isHeightReady,
     calculateTableHeight: () => calculateTableHeight(true),
-    debouncedCalculateHeight: (delay?: number) => debouncedCalculateHeight(delay, false),
-    preCalculateHeight
-  }
-}
-
-/**
- * 重置表格高度状态（用于测试）
- * @param instanceKey - 要重置的实例 key，不传则重置默认单例
- */
-export function resetTableHeightState(instanceKey?: string | symbol): void {
-  const key = instanceKey ?? DEFAULT_INSTANCE_KEY
-  const state = instanceMap.get(key)
-
-  if (state) {
-    cleanupListeners(state)
-    state.tableHeight.value = 500
-    state.queryFormRef.value = null
-    state.showSearch.value = true
-    state.isHeightReady.value = false
-    state.refCount = 0
-    state.lastFormHeight = -1
-
-    if (key !== DEFAULT_INSTANCE_KEY) {
-      instanceMap.delete(key)
-    }
-  }
-}
-
-/**
- * 清理所有实例状态（用于测试）
- */
-export function resetAllTableHeightStates(): void {
-  instanceMap.forEach((state, key) => {
-    cleanupListeners(state)
-    if (key !== DEFAULT_INSTANCE_KEY) {
-      instanceMap.delete(key)
-    }
-  })
-
-  // 重置默认实例
-  const defaultState = instanceMap.get(DEFAULT_INSTANCE_KEY)
-  if (defaultState) {
-    defaultState.tableHeight.value = 500
-    defaultState.queryFormRef.value = null
-    defaultState.showSearch.value = true
-    defaultState.isHeightReady.value = false
-    defaultState.refCount = 0
-    defaultState.lastFormHeight = -1
-  }
+    debouncedCalculateHeight: (delay?: number) =>
+      debouncedCalculateHeight(delay, false),
+    preCalculateHeight,
+    setActive,
+  };
 }

@@ -37,7 +37,40 @@ import type {
   SearchConfigItem,
   UseStateHandlers,
   UseStateOptions,
+  pageDataType,
 } from "@/types";
+
+/**
+ * 标准化 UI 配置
+ * @description 将简写格式转换为完整格式
+ * @example
+ * // 简写格式
+ * { searchCard: true, tableCard: false }
+ * // 转换为
+ * { searchCard: { show: true }, tableCard: { show: false } }
+ */
+function normalizeUiConfig(ui?: pageDataType["ui"]): {
+  searchCard: { show: boolean };
+  tableCard: { show: boolean };
+} {
+  const defaultConfig = {
+    searchCard: { show: false },
+    tableCard: { show: false },
+  };
+
+  if (!ui) return defaultConfig;
+
+  return {
+    searchCard:
+      typeof ui.searchCard === "boolean"
+        ? { show: ui.searchCard }
+        : ui.searchCard ?? defaultConfig.searchCard,
+    tableCard:
+      typeof ui.tableCard === "boolean"
+        ? { show: ui.tableCard }
+        : ui.tableCard ?? defaultConfig.tableCard,
+  };
+}
 
 /**
  * 页面状态管理 Hook
@@ -126,6 +159,9 @@ export function useState<
   // 初始化处理器
   const handlers: UseStateHandlers = requestHandlers || {};
 
+  // 标准化 UI 配置
+  const normalizedUi = normalizeUiConfig(otherData.ui);
+
   // 创建页面状态
   const data = createPageState<TEntity, TSearchParams>({
     params,
@@ -134,6 +170,7 @@ export function useState<
     formConfig,
     columnsConfig,
     ...otherData,
+    ui: normalizedUi,
   });
 
   // 创建操作上下文

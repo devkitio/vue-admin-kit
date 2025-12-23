@@ -64,27 +64,104 @@ emitSetTableHeight();
 
 ## useTableHeight Hook
 
+`useTableHeight` 是内部使用的 Hook，用于管理表格高度状态。
+
+### 基础用法
+
 ```typescript
+import { useTableHeight } from "vue-admin-kit";
+
+// 创建独立的高度状态实例
+const heightState = useTableHeight();
+
+// 手动触发高度计算
+heightState.calculateTableHeight();
+
+// 防抖计算高度
+heightState.debouncedCalculateHeight(200);
+```
+
+### 返回值
+
+| 属性                       | 类型                                | 说明                      |
+| -------------------------- | ----------------------------------- | ------------------------- |
+| `tableHeight`              | `Ref<number>`                       | 表格高度                  |
+| `queryFormRef`             | `Ref<HTMLElement \| null>`          | 搜索表单 DOM 引用         |
+| `showSearch`               | `Ref<boolean>`                      | 是否显示搜索              |
+| `isHeightReady`            | `Ref<boolean>`                      | 高度是否已计算完成        |
+| `calculateTableHeight`     | `() => Promise<void>`               | 手动触发高度计算          |
+| `debouncedCalculateHeight` | `(delay?: number) => void`          | 防抖计算高度              |
+| `preCalculateHeight`       | `(extraFormHeight: number) => void` | 预计算高度（展开/收起前） |
+| `setActive`                | `(active: boolean) => void`         | 设置激活状态              |
+
+### 配置选项
+
+```typescript
+interface UseTableHeightOptions {
+  /** 其他高度偏移量 */
+  otherHeight?: number | (() => number);
+}
+```
+
+## 状态隔离机制
+
+从 v1.0.3 开始，每个 `PageTemplate` 实例自动创建独立的高度状态：
+
+- **自动隔离**：无需手动配置 `instanceKey`，状态隔离是自动的
+- **provide/inject**：PageTemplate 通过 provide 提供状态，Table 通过 inject 获取
+- **keep-alive 支持**：切换页面时自动重新计算高度
+
+### 工作原理
+
+```typescript
+// PageTemplate 内部实现
+const heightState = useTableHeight();
+provide("tableHeightState", heightState);
+
+// Table 内部实现
+const heightState = inject<TableHeightState>("tableHeightState");
+```
+
+## keep-alive 场景
+
+使用 keep-alive 缓存多个页面时，组件会自动处理：
+
+1. `onActivated` 时重新计算高度
+2. `onDeactivated` 时标记为非激活状态
+3. 切换回来时自动恢复正确的高度
+
+无需任何额外配置，开箱即用。
+
+## 迁移指南（v1.0.2 → v1.0.3）
+
+### 移除 instanceKey
+
+```typescript
+// v1.0.2（旧写法）
+<PageTemplate instanceKey="table1">
+  <template #table>
+    <Table instanceKey="table1" />
+  </template>
+</PageTemplate>
+
+// v1.0.3（新写法）- 直接使用，无需 instanceKey
+<PageTemplate>
+  <template #table>
+    <Table />
+  </template>
+</PageTemplate>
+```
+
+### 移除测试辅助函数
+
+```typescript
+// v1.0.2（旧写法）
 import {
-  useTableHeight,
   resetTableHeightState,
   resetAllTableHeightStates,
 } from "vue-admin-kit";
-
-// 基础用法
-const { calculateTableHeight } = useTableHeight();
-
-// 多表格场景，使用 instanceKey 隔离
-const { calculateTableHeight } = useTableHeight({
-  instanceKey: Symbol("table1"),
-});
-
-// 手动触发高度计算
-calculateTableHeight();
-
-// 重置单个实例状态
 resetTableHeightState(instanceKey);
-
-// 重置所有实例状态
 resetAllTableHeightStates();
+
+// v1.0.3 - 这些函数已移除，不再需要手动重置状态
 ```

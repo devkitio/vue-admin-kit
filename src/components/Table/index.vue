@@ -60,7 +60,7 @@ import { ElPagination } from "element-plus";
 import { VxeGrid } from "vxe-table";
 
 import RightTableToolbar from "./components/RightTableToolbar.vue";
-import type { pageDataType } from "@/types";
+import type { pageDataType, TableHeightState } from "@/types";
 import tableOperation from "./components/tableOperation";
 import { useTableConfig } from "./hooks/useTableConfig";
 import { useDictColumns } from "./hooks/useDictColumns";
@@ -71,29 +71,19 @@ import {
   useGridAttrs,
 } from "./hooks/useGridEventListeners";
 import { usePackageAppConfig } from "@/shared/hooks/usePackageAppConfig";
-import { useTableHeight } from "@/shared/hooks/useTableHeight";
 import { usePermissionCheck } from "./hooks/usePermissionCheck";
 
 const appConfig = usePackageAppConfig();
 const pageData: pageDataType = inject("pageData")!;
 const searchDataSuccessCallback = inject("searchDataSuccessCallback");
 
-// 从 PageTemplate 注入的 instanceKey（用于实例隔离）
-const injectedInstanceKey = inject<string | symbol | undefined>(
-  "tableHeightInstanceKey",
-  undefined
-);
+// 从 PageTemplate 注入表格高度状态
+const tableHeightState = inject<TableHeightState>("tableHeightState")!;
+const { tableHeight, calculateTableHeight } = tableHeightState;
 
 const props = withDefaults(
   defineProps<{
     otherHeight?: number;
-    /**
-     * 实例隔离标识符（可选）
-     * - 优先使用 props 传入的值
-     * - 其次使用从 PageTemplate 注入的值
-     * - 都没有则使用默认单例模式
-     */
-    instanceKey?: string | symbol;
   }>(),
   {
     otherHeight: 0,
@@ -107,13 +97,6 @@ const emit = defineEmits<{
 }>();
 
 const formItemSize = inject<"small" | "default" | "large" | "">("formItemSize");
-
-// 表格高度状态（支持实例隔离）
-// 优先使用 props.instanceKey，其次使用注入的 instanceKey
-const { tableHeight, calculateTableHeight } = useTableHeight({
-  instanceKey: props.instanceKey ?? injectedInstanceKey,
-  otherHeight: () => props.otherHeight,
-});
 
 async function setTableHeight() {
   await calculateTableHeight();

@@ -31,6 +31,7 @@ export type {
 // ============================================================
 
 export type {
+  BasePageConfig,
   ComponentBase,
   InputComponent,
   NumberComponent,
@@ -137,6 +138,11 @@ export type {
   ConfirmType,
   ConfirmOptions,
 } from "./hooks";
+
+export type {
+  UseTableHeightOptions,
+  TableHeightState,
+} from "../shared/hooks/useTableHeight";
 
 // ============================================================
 // 指令相关类型

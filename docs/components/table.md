@@ -16,10 +16,13 @@
 
 ## Props
 
-| 属性          | 类型               | 默认值 | 说明                                             |
-| ------------- | ------------------ | ------ | ------------------------------------------------ |
-| `otherHeight` | `number`           | `0`    | 额外高度偏移，用于页面有其他固定高度元素时       |
-| `instanceKey` | `string \| symbol` | -      | 实例隔离标识符，优先使用 props，其次使用注入的值 |
+| 属性          | 类型     | 默认值 | 说明                                       |
+| ------------- | -------- | ------ | ------------------------------------------ |
+| `otherHeight` | `number` | `0`    | 额外高度偏移，用于页面有其他固定高度元素时 |
+
+::: tip 关于多表格场景
+从 v1.0.3 开始，每个 PageTemplate 实例自动创建独立的高度状态，Table 组件通过 inject 获取状态，无需配置 `instanceKey`。
+:::
 
 ## Events
 
@@ -329,17 +332,30 @@ setupPageTemplate({
 
 ### 多表格场景
 
-使用 `instanceKey` 隔离各表格的高度状态：
+从 v1.0.3 开始，每个 PageTemplate 实例自动创建独立的高度状态，无需额外配置：
 
 ```vue
 <template>
-  <PageTemplate :instance-key="Symbol('table1')">
-    <template #table>
-      <Table />
-    </template>
-  </PageTemplate>
+  <!-- 多个 PageTemplate 自动隔离高度状态 -->
+  <div v-show="active === '1'">
+    <PageTemplate>
+      <template #table>
+        <Table />
+      </template>
+    </PageTemplate>
+  </div>
+
+  <div v-show="active === '2'">
+    <PageTemplate>
+      <template #table>
+        <Table />
+      </template>
+    </PageTemplate>
+  </div>
 </template>
 ```
+
+详见 [多表格场景](/guide/multi-table) 文档。
 
 ## 分页配置
 

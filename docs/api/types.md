@@ -343,14 +343,34 @@ type ConfirmType = "success" | "warning" | "info" | "error";
 
 ```typescript
 interface UseTableHeightOptions {
-  instanceKey?: string | symbol;
-}
-
-interface TableHeightState {
-  height: number;
-  initialized: boolean;
+  /** 其他高度偏移量（用于补偿额外的 UI 元素高度） */
+  otherHeight?: number | (() => number);
 }
 ```
+
+### TableHeightState
+
+表格高度状态类型。
+
+````typescript
+interface TableHeightState {
+  /** 表格高度 */
+  tableHeight: Ref<number>;
+  /** 搜索表单引用 */
+  queryFormRef: Ref<HTMLElement | null>;
+  /** 是否显示搜索 */
+  showSearch: Ref<boolean>;
+  /** 高度是否已计算完成 */
+  isHeightReady: Ref<boolean>;
+  /** 手动触发高度计算 */
+  calculateTableHeight: () => Promise<void>;
+  /** 防抖计算高度 */
+  debouncedCalculateHeight: (delay?: number) => void;
+  /** 预计算并设置表格高度 */
+  preCalculateHeight: (extraFormHeight: number) => void;
+  /** 设置激活状态（keep-alive 场景） */
+  setActive: (active: boolean) => void;
+}
 
 ### CheckResOptions
 
@@ -362,7 +382,7 @@ interface CheckResOptions {
   onError?: (context: { message: string; response: any }) => void; // 错误回调
   validator?: (data: any) => boolean | void; // 数据校验函数
 }
-```
+````
 
 ### UseStateOptions
 
@@ -380,6 +400,11 @@ interface UseStateOptions<TEntity = any, TSearchParams = any> {
   logger?: UseStateLogger; // 日志器
   transformParams?: (params: TSearchParams) => any; // 参数转换钩子
   transformResponse?: (response: any) => { rows: TEntity[]; total: number }; // 响应转换钩子
+  ui?: {
+    // UI 配置，支持简写和完整格式
+    searchCard?: boolean | { show: boolean }; // 搜索区域是否使用 Card 包裹
+    tableCard?: boolean | { show: boolean }; // 表格区域是否使用 Card 包裹
+  };
 }
 ```
 

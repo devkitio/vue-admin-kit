@@ -138,32 +138,71 @@ const allLoaded = areDictsLoaded(["sys_status", "sys_yes_no"]);
 
 ## useTableHeight
 
-表格高度管理 Hook。
+表格高度管理 Hook。从 v1.0.3 开始，每个 PageTemplate 实例自动创建独立的高度状态，无需手动配置。
 
 ```typescript
-import {
-  useTableHeight,
-  resetTableHeightState,
-  resetAllTableHeightStates,
-} from "vue-admin-kit";
+import { useTableHeight } from "vue-admin-kit";
+import type { TableHeightState, UseTableHeightOptions } from "vue-admin-kit";
 
-// 基础用法
-const { calculateTableHeight } = useTableHeight();
+// 创建独立的高度状态实例
+const heightState = useTableHeight();
 
-// 多表格场景，使用 instanceKey 隔离
-const { calculateTableHeight } = useTableHeight({
-  instanceKey: Symbol("table1"),
+// 带配置选项
+const heightState = useTableHeight({
+  otherHeight: 40, // 额外高度偏移
 });
 
-// 手动触发高度计算
-calculateTableHeight();
-
-// 重置单个实例状态
-resetTableHeightState(instanceKey);
-
-// 重置所有实例状态
-resetAllTableHeightStates();
+// 动态高度偏移
+const heightState = useTableHeight({
+  otherHeight: () => tabBarHeight.value, // 支持函数形式
+});
 ```
+
+### 返回值
+
+```typescript
+interface TableHeightState {
+  tableHeight: Ref<number>; // 表格高度
+  queryFormRef: Ref<HTMLElement | null>; // 搜索表单 DOM 引用
+  showSearch: Ref<boolean>; // 是否显示搜索
+  isHeightReady: Ref<boolean>; // 高度是否已计算完成
+  calculateTableHeight: () => Promise<void>; // 手动触发高度计算
+  debouncedCalculateHeight: (delay?: number) => void; // 防抖计算高度
+  preCalculateHeight: (extraFormHeight: number) => void; // 预计算高度
+  setActive: (active: boolean) => void; // 设置激活状态
+}
+```
+
+### 使用场景
+
+```typescript
+// 手动触发高度计算
+await heightState.calculateTableHeight();
+
+// 防抖计算（适用于频繁触发的场景）
+heightState.debouncedCalculateHeight(200);
+
+// 预计算高度（展开/收起搜索前调用，避免闪烁）
+heightState.preCalculateHeight(-64); // 收起时减少高度
+heightState.preCalculateHeight(64); // 展开时增加高度
+```
+
+### 工作原理
+
+PageTemplate 内部会自动调用 `useTableHeight()` 创建状态，并通过 `provide('tableHeightState', heightState)` 传递给 Table 组件。Table 组件通过 `inject` 获取状态，实现高度同步。
+
+```typescript
+// PageTemplate 内部实现
+const heightState = useTableHeight();
+provide("tableHeightState", heightState);
+
+// Table 内部实现
+const heightState = inject<TableHeightState>("tableHeightState");
+```
+
+::: tip 提示
+从 v1.0.3 开始，不再需要手动配置 `instanceKey`，状态隔离是自动的。`resetTableHeightState` 和 `resetAllTableHeightStates` 函数已移除。
+:::
 
 ## useTableHeightEmitter
 

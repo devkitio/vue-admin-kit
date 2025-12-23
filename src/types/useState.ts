@@ -10,6 +10,7 @@ import type {
   FormConfigItem,
   ColumnConfigItem,
   PermissionConfig,
+  BasePageConfig,
 } from "./component";
 
 // 重导出
@@ -138,7 +139,7 @@ export type ParamsProvider = () => Record<string, any> | undefined;
 
 /**
  * useState 配置选项
- * @description useState Hook 的初始化参数
+ * @description useState Hook 的初始化参数，继承自 BasePageConfig
  * @template TEntity - 实体类型
  * @template TSearchParams - 搜索参数类型
  * @template TSearch - 搜索配置类型
@@ -165,18 +166,26 @@ export interface UseStateOptions<
   TSearch extends SearchConfigItem[] = SearchConfigItem[],
   TForm extends FormConfigItem[] = FormConfigItem[],
   TColumns extends ColumnConfigItem[] = ColumnConfigItem[]
-> {
-  params?: Partial<TSearchParams>; // 初始查询参数
-  tableOptions?: Record<string, any>; // 表格配置
-  searchConfig?: MaybeConfig<TSearch>; // 搜索配置
-  formConfig?: MaybeConfig<TForm>; // 表单配置
-  columnsConfig?: TColumns; // 列配置
-  provideName?: string; // provide 名称
-  requestHandlers?: UseStateHandlers; // 请求处理器
-  logger?: UseStateLogger; // 日志器
-  transformParams?: (params: TSearchParams) => any; // 参数转换钩子，在发送请求前对参数进行转换（例如分页字段映射）
-  transformResponse?: (response: any) => { rows: TEntity[]; total: number }; // 响应转换钩子，自定义响应数据提取逻辑
-  [x: string]: any; // 其他扩展属性
+> extends Omit<
+    BasePageConfig<TEntity, TSearchParams>,
+    "searchConfig" | "formConfig" | "columnsConfig" | "params"
+  > {
+  /** 初始查询参数 */
+  params?: Partial<TSearchParams>;
+  /** 搜索配置（支持包装格式） */
+  searchConfig?: MaybeConfig<TSearch>;
+  /** 表单配置（支持包装格式） */
+  formConfig?: MaybeConfig<TForm>;
+  /** 列配置 */
+  columnsConfig?: TColumns;
+  /** provide 名称 */
+  provideName?: string;
+  /** 请求处理器 */
+  requestHandlers?: UseStateHandlers;
+  /** 日志器 */
+  logger?: UseStateLogger;
+  /** 其他扩展属性 */
+  [x: string]: any;
 }
 
 // ============================================================

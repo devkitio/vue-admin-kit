@@ -49,39 +49,17 @@ useState({
 
 ## Props
 
-| 属性              | 类型                        | 默认值       | 说明                                     |
-| ----------------- | --------------------------- | ------------ | ---------------------------------------- |
-| `autoIntegration` | `boolean`                   | `true`       | 是否自动集成 CRUD 操作                   |
-| `autoGetList`     | `boolean`                   | `true`       | 是否在组件挂载时自动获取列表数据         |
-| `provideName`     | `string`                    | `'pageData'` | provide 注入名称，用于多实例场景         |
-| `size`            | `'small'/'default'/'large'` | -            | 表单项尺寸，不传则从全局配置获取         |
-| `pageData`        | `pageDataType`              | -            | 页面数据，不传则通过 inject 获取         |
-| `instanceKey`     | `string \| symbol`          | -            | 实例隔离标识符，用于多表格场景的高度隔离 |
+| 属性              | 类型                        | 默认值       | 说明                             |
+| ----------------- | --------------------------- | ------------ | -------------------------------- |
+| `autoIntegration` | `boolean`                   | `true`       | 是否自动集成 CRUD 操作           |
+| `autoGetList`     | `boolean`                   | `true`       | 是否在组件挂载时自动获取列表数据 |
+| `provideName`     | `string`                    | `'pageData'` | provide 注入名称，用于多实例场景 |
+| `size`            | `'small'/'default'/'large'` | -            | 表单项尺寸，不传则从全局配置获取 |
+| `pageData`        | `pageDataType`              | -            | 页面数据，不传则通过 inject 获取 |
 
-### instanceKey 说明
-
-当同一页面存在多个 `PageTemplate` 组件时（如 Tab 切换场景），默认的表格高度计算会互相干扰。通过传入 `instanceKey` 可以为每个实例创建独立的高度状态。
-
-```vue
-<template>
-  <el-tabs v-model="active">
-    <el-tab-pane label="表格1" name="1" />
-    <el-tab-pane label="表格2" name="2" />
-  </el-tabs>
-
-  <div v-show="active === '1'">
-    <PageTemplate :instance-key="Symbol('table1')">
-      <template #table><Table /></template>
-    </PageTemplate>
-  </div>
-
-  <div v-show="active === '2'">
-    <PageTemplate :instance-key="Symbol('table2')">
-      <template #table><Table /></template>
-    </PageTemplate>
-  </div>
-</template>
-```
+::: tip 关于多表格场景
+从 v1.0.3 开始，每个 PageTemplate 实例自动创建独立的高度状态，无需配置 `instanceKey`。详见 [多表格场景](/guide/multi-table) 文档。
+:::
 
 ## Events
 
@@ -342,6 +320,12 @@ const { data, getData, delData, resetSearchParams } = useState({
     },
   },
 
+  // UI 配置（控制搜索区域和表格区域是否使用 Card 包裹）
+  ui: {
+    searchCard: true,  // 搜索区域使用 Card 包裹
+    tableCard: false,  // 表格区域不使用 Card 包裹
+  },
+
   // 自定义日志器
   logger: console,
 });
@@ -368,6 +352,137 @@ delData([id1, id2], api.delete);
 // 重置搜索参数
 resetSearchParams();
 ```
+
+### UI 配置
+
+`ui` 配置用于控制页面布局样式，决定搜索区域和表格区域是否使用 `el-card` 组件包裹。
+
+#### 配置格式
+
+支持两种等效的配置格式：
+
+::: code-group
+
+```typescript [简写格式（推荐）]
+useState({
+  ui: {
+    searchCard: true, // 搜索区域使用 Card 包裹
+    tableCard: false, // 表格区域不使用 Card 包裹
+  },
+});
+```
+
+```typescript [完整格式]
+useState({
+  ui: {
+    searchCard: { show: true },
+    tableCard: { show: false },
+  },
+});
+```
+
+:::
+
+#### 配置参数
+
+| 属性         | 类型                           | 默认值  | 说明                            |
+| ------------ | ------------------------------ | ------- | ------------------------------- |
+| `searchCard` | `boolean \| { show: boolean }` | `false` | 搜索区域是否使用 `el-card` 包裹 |
+| `tableCard`  | `boolean \| { show: boolean }` | `false` | 表格区域是否使用 `el-card` 包裹 |
+
+#### 使用场景
+
+**场景一：默认布局（无 Card 包裹）**
+
+适用于页面本身已有容器样式，或需要自定义布局的场景。
+
+```typescript
+useState({
+  // 不配置 ui，或配置为 false
+  ui: {
+    searchCard: false,
+    tableCard: false,
+  },
+});
+```
+
+**场景二：搜索区域使用 Card**
+
+适用于需要突出搜索区域，与表格区域视觉分离的场景。
+
+```typescript
+useState({
+  ui: {
+    searchCard: true,
+    tableCard: false,
+  },
+});
+```
+
+**场景三：全部使用 Card 包裹**
+
+适用于需要统一卡片风格的后台管理页面。
+
+```typescript
+useState({
+  ui: {
+    searchCard: true,
+    tableCard: true,
+  },
+});
+```
+
+#### 完整示例
+
+```vue
+<script setup lang="ts">
+import { ref } from "vue";
+import { useState, PageTemplate, Table } from "vue-admin-kit";
+import type { PageTemplateExposed } from "vue-admin-kit";
+
+const pageTemplateRef = ref<PageTemplateExposed>();
+
+useState({
+  api: {
+    list: (params) => getList(params),
+  },
+  searchConfig: [
+    { type: "input", prop: "name", label: "名称" },
+    { type: "select", prop: "status", label: "状态", dictType: "sys_status" },
+  ],
+  columnsConfig: [
+    { type: "seq", title: "序号", width: 60 },
+    { field: "name", title: "名称", minWidth: 120 },
+    {
+      field: "status",
+      title: "状态",
+      dictType: "sys_status",
+      displayType: "tag",
+    },
+  ],
+  // UI 配置：搜索区域使用 Card 包裹
+  ui: {
+    searchCard: true,
+    tableCard: false,
+  },
+});
+</script>
+
+<template>
+  <PageTemplate ref="pageTemplateRef">
+    <template #table>
+      <Table />
+    </template>
+  </PageTemplate>
+</template>
+```
+
+::: tip 提示
+
+- 两种格式完全兼容，简写格式更简洁，完整格式便于后续扩展更多配置项
+- Card 包裹会自动添加 `shadow="hover"` 效果
+- 如果不配置 `ui`，默认不使用 Card 包裹
+  :::
 
 ## pageDataType 类型
 

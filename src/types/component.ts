@@ -10,6 +10,42 @@ import type { Ref } from "vue";
 import type { ComponentType } from "../components/PageTemplate/utils/componentMap";
 import type { DictDataOption } from "./base";
 
+// ============================================================
+// 页面配置基础类型
+// ============================================================
+
+/**
+ * 页面配置基础类型
+ * @description UseStateOptions 和 pageDataType 的共享基础配置
+ * @template TEntity - 实体类型
+ * @template TSearchParams - 搜索参数类型
+ */
+export interface BasePageConfig<TEntity = any, TSearchParams = any> {
+  /** 搜索/分页参数 */
+  params?: {
+    pageNum: number;
+    pageSize: number;
+    [key: string]: any;
+  } & Partial<TSearchParams>;
+  /** 表格配置 */
+  tableOptions?: {
+    data?: TEntity[];
+    loading?: boolean;
+    seqConfig?: any;
+    [key: string]: any;
+  };
+  /** 搜索表单配置 */
+  searchConfig?: any;
+  /** 新增/编辑表单配置 */
+  formConfig?: any;
+  /** 表格列配置 */
+  columnsConfig?: any;
+  /** 参数转换钩子，在发送请求前转换搜索参数 */
+  transformParams?: (params: TSearchParams) => any;
+  /** 响应转换钩子，转换接口返回的数据格式 */
+  transformResponse?: (response: any) => { rows: TEntity[]; total: number };
+}
+
 /**
  * 页面级共享数据类型
  * @description PageTemplate 组件通过 provide/inject 共享的页面状态数据
@@ -28,36 +64,36 @@ import type { DictDataOption } from "./base";
  * pageData.params?.customerName
  * ```
  */
-export interface pageDataType<TEntity = any, TSearchParams = any> {
-  tableOptions?: {
-    data?: TEntity[]; // 表格数据列表
-    loading?: boolean; // 表格加载状态
-    seqConfig?: any; // 序号列配置
-    [key: string]: any;
-  }; // 表格配置，包含数据、加载状态等
-  params?: {
-    pageNum: number; // 当前页码，从 1 开始
-    pageSize: number; // 每页条数
-    [key: string]: any;
-  } & Partial<TSearchParams>; // 搜索/分页参数
-  total?: number; // 数据总条数
-  showSearch?: boolean; // 是否显示搜索栏
+export interface pageDataType<TEntity = any, TSearchParams = any>
+  extends BasePageConfig<TEntity, TSearchParams> {
+  /** 数据总条数 */
+  total?: number;
+  /** 是否显示搜索栏 */
+  showSearch?: boolean;
+  /** 分页组件配置 */
   paginationConfig?: {
-    pageSizes: number[]; // 每页条数选项，如 [10, 20, 50, 100]
-    size: "large" | "default" | "small"; // 分页组件尺寸
-  }; // 分页组件配置
-  checkTableData?: TEntity[]; // 已选中的表格数据（多选时）
-  loading?: boolean; // 表格加载状态
+    pageSizes: number[];
+    size: "large" | "default" | "small";
+  };
+  /** 已选中的表格数据（多选时） */
+  checkTableData?: TEntity[];
+  /** 表格加载状态 */
+  loading?: boolean;
+  /** API 接口配置 */
   api?: {
-    list: (params: any) => Promise<any>; // 列表查询接口
+    list: (params: any) => Promise<any>;
     [key: string]: any;
-  }; // API 接口配置
-  searchConfig?: any; // 搜索表单配置
-  formConfig?: any; // 新增/编辑表单配置
-  columnsConfig?: any; // 表格列配置
-  getData?: (api: any, callback?: any) => void; // 获取数据函数
-  transformParams?: (params: TSearchParams) => any; // 参数转换钩子，在发送请求前转换搜索参数
-  transformResponse?: (response: any) => { rows: TEntity[]; total: number }; // 响应转换钩子，转换接口返回的数据格式
+  };
+  /** 获取数据函数 */
+  getData?: (api: any, callback?: any) => void;
+  /** UI 设置，支持简写和完整格式 */
+  ui?: {
+    searchCard?: boolean | { show: boolean };
+    tableCard?: boolean | { show: boolean };
+    /** 表单项尺寸，优先级：pageData.ui > props.size > 全局配置 */
+    formItemSize?: "small" | "default" | "large";
+  };
+  /** 扩展属性 */
   [key: string]: any;
 }
 

@@ -16,6 +16,49 @@
 
 ---
 
+## [1.0.3] - 2025-12-23
+
+### ✨ 新增
+
+- **UI 配置简写**: `useState` 的 `ui` 配置现在支持简写格式
+  - 简写格式: `{ searchCard: true, tableCard: false }`
+  - 完整格式: `{ searchCard: { show: true }, tableCard: { show: false } }`
+  - 两种格式完全兼容，可根据喜好选择
+
+### 🐛 修复
+
+- **表格高度计算**: 修复 `useTableHeight` 中 `queryFormRef` 无法正确获取搜索表单 DOM 元素的问题
+
+  - 问题表现：`calculateHeight` 函数接收到的 `formHeight` 始终为 0
+  - 原因：Vue 3 模板 ref 绑定与 hook 返回的共享 ref 存在兼容性问题
+  - 解决方案：在 PageTemplate 中使用本地 ref 进行模板绑定，通过 watch 同步到共享状态
+
+- **keep-alive 多页面切换**: 修复使用 keep-alive 缓存多个页面时，切换页面导致表格高度计算错误的问题
+  - 问题表现：切换到其他页面再切回来，`formHeight` 变为 0
+  - 原因：多个 PageTemplate 实例共享同一个高度状态，切换时状态被覆盖
+  - 解决方案：重构 `useTableHeight`，每个 PageTemplate 实例创建独立的高度状态，通过 provide/inject 传递给 Table 组件
+
+### ⚠️ 破坏性变更
+
+- **移除 `instanceKey` prop**：PageTemplate 和 Table 组件不再需要 `instanceKey` 属性，状态隔离现在是自动的
+- **移除测试辅助函数**：`resetTableHeightState` 和 `resetAllTableHeightStates` 不再导出
+
+### 🔧 优化
+
+- **类型重构**: 提取 `BasePageConfig` 基础接口，消除 `UseStateOptions` 和 `pageDataType` 之间的重复定义
+- **PageTemplate 组件**: 使用动态组件简化搜索区域模板代码，优化 ref 绑定机制
+- **useTableHeight 优化**:
+  - 添加 `isCalculating` 标志防止并发计算
+  - 添加 `isElementVisible` 检查，keep-alive 场景下跳过不可见元素的计算
+  - 添加 `lastFormHeight` 缓存，表单高度未变化时跳过重复计算
+  - 增加防抖时间（200ms），减少初始加载时的多次触发
+
+### 📦 类型导出
+
+- 新增 `BasePageConfig` 类型导出
+
+---
+
 ## [1.0.2] - 2025-12-19
 
 ### ✨ 新增

@@ -1,24 +1,25 @@
 <!--
  * @Date: 2025-10-11 17:39:09
- * @LastEditTime: 2025-12-22 10:45:43
+ * @LastEditTime: 2025-12-23 16:24:14
  * @FilePath: /PageTemplate/src/components/PageTemplate/index.vue
  * @Description: 页面模板组件
 -->
 <template>
   <div class="admin-kit-page-template">
+    <!-- 搜索区域 -->
     <div
-      v-if="slots.header || actualSearchConfig?.length"
+      v-if="hasSearchArea"
       v-show="pageData.showSearch"
       ref="queryFormRef"
       class="pb-10px"
     >
-      <el-card shadow="hover">
+      <component
+        :is="showSearchCard ? ElCard : 'div'"
+        v-bind="showSearchCard ? { shadow: 'hover' } : {}"
+      >
         <slot name="header" />
-
-        <!-- 搜索区域 -->
         <SearchForm
           v-if="actualSearchConfig?.length"
-          ref="searchFormRef"
           :search-config="actualSearchConfig"
           :search-options="searchOptions"
           :form-item-size="formItemSize"
@@ -30,12 +31,14 @@
             <slot name="search" />
           </template>
         </SearchForm>
-      </el-card>
+      </component>
     </div>
 
-    <el-card v-if="slots.table" shadow="hover">
+    <!-- 表格区域 -->
+    <el-card v-if="showTableCard" shadow="hover">
       <slot name="table" />
     </el-card>
+    <slot v-else name="table" />
 
     <!-- 详情弹窗 -->
     <DetailDialog
@@ -53,7 +56,6 @@
 
     <!-- 表单弹窗 -->
     <FormDialog
-      ref="formDialogRef"
       v-model="formVisible"
       v-model:form-data="formData"
       v-model:submit-loading="submitLoading"
@@ -81,17 +83,19 @@
 
 <script lang="ts" setup>
 import {
-  ref,
   computed,
   inject,
   toRef,
   provide,
   onMounted,
+  onActivated,
+  onDeactivated,
   useSlots,
+  ref,
+  watch,
+  nextTick,
 } from "vue";
 import { ElCard } from "element-plus";
-
-const slots = useSlots();
 
 import type {
   pageDataType,
@@ -123,14 +127,6 @@ const props = withDefaults(
     size?: FormItemSizeType;
     /** 页面数据，不传则尝试注入 */
     pageData?: pageDataType;
-    /**
-     * 实例隔离标识符
-     * - 不传：使用默认单例模式（适用于一个页面一个表格）
-     * - 传入 string 或 Symbol：创建独立的高度状态实例（适用于同一页面多个表格、Tab/v-show 切换等场景）
-     *
-     * 注意：同一个 instanceKey 的 PageTemplate 和 Table 会共享高度状态
-     */
-    instanceKey?: string | symbol;
   }>(),
   {
     autoIntegration: true,
@@ -139,14 +135,16 @@ const props = withDefaults(
   }
 );
 
-// 表单项尺寸：优先使用 props 传入，否则从 store 获取
+const slots = useSlots();
+
+// 表单项尺寸：优先使用 pageData.ui.formItemSize > props.size > 全局配置
 const { formItemSize: storeSize } = useSize();
 const formItemSize = computed<FormItemSizeType>(() => {
-  return props.size || storeSize.value;
+  return pageData.ui?.formItemSize || props.size || storeSize.value;
 });
 provide("formItemSize", formItemSize);
 
-// 获取注入数据的名称  可共存多个实例
+// 获取注入数据的名称，可共存多个实例
 const provideName = props.provideName;
 const injectedPageData = inject<pageDataType>(provideName);
 const pageData = props.pageData || injectedPageData!;
@@ -157,9 +155,6 @@ if (!pageData) {
   );
 }
 provide("pageData", pageData);
-
-// 提供 instanceKey 给子组件（Table）使用
-provide("tableHeightInstanceKey", props.instanceKey);
 
 /**
  * 事件定义
@@ -193,23 +188,57 @@ const { emitSetTableHeight } = useTableHeightEmitter(
   emit as (event: string, ...args: any[]) => void
 );
 
-// 提交成功事件
-function submitDataSuccess() {
-  emit("submitDataSuccess");
+// 表格高度状态（创建后 provide 给 Table 使用）
+const tableHeightState = useTableHeight();
+const { queryFormRef: sharedQueryFormRef, calculateTableHeight } =
+  tableHeightState;
+provide("tableHeightState", tableHeightState);
+
+// 本地 ref 用于模板绑定，然后同步到共享状态
+const queryFormRef = ref<HTMLElement | null>(null);
+
+// 同步本地 ref 到共享状态
+function syncQueryFormRef() {
+  sharedQueryFormRef.value = queryFormRef.value;
 }
 
-// 设置表格高度
-function setTableHeight() {
-  emitSetTableHeight();
-}
+// 监听本地 ref 变化，同步到共享状态
+watch(queryFormRef, syncQueryFormRef, { immediate: true });
 
-const searchFormRef = ref();
-const formDialogRef = ref();
-
-// 使用共享的表格高度状态（支持实例隔离）
-const { queryFormRef } = useTableHeight({
-  instanceKey: props.instanceKey,
+// keep-alive 激活时重新同步 ref 并计算高度
+onActivated(async () => {
+  tableHeightState.setActive(true);
+  // 等待多个 tick 确保 DOM 完全渲染
+  await nextTick();
+  await nextTick();
+  syncQueryFormRef();
+  // 再等一个 tick 确保 ref 同步完成
+  await nextTick();
+  // 强制计算高度
+  calculateTableHeight();
 });
+
+// keep-alive 停用时标记为非激活
+onDeactivated(() => {
+  tableHeightState.setActive(false);
+});
+
+// 是否显示搜索区域
+const hasSearchArea = computed(
+  () => slots.header || actualSearchConfig.value?.length
+);
+
+// UI 配置辅助函数：兼容简写和完整格式
+function isCardShow(config: boolean | { show: boolean } | undefined): boolean {
+  if (typeof config === "boolean") return config;
+  return config?.show ?? false;
+}
+
+// 是否显示搜索区域卡片
+const showSearchCard = computed(() => isCardShow(pageData.ui?.searchCard));
+
+// 是否显示表格区域卡片
+const showTableCard = computed(() => isCardShow(pageData.ui?.tableCard));
 
 // 搜索配置处理
 const rawSearchConfig = computed(() => pageData?.searchConfig);
@@ -221,7 +250,7 @@ const rawFormConfig = computed(() => pageData?.formConfig);
 const { actualConfig: actualFormConfig, options: formOptions } =
   useConfigNormalization(rawFormConfig, { labelWidth: undefined });
 
-// 提供搜索数据成功回调 可以修改接口返回的数据
+// 提供搜索数据成功回调，可以修改接口返回的数据
 function searchDataSuccess(res: any) {
   emit("getDataSuccess", res);
 }
@@ -253,17 +282,6 @@ const {
   }
 );
 
-// 设置搜索参数默认值
-const setDefaultValues = () => {
-  if (pageData?.params) {
-    applyDefaultValues(
-      pageData.params,
-      actualSearchConfig.value as any,
-      pageData
-    );
-  }
-};
-
 // 搜索
 function handleSearch() {
   emit("search");
@@ -276,6 +294,32 @@ function handleSearch() {
 function handleReset() {
   emit("reset");
   handleSearch();
+}
+
+// 设置表格高度
+function setTableHeight() {
+  emitSetTableHeight();
+}
+
+// 提交成功事件
+function submitDataSuccess() {
+  emit("submitDataSuccess");
+}
+
+// 关闭抽屉
+function drawerClose() {
+  emit("drawerClose");
+}
+
+// 设置搜索参数默认值
+function setDefaultValues() {
+  if (pageData?.params) {
+    applyDefaultValues(
+      pageData.params,
+      actualSearchConfig.value as any,
+      pageData
+    );
+  }
 }
 
 defineExpose<PageTemplateExposed>({
@@ -295,11 +339,6 @@ onMounted(() => {
     handleSearch();
   }
 });
-
-// 关闭抽屉
-function drawerClose() {
-  emit("drawerClose");
-}
 </script>
 
 <style>

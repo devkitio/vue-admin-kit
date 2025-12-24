@@ -448,8 +448,7 @@ const { data, getData, autoIntegrateOperations } = useState({
       drawerWidth: '800px'
     }
   },
-  // 或简写形式
-  formConfig: [],
+  // 注意：formConfig 也支持简写形式（直接传入配置数组），如：formConfig: []
 
   // ========== 列配置 ==========
   columnsConfig: [],

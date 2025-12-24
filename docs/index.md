@@ -5,6 +5,9 @@ hero:
   name: vue-admin-kit
   text: 企业级 Vue3 后台管理组件套件
   tagline: 基于 Element Plus 和 VXE-Table，配置驱动的 CRUD 页面模板
+  image:
+    src: /logo.png
+    alt: vue-admin-kit
   actions:
     - theme: brand
       text: 快速开始

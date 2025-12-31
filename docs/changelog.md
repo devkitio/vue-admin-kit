@@ -1,5 +1,73 @@
 # 更新日志
 
+## v1.0.4 (2025-12-31)
+
+### 新特性
+
+- **tableOptions.otherHeight 配置**：支持通过 `tableOptions.otherHeight` 配置额外高度偏移
+
+  ```typescript
+  useState({
+    api: { list: getList },
+    tableOptions: {
+      // 数值类型
+      otherHeight: 40,
+      // 或函数类型（支持响应式）
+      // otherHeight: () => tabHeight.value,
+    },
+  });
+  ```
+
+  **使用场景：**
+
+  - 页面有额外的 Tab 栏、统计卡片等固定高度元素时
+  - 需要动态调整表格高度偏移时（使用函数形式）
+
+  **配置说明：**
+
+  | 类型       | 示例                           | 说明                       |
+  | ---------- | ------------------------------ | -------------------------- |
+  | `number`   | `otherHeight: 40`              | 固定高度偏移               |
+  | `function` | `otherHeight: () => ref.value` | 动态高度偏移，支持响应式值 |
+
+- **useTableHeight 新增 `tableCardPadding` 配置**：用于指定表格区域 el-card 的 padding 高度，当 `tableCard: true` 时自动减去该值
+
+- **新增 `isElementVisible` 工具函数**：用于检查 DOM 元素是否可见，支持 v-show 和 keep-alive 场景
+
+### Bug 修复
+
+- **表格高度自适应失效**：修复窗口大小变化和显示/隐藏搜索栏时表格高度自适应失效的问题
+- **el-card 高度计算**：修复当搜索区域或表格区域使用 `el-card` 组件包裹时，未减去 el-card 的 padding 高度导致页面出现滚动条的问题
+- **otherHeight 参数未生效**：修复 `otherHeight` 参数未实际从表格高度中减去的问题
+- **搜索栏切换时机**：修复显示/隐藏搜索栏时未等待 DOM 更新就触发高度计算的问题
+
+### 破坏性变更
+
+- **移除 Table 组件 `otherHeight` prop**：该配置已移至 `tableOptions.otherHeight`
+
+  ```typescript
+  // ❌ 旧写法（v1.0.3 及之前）
+  <Table :otherHeight="40" />
+
+  // ✅ 新写法（v1.0.4+）
+  useState({
+    tableOptions: {
+      otherHeight: 40,
+    },
+  });
+  ```
+
+### 文档更新
+
+- 更新[表格高度管理](/guide/table-height)文档，添加 `tableOptions.otherHeight` 配置说明
+- 更新 [Table 组件](/components/table)文档，移除 `otherHeight` prop 说明
+- 更新[类型定义](/api/types)文档，添加 `TableOptions.otherHeight` 类型说明
+- 全面优化[最佳实践](/guide/best-practices)文档，更新项目结构和配置示例
+- 添加迁移指南说明配置方式变更
+- README 添加项目 logo，优化页面布局
+
+---
+
 ## v1.0.3 (2025-12-23)
 
 ### 新特性

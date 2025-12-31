@@ -92,6 +92,8 @@ export interface pageDataType<TEntity = any, TSearchParams = any>
     tableCard?: boolean | { show: boolean };
     /** 表单项尺寸，优先级：pageData.ui > props.size > 全局配置 */
     formItemSize?: "small" | "default" | "large";
+    /** 表格区域 el-card 的 padding 高度（像素），优先级：pageData.ui > 全局配置 */
+    tableCardPadding?: number;
   };
   /** 扩展属性 */
   [key: string]: any;

@@ -49,6 +49,7 @@ const createDefaultConfig = (): InternalConfig => ({
   dependencies: {},
   ui: {
     formItemSize: "default",
+    tableCardPadding: 8, // el-card 的 border 和间距默认值
   },
 });
 

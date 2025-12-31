@@ -76,23 +76,31 @@ setupPageTemplate({
 });
 ```
 
-2. 如果页面有额外元素，使用 `otherHeight` 属性：
+2. 如果页面有额外元素，通过 `tableOptions.otherHeight` 配置：
 
-```vue
-<Table :otherHeight="40" />
+```typescript
+useState({
+  api: { list: getList },
+  tableOptions: {
+    otherHeight: 40,
+  },
+});
 ```
 
 ### 多表格场景高度互相干扰？
 
-使用 `instanceKey` 隔离各表格实例：
+从 v1.0.3 开始，每个 `PageTemplate` 实例自动创建独立的高度状态，**无需任何额外配置**：
 
 ```vue
-<PageTemplate :instance-key="Symbol('table1')">
+<!-- 直接使用即可，状态隔离是自动的 -->
+<PageTemplate>
   <template #table>
     <Table />
   </template>
 </PageTemplate>
 ```
+
+详细说明请参考 [多表格场景](./multi-table.md)。
 
 ### 表单验证不触发？
 

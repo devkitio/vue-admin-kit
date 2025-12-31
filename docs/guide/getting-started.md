@@ -43,6 +43,7 @@ export function setupPageTemplateConfig() {
   setupPageTemplate({
     ui: {
       formItemSize: "default", // 'small' | 'default' | 'large'
+      tableCardPadding: 8, // 表格区域 el-card 的 padding 高度（像素）
     },
     dependencies: {
       // 字典加载器

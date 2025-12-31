@@ -32,6 +32,25 @@
 
 - **useTableHeight 新增 `tableCardPadding` 配置**：用于指定表格区域 el-card 的 padding 高度，当 `tableCard: true` 时自动减去该值
 
+- **`tableCardPadding` 支持全局和页面级配置**：可在 `setupPageTemplate` 中全局配置，也可在 `useState` 的 `ui` 中页面级配置，优先级：页面级 > 全局 > 默认值（8px）
+
+  ```typescript
+  // 全局配置
+  setupPageTemplate({
+    ui: {
+      tableCardPadding: 10,
+    },
+  });
+
+  // 页面级配置（覆盖全局）
+  useState({
+    ui: {
+      tableCard: true,
+      tableCardPadding: 12,
+    },
+  });
+  ```
+
 - **新增 `isElementVisible` 工具函数**：用于检查 DOM 元素是否可见，支持 v-show 和 keep-alive 场景
 
 ### Bug 修复

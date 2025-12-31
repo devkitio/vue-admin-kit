@@ -183,6 +183,48 @@ provide("tableHeightState", heightState);
 const heightState = inject<TableHeightState>("tableHeightState");
 ```
 
+## tableCardPadding 配置
+
+当表格区域使用 `el-card` 包裹时（`ui.tableCard: true`），需要从表格高度中减去卡片的 padding 高度。
+
+### 配置优先级
+
+1. **页面级配置**（`useState` 的 `ui.tableCardPadding`）
+2. **全局配置**（`setupPageTemplate` 的 `ui.tableCardPadding`）
+3. **默认值**：8px
+
+### 全局配置
+
+```typescript
+import { setupPageTemplate } from "vue-admin-kit";
+
+setupPageTemplate({
+  ui: {
+    tableCardPadding: 8, // 全局默认值
+  },
+});
+```
+
+### 页面级配置
+
+```typescript
+import { useState } from "vue-admin-kit";
+
+useState({
+  api: { list: getList },
+  searchConfig: [...],
+  columnsConfig: [...],
+  ui: {
+    tableCard: true,
+    tableCardPadding: 16, // 覆盖全局配置
+  },
+});
+```
+
+### 不使用 tableCard 时
+
+当 `ui.tableCard` 为 `false` 或未设置时，`tableCardPadding` 不会生效（内部自动设为 0）。
+
 ## keep-alive 场景
 
 使用 keep-alive 缓存多个页面时，组件会自动处理：
@@ -192,6 +234,22 @@ const heightState = inject<TableHeightState>("tableHeightState");
 3. 切换回来时自动恢复正确的高度
 
 无需任何额外配置，开箱即用。
+
+## 迁移指南（v1.0.3 → v1.0.4）
+
+### otherHeight 配置方式变更
+
+```typescript
+// v1.0.3（旧写法）- 通过 Table 组件 prop 传入
+<Table :otherHeight="40" />
+
+// v1.0.4（新写法）- 通过 tableOptions 配置传入
+useState({
+  tableOptions: {
+    otherHeight: 40,
+  },
+});
+```
 
 ## 迁移指南（v1.0.2 → v1.0.3）
 
@@ -225,18 +283,4 @@ resetTableHeightState(instanceKey);
 resetAllTableHeightStates();
 
 // v1.0.3 - 这些函数已移除，不再需要手动重置状态
-```
-
-### otherHeight 配置方式变更
-
-```typescript
-// v1.0.2（旧写法）- 通过 Table 组件 prop 传入
-<Table :otherHeight="40" />
-
-// v1.0.3（新写法）- 通过 tableOptions 配置传入
-useState({
-  tableOptions: {
-    otherHeight: 40,
-  },
-});
 ```

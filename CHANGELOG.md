@@ -25,6 +25,7 @@
   - 支持函数类型（响应式）: `otherHeight: () => tabHeight.value`
   - 用于补偿页面中 Tab 栏、统计卡片等额外固定高度元素
 - **useTableHeight 新增 `tableCardPadding` 配置**: 用于指定表格区域 el-card 的 padding 高度
+- **`tableCardPadding` 支持全局和页面级配置**: 可在 `setupPageTemplate.ui` 中全局配置，也可在 `useState.ui` 中页面级配置
 - **新增 `isElementVisible` 工具函数**: 用于检查 DOM 元素是否可见，支持 v-show 和 keep-alive 场景
 
 ### 🐛 修复

@@ -14,12 +14,12 @@
 
 ### 弹窗组件
 
-| 组件             | 说明                       |
-| ---------------- | -------------------------- |
-| `FormDialog`     | 表单弹窗，用于新增/编辑    |
-| `DetailDialog`   | 详情弹窗，用于查看数据详情 |
-| `Drawer`         | 抽屉组件，侧边滑出的面板   |
-| `FileListDialog` | 文件列表弹窗               |
+| 组件             | 说明                       | 详细文档                             |
+| ---------------- | -------------------------- | ------------------------------------ |
+| `FormDialog`     | 表单弹窗，用于新增/编辑    | [详见](./form-dialog.md)             |
+| `DetailDialog`   | 详情弹窗，用于查看数据详情 | [详见](./detail-dialog.md)           |
+| `Drawer`         | 抽屉组件，侧边滑出的面板   | [详见](./drawer.md)                  |
+| `FileListDialog` | 文件列表弹窗               | [详见](#filelistdialog-文件列表弹窗) |
 
 ### 搜索组件
 
@@ -29,30 +29,32 @@
 
 ### 表单控件
 
-| 组件                | 说明                                   |
-| ------------------- | -------------------------------------- |
-| `Input`             | 输入框，支持后缀单位                   |
-| `Textarea`          | 多行文本输入                           |
-| `Number`            | 数字输入框，支持精度、范围             |
-| `Select`            | 下拉选择器，支持字典、远程搜索         |
-| `SelectChange`      | 搜索选择组件，支持搜索并选择关联数据   |
-| `Radio`             | 单选框，支持字典                       |
-| `Date`              | 日期选择器，支持日期、日期时间、范围   |
-| `Time`              | 时间选择器                             |
-| `Upload`            | 文件上传组件                           |
-| `UploadCard`        | 卡片式文件上传，支持多类型文件分组上传 |
-| `WangeEitor`        | 富文本编辑器（基于 WangEditor）        |
-| `Line`              | 分割线，可带标题和按钮                 |
-| `InputGroup`        | 输入框组，多个输入框的组合             |
-| `AddableInputGroup` | 可添加输入组，支持动态添加/删除        |
+所有表单控件的详细用法请参考 [表单控件详解](./form-controls.md)。
+
+| 组件                | 说明                                   | 详细文档                                         |
+| ------------------- | -------------------------------------- | ------------------------------------------------ |
+| `Input`             | 输入框，支持后缀单位                   | [详见](./form-controls.md#input-输入框)          |
+| `Textarea`          | 多行文本输入                           | [详见](./form-controls.md#textarea-多行输入)     |
+| `Number`            | 数字输入框，支持精度、范围             | [详见](./form-controls.md#number-数字输入)       |
+| `Select`            | 下拉选择器，支持字典、远程搜索         | [详见](./form-controls.md#select-下拉选择)       |
+| `SelectChange`      | 搜索选择组件，支持搜索并选择关联数据   | [详见](./form-controls.md#selectchange-搜索选择) |
+| `Radio`             | 单选框，支持字典                       | [详见](./form-controls.md#radio-单选)            |
+| `Date`              | 日期选择器，支持日期、日期时间、范围   | [详见](./form-controls.md#date-日期选择)         |
+| `Time`              | 时间选择器                             | [详见](./form-controls.md#time-时间选择)         |
+| `Upload`            | 文件上传组件                           | [详见](./upload.md)                              |
+| `UploadCard`        | 卡片式文件上传，支持多类型文件分组上传 | [详见](./upload.md)                              |
+| `WangeEitor`        | 富文本编辑器（基于 WangEditor）        | [详见](./editor.md)                              |
+| `Line`              | 分割线，可带标题和按钮                 | [详见](./form-controls.md#line-分割线)           |
+| `InputGroup`        | 输入框组，多个输入框的组合             | [详见](./form-controls.md#inputgroup-输入组)     |
+| `AddableInputGroup` | 可添加输入组，支持动态添加/删除        | [详见](./addable-input-group.md)                 |
 
 ### 辅助组件
 
-| 组件         | 说明                                 |
-| ------------ | ------------------------------------ |
-| `DictHelper` | 字典转换组件，将字典值转换为标签显示 |
-| `DictTag`    | 字典标签组件，纯粹的字典标签显示     |
-| `SafeHtml`   | 安全 HTML 渲染（使用 DOMPurify）     |
+| 组件         | 说明                                 | 详细文档              |
+| ------------ | ------------------------------------ | --------------------- |
+| `DictHelper` | 字典转换组件，将字典值转换为标签显示 | -                     |
+| `DictTag`    | 字典标签组件，纯粹的字典标签显示     | [详见](./dict-tag.md) |
+| `SafeHtml`   | 安全 HTML 渲染（使用 DOMPurify）     | -                     |
 
 ## 导入方式
 
@@ -99,190 +101,15 @@ import {
 } from "vue-admin-kit";
 ```
 
-## 表单控件详解
-
-### Input 输入框
-
-```vue
-<script setup>
-import { Input } from "vue-admin-kit";
-</script>
-
-<template>
-  <Input
-    v-model="formData.name"
-    placeholder="请输入名称"
-    suffix="元"
-    suffix-type="text"
-  />
-</template>
-```
-
-### Number 数字输入
-
-```vue
-<script setup>
-import { Number } from "vue-admin-kit";
-</script>
-
-<template>
-  <Number
-    v-model="formData.price"
-    :min="0"
-    :max="99999"
-    :precision="2"
-    :step="0.1"
-    suffix="元"
-  />
-</template>
-```
-
-### Select 下拉选择
-
-```vue
-<script setup>
-import { Select } from "vue-admin-kit";
-</script>
-
-<template>
-  <!-- 使用字典 -->
-  <Select
-    v-model="formData.status"
-    dict-type="sys_status"
-    placeholder="请选择状态"
-  />
-
-  <!-- 使用静态选项 -->
-  <Select
-    v-model="formData.type"
-    :options="[
-      { label: '类型A', value: 'a' },
-      { label: '类型B', value: 'b' },
-    ]"
-  />
-
-  <!-- 远程搜索 -->
-  <Select
-    v-model="formData.userId"
-    dict-type="user_list"
-    filterable
-    remote
-    remote-param="name"
-  />
-</template>
-```
-
-### Date 日期选择
-
-```vue
-<script setup>
-import { Date } from "vue-admin-kit";
-</script>
-
-<template>
-  <!-- 单日期 -->
-  <Date v-model="formData.birthday" date-type="date" />
-
-  <!-- 日期时间 -->
-  <Date v-model="formData.createTime" date-type="datetime" />
-
-  <!-- 日期范围 -->
-  <Date v-model="formData.dateRange" date-type="daterange" />
-</template>
-```
-
-### Radio 单选
-
-```vue
-<script setup>
-import { Radio } from "vue-admin-kit";
-</script>
-
-<template>
-  <Radio v-model="formData.sex" dict-type="sys_user_sex" />
-</template>
-```
-
-### Upload 文件上传
-
-```vue
-<script setup>
-import { Upload } from "vue-admin-kit";
-</script>
-
-<template>
-  <Upload
-    v-model="formData.files"
-    :limit="5"
-    accept=".pdf,.doc,.docx"
-    biz-type="attachment"
-  />
-</template>
-```
-
-### UploadCard 卡片上传
-
-```vue
-<script setup>
-import { UploadCard } from "vue-admin-kit";
-</script>
-
-<template>
-  <UploadCard
-    v-model="formData.images"
-    :upload-config-list="[
-      { prop: 'cover', label: '封面图', limit: 1, accept: 'image/*' },
-      { prop: 'gallery', label: '图片集', limit: 9, accept: 'image/*' },
-    ]"
-  />
-</template>
-```
-
-### Line 分割线
-
-```vue
-<script setup>
-import { Line } from "vue-admin-kit";
-</script>
-
-<template>
-  <!-- 简单分割线 -->
-  <Line label="基本信息" />
-
-  <!-- 带按钮的分割线 -->
-  <Line label="联系人信息" btn-title="添加" :btn-click="handleAddContact" />
-</template>
-```
-
-### DictTag 字典标签
-
-```vue
-<script setup>
-import { DictTag, useDictOptions } from "vue-admin-kit";
-
-const statusOptions = useDictOptions("sys_status");
-</script>
-
-<template>
-  <DictTag :options="statusOptions" :value="row.status" />
-</template>
-```
-
-### SafeHtml 安全渲染
-
-```vue
-<script setup>
-import { SafeHtml } from "vue-admin-kit";
-</script>
-
-<template>
-  <SafeHtml :content="htmlContent" />
-</template>
-```
-
 ## 弹窗组件详解
 
+::: tip 提示
+FormDialog、DetailDialog、Drawer 组件都有独立的详细文档页面，以下仅提供快速参考示例。
+:::
+
 ### FormDialog 表单弹窗
+
+表单弹窗组件，用于新增/编辑数据。详细文档请参考 [FormDialog 组件](./form-dialog.md)。
 
 ```vue
 <script setup>
@@ -314,6 +141,8 @@ const handleSubmit = async () => {
 
 ### DetailDialog 详情弹窗
 
+详情弹窗组件，用于查看数据详情。详细文档请参考 [DetailDialog 组件](./detail-dialog.md)。
+
 ```vue
 <script setup>
 import { ref } from "vue";
@@ -338,6 +167,8 @@ const formConfig = [
 
 ### Drawer 抽屉
 
+抽屉组件，侧边滑出的面板。详细文档请参考 [Drawer 组件](./drawer.md)。
+
 ```vue
 <script setup>
 import { ref } from "vue";
@@ -356,6 +187,8 @@ const visible = ref(false);
 ```
 
 ### FileListDialog 文件列表弹窗
+
+文件列表弹窗组件，用于展示和管理文件列表。
 
 ```vue
 <script setup>

@@ -17,14 +17,13 @@ import type {
   SelectType,
   RadioComponentDictType,
   UploadComponent,
-  SelectChange as SelectChangeConfig,
+  SelectChangeConfig,
   BaseConfigItem,
 
   // 表格类型
   TableColumn,
   OperateColumn,
   OperateColumnBase,
-  OperateColumnDropdown,
   TableOptions,
   VxeGridType,
   pageDataType,
@@ -35,9 +34,7 @@ import type {
   PageTemplateDictOptions,
   PageTemplateUIOptions,
   PageTemplateExposed,
-  InternalConfig,
   FormItemSizeType,
-  CalculateHeightFn,
 
   // 字典类型
   DictAdapterConfig,
@@ -50,12 +47,6 @@ import type {
   DictApiMap,
   DictTypeConstants,
 
-  // 标签类型
-  TagType,
-  TagItem,
-  TagData,
-  TagConfig,
-
   // 权限类型
   PermissionGetter,
   RoleGetter,
@@ -65,9 +56,9 @@ import type {
   UseDialogOptions,
   UseDialogReturn,
   ConfirmOptions,
-  ConfirmType,
   UseTableHeightOptions,
   TableHeightState,
+  CheckResOptions,
 
   // useState 类型
   UseStateOptions,
@@ -75,28 +66,37 @@ import type {
   UseStateLogger,
   UseStateErrorContext,
   UseStateSuccessContext,
-  ActionType,
-  CheckResOptions,
-  WrappedConfig,
-  MaybeConfig,
-  ParamsProvider,
 
   // API 类型
   ApiResponse,
   OssUploadResult,
   OssApi,
   ComponentLibraryApis,
-  PaginationConfig,
-  QueryParams,
-  ApiConfig,
 
   // Descriptions 类型
   DescriptionItemType,
   DescriptionItemConfig,
   DescriptionSectionConfig,
   FileItem,
+
+  // 基础类型
+  ElTagType,
 } from "vue-admin-kit";
 ```
+
+::: tip 内部类型
+以下类型在类型声明文件中可用，但未从包入口直接导出：
+
+- `SizeType`、`ButtonType`、`LabelPosition`、`Direction`、`Logger`
+- `CalculateHeightFn`、`InternalConfig`
+- `SelectComponentOptions`、`RadioComponentOptions`、`FormVisibilityContext`
+- `ActionType`、`WrappedConfig`、`MaybeConfig`、`ParamsProvider`
+- `OperateColumnDropdown`、`PaginationConfig`、`QueryParams`、`ApiConfig`
+- `ConfirmType`
+- `TagType`、`TagItem`、`TagData`、`TagConfig`
+
+如需使用这些类型，可通过类型声明文件访问。
+:::
 
 ## 配置类型
 
@@ -347,6 +347,11 @@ type ConfirmType = "success" | "warning" | "info" | "error";
 interface UseTableHeightOptions {
   /** 其他高度偏移量（用于补偿额外的 UI 元素高度） */
   otherHeight?: number | (() => number);
+  /**
+   * 表格区域 el-card 的 padding 高度（当 tableCard: true 时使用）
+   * 支持数值或函数形式，负数会被视为 0
+   */
+  tableCardPadding?: number | (() => number);
 }
 ```
 
@@ -354,7 +359,7 @@ interface UseTableHeightOptions {
 
 表格高度状态类型。
 
-````typescript
+```typescript
 interface TableHeightState {
   /** 表格高度 */
   tableHeight: Ref<number>;
@@ -373,6 +378,7 @@ interface TableHeightState {
   /** 设置激活状态（keep-alive 场景） */
   setActive: (active: boolean) => void;
 }
+```
 
 ### CheckResOptions
 
@@ -380,11 +386,15 @@ interface TableHeightState {
 
 ```typescript
 interface CheckResOptions {
-  logger: Logger; // 日志器
+  logger: Logger; // 日志器（需包含 error 方法）
   onError?: (context: { message: string; response: any }) => void; // 错误回调
   validator?: (data: any) => boolean | void; // 数据校验函数
 }
-````
+```
+
+::: tip Logger 接口
+`Logger` 是内部类型，需要包含 `error` 方法。可以直接使用 `console` 作为 logger。
+:::
 
 ### UseStateOptions
 
@@ -524,6 +534,7 @@ interface pageDataType<TEntity = any, TSearchParams = any> {
     seqConfig?: any; // 序号列配置
     tableOperationConfig?: OperateColumn[]; // 工具栏按钮
     operateColumns?: OperateColumn[]; // 行操作按钮
+    otherHeight?: number | (() => number); // 其他高度偏移量
     [key: string]: any;
   };
 
@@ -562,6 +573,14 @@ interface pageDataType<TEntity = any, TSearchParams = any> {
   searchConfig?: SearchConfigItem[];
   formConfig?: FormConfigItem[];
   columnsConfig?: ColumnConfigItem[];
+
+  // UI 配置
+  ui?: {
+    searchCard?: boolean | { show: boolean }; // 搜索区域是否使用 Card 包裹
+    tableCard?: boolean | { show: boolean }; // 表格区域是否使用 Card 包裹
+    formItemSize?: "small" | "default" | "large"; // 表单项尺寸
+    tableCardPadding?: number; // 表格区域 el-card 的 padding 高度（像素）
+  };
 
   // 方法
   getData?: (api: any, callback?: any) => void;
@@ -651,6 +670,8 @@ interface PageTemplateUIOptions {
     | "default"
     | "large"
     | (() => "small" | "default" | "large");
+  /** 表格区域 el-card 的 padding 高度（像素），默认 8 */
+  tableCardPadding?: number;
 }
 
 type FormItemSizeType = "small" | "default" | "large";
@@ -706,6 +727,7 @@ interface InternalConfig {
   dependencies: PageTemplateDependencies;
   ui: {
     formItemSize: FormItemSizeType | (() => FormItemSizeType);
+    tableCardPadding: number; // 表格区域 el-card 的 padding 高度
   };
 }
 ```

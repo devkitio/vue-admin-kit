@@ -442,3 +442,18 @@ await confirmAction("确定提交吗？", submitFn, "提交成功");
 const toggleStatus = createStatusToggle(updateStatusApi, refreshList);
 await toggleStatus(id, "0", "确定下架吗？");
 ```
+
+## DOM 工具
+
+```typescript
+import { isElementVisible } from "vue-admin-kit";
+
+// 检查 DOM 元素是否可见
+// 支持 v-show、CSS display:none、visibility:hidden 等场景
+const visible = isElementVisible(element);
+
+// 常用于表格高度计算场景
+if (isElementVisible(formRef.value)) {
+  // 表单可见，计算高度
+}
+```

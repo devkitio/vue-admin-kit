@@ -60,6 +60,7 @@ export default defineConfig({
           text: "更多",
           items: [
             { text: "最佳实践", link: "/guide/best-practices" },
+            { text: "迁移指南", link: "/guide/migration" },
             { text: "常见问题", link: "/guide/faq" },
           ],
         },
@@ -106,6 +107,7 @@ export default defineConfig({
         {
           text: "API 参考",
           items: [
+            { text: "导出清单", link: "/api/exports" },
             { text: "类型定义", link: "/api/types" },
             { text: "Hooks", link: "/api/hooks" },
             { text: "工具函数", link: "/api/utils" },

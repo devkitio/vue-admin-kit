@@ -149,7 +149,8 @@ export interface PageTemplateDictOptions extends DictLoadOptions {
  * @example
  * ```ts
  * const uiOptions: PageTemplateUIOptions = {
- *   formItemSize: 'default'
+ *   formItemSize: 'default',
+ *   tableCardPadding: 8
  * }
  *
  * // 响应式尺寸
@@ -160,6 +161,12 @@ export interface PageTemplateDictOptions extends DictLoadOptions {
  */
 export interface PageTemplateUIOptions {
   formItemSize?: FormItemSizeType | (() => FormItemSizeType); // 表单项尺寸，支持静态值或响应式函数
+  /**
+   * 表格区域 el-card 的 padding 高度（像素）
+   * 当 tableCard: true 时，会从表格高度中减去此值
+   * 默认值：8（el-card 的 border 和间距）
+   */
+  tableCardPadding?: number;
 }
 
 // ============================================================
@@ -206,5 +213,6 @@ export interface InternalConfig {
   dependencies: PageTemplateDependencies; // 依赖注入配置
   ui: {
     formItemSize: FormItemSizeType | (() => FormItemSizeType); // 表单项尺寸
+    tableCardPadding: number; // 表格区域 el-card 的 padding 高度
   };
 }

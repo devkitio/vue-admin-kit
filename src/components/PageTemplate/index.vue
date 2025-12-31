@@ -113,6 +113,7 @@ import { applyDefaultValues } from "./utils/applyDefaultValues";
 import { useCrudOperations } from "./hooks/useCrudOperations";
 import { useTableHeight } from "@/shared/hooks/useTableHeight";
 import { useConfigNormalization } from "./hooks/useConfigNormalization";
+import { usePageTemplateConfig } from "./config";
 
 type FormItemSizeType = "small" | "default" | "large";
 
@@ -244,9 +245,16 @@ const showSearchCard = computed(() => isCardShow(pageData.ui?.searchCard));
 const showTableCard = computed(() => isCardShow(pageData.ui?.tableCard));
 
 // 计算 tableCard 额外高度（border 等）
-// el-card 的 border 和其他间距约 8px
+// 优先级：页面级配置 > 全局配置，默认为 8px
+const globalConfig = usePageTemplateConfig();
 const tableCardPadding = computed(() => {
-  return showTableCard.value ? 8 : 0;
+  if (!showTableCard.value) return 0;
+  // 优先使用页面级配置
+  if (pageData.ui?.tableCardPadding !== undefined) {
+    return pageData.ui.tableCardPadding;
+  }
+  // 其次使用全局配置
+  return globalConfig.ui.tableCardPadding;
 });
 
 // 计算 otherHeight（从 tableOptions 获取）

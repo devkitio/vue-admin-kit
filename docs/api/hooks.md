@@ -140,23 +140,54 @@ const allLoaded = areDictsLoaded(["sys_status", "sys_yes_no"]);
 
 表格高度管理 Hook。从 v1.0.3 开始，每个 PageTemplate 实例自动创建独立的高度状态，无需手动配置。
 
+::: tip 提示
+一般情况下，你不需要直接使用 `useTableHeight`，PageTemplate 组件会自动处理表格高度计算。以下内容主要用于了解内部机制或高级自定义场景。
+:::
+
+### 通过 tableOptions 配置 otherHeight（推荐）
+
+从 v1.0.4 开始，推荐通过 `useState` 的 `tableOptions.otherHeight` 配置额外高度偏移：
+
 ```typescript
-import { useTableHeight } from "vue-admin-kit";
-import type { TableHeightState, UseTableHeightOptions } from "vue-admin-kit";
-
-// 创建独立的高度状态实例
-const heightState = useTableHeight();
-
-// 带配置选项
-const heightState = useTableHeight({
-  otherHeight: 40, // 额外高度偏移
-});
-
-// 动态高度偏移
-const heightState = useTableHeight({
-  otherHeight: () => tabBarHeight.value, // 支持函数形式
+useState({
+  api: { list: getList },
+  tableOptions: {
+    // 数值类型
+    otherHeight: 40,
+    // 或函数类型（支持响应式）
+    // otherHeight: () => tabHeight.value,
+  },
 });
 ```
+
+**使用场景**：页面有额外的 Tab 栏、统计卡片等固定高度元素时使用。
+
+### tableCardPadding 配置
+
+`tableCardPadding` 用于指定表格区域 el-card 的 padding 高度，当 `ui.tableCard: true` 时会自动减去此值。
+
+**配置优先级**：页面级配置 > 全局配置 > 默认值（8px）
+
+```typescript
+// 全局配置（所有页面生效）
+setupPageTemplate({
+  ui: {
+    tableCardPadding: 10, // 自定义 el-card padding 高度
+  },
+});
+
+// 页面级配置（覆盖全局配置）
+useState({
+  ui: {
+    tableCard: true,
+    tableCardPadding: 12, // 仅当前页面生效
+  },
+});
+```
+
+::: warning 注意
+v1.0.4 移除了 Table 组件的 `otherHeight` prop，请使用 `tableOptions.otherHeight` 替代。
+:::
 
 ### 返回值
 
@@ -173,18 +204,26 @@ interface TableHeightState {
 }
 ```
 
-### 使用场景
+### 高级用法
+
+如果需要在自定义组件中访问表格高度状态，可以通过 `inject` 获取：
 
 ```typescript
+import { inject } from "vue";
+import type { TableHeightState } from "vue-admin-kit";
+
+// 在 PageTemplate 的子组件中获取高度状态
+const heightState = inject<TableHeightState>("tableHeightState");
+
 // 手动触发高度计算
-await heightState.calculateTableHeight();
+await heightState?.calculateTableHeight();
 
 // 防抖计算（适用于频繁触发的场景）
-heightState.debouncedCalculateHeight(200);
+heightState?.debouncedCalculateHeight(200);
 
 // 预计算高度（展开/收起搜索前调用，避免闪烁）
-heightState.preCalculateHeight(-64); // 收起时减少高度
-heightState.preCalculateHeight(64); // 展开时增加高度
+heightState?.preCalculateHeight(-64); // 收起时减少高度
+heightState?.preCalculateHeight(64); // 展开时增加高度
 ```
 
 ### 工作原理
@@ -193,7 +232,10 @@ PageTemplate 内部会自动调用 `useTableHeight()` 创建状态，并通过 `
 
 ```typescript
 // PageTemplate 内部实现
-const heightState = useTableHeight();
+const heightState = useTableHeight({
+  otherHeight: () => pageData.tableOptions?.otherHeight ?? 0,
+  tableCardPadding: () => computedTableCardPadding.value,
+});
 provide("tableHeightState", heightState);
 
 // Table 内部实现
@@ -201,7 +243,7 @@ const heightState = inject<TableHeightState>("tableHeightState");
 ```
 
 ::: tip 提示
-从 v1.0.3 开始，不再需要手动配置 `instanceKey`，状态隔离是自动的。`resetTableHeightState` 和 `resetAllTableHeightStates` 函数已移除。
+从 v1.0.3 开始，不再需要手动配置 `instanceKey`，状态隔离是自动的。
 :::
 
 ## useTableHeightEmitter
@@ -269,15 +311,66 @@ const toggleStatus = createStatusToggle(updateStatusApi, getData)
 
 ## usePackageAppConfig
 
-获取包配置 Hook，返回当前的全局配置。
+用户偏好设置 Hook，管理持久化到 localStorage 的用户配置。
 
 ```typescript
 import { usePackageAppConfig } from "vue-admin-kit";
 
-const config = usePackageAppConfig();
+const appConfig = usePackageAppConfig();
+
+// 获取/设置组件尺寸
+console.log(appConfig.size.value); // 'default'
+appConfig.size.value = "small";
+
+// 获取/设置表格对齐方式
+console.log(appConfig.tableAlign.value); // 'center'
+appConfig.tableAlign.value = "left";
+
+// 获取/设置表格大小
+console.log(appConfig.tableSize.value); // 'medium'
+appConfig.tableSize.value = "small";
+
+// 获取/设置表格宽度（非持久化）
+appConfig.tableWidth.value = 1200;
+```
+
+### 返回值类型
+
+```typescript
+interface AppConfigStore {
+  size: Ref<"large" | "default" | "small">; // 组件尺寸（持久化）
+  tableAlign: Ref<"left" | "center" | "right">; // 表格对齐方式（持久化）
+  tableSize: Ref<"medium" | "small" | "mini">; // 表格大小（持久化）
+  tableWidth: Ref<number>; // 表格宽度（非持久化）
+}
+```
+
+### 使用场景
+
+```typescript
+// 在布局组件中使用
+const appConfig = usePackageAppConfig();
+
+// 响应式绑定到组件
+<el-table :size="appConfig.tableSize.value" :align="appConfig.tableAlign.value">
+```
+
+::: tip 提示
+此 Hook 用于用户偏好设置，数据持久化到 localStorage。如需获取全局配置（通过 `setupPageTemplate` 设置），请使用 `usePageTemplateConfig`。
+:::
+
+## usePageTemplateConfig
+
+获取全局配置 Hook，返回通过 `setupPageTemplate` 设置的配置。
+
+```typescript
+import { usePageTemplateConfig } from "vue-admin-kit";
+
+const config = usePageTemplateConfig();
 
 // 访问 UI 配置
 const size = config.ui.formItemSize;
+const tableCardPadding = config.ui.tableCardPadding;
 
 // 访问依赖配置
 const dictLoader = config.dependencies.dictLoader;
@@ -316,6 +409,7 @@ interface InternalConfig {
   };
   ui: {
     formItemSize: FormItemSizeType | (() => FormItemSizeType);
+    tableCardPadding: number; // 表格区域 el-card 的 padding 高度
   };
 }
 ```
@@ -324,7 +418,7 @@ interface InternalConfig {
 
 ```typescript
 // 在自定义组件中获取 OSS 配置
-const config = usePackageAppConfig();
+const config = usePageTemplateConfig();
 const uploadFile = async (file: File) => {
   if (config.dependencies.oss) {
     return await config.dependencies.oss.uploadOSS(file);

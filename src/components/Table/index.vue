@@ -1,6 +1,6 @@
 <!--
  * @Date: 2025-10-23 13:25:30
- * @LastEditTime: 2025-12-22 10:46:07
+ * @LastEditTime: 2025-12-31 13:48:05
  * @FilePath: /PageTemplate/src/components/Table/index.vue
  * @Description: 表格组件
 -->
@@ -80,15 +80,6 @@ const searchDataSuccessCallback = inject("searchDataSuccessCallback");
 // 从 PageTemplate 注入表格高度状态
 const tableHeightState = inject<TableHeightState>("tableHeightState")!;
 const { tableHeight, calculateTableHeight } = tableHeightState;
-
-const props = withDefaults(
-  defineProps<{
-    otherHeight?: number;
-  }>(),
-  {
-    otherHeight: 0,
-  }
-);
 
 const emit = defineEmits<{
   (event: "checkbox", records: unknown[]): void;

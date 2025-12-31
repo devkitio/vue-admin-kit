@@ -26,6 +26,14 @@ export interface UseTableHeightOptions {
    * 其他高度偏移量（用于补偿额外的 UI 元素高度）
    */
   otherHeight?: number | (() => number);
+
+  /**
+   * 表格区域 el-card 的 padding 高度
+   * 当 tableCard: true 时，需要从表格高度中减去此值
+   * 默认值：0（不减去）
+   * Element Plus el-card 默认 padding 为 20px（上下各 20px，共 40px）
+   */
+  tableCardPadding?: number | (() => number);
 }
 
 /**
@@ -73,13 +81,44 @@ function lockScrollbar(): () => void {
 }
 
 /**
+ * 检查元素是否可见（用于 v-show 和 keep-alive 场景）
+ * @param el - 要检查的 HTML 元素
+ * @returns 元素是否可见
+ */
+export function isElementVisible(el: HTMLElement | null): boolean {
+  if (!el) return false;
+
+  // 1. 使用 getBoundingClientRect 检测零尺寸（处理 v-show 隐藏的情况）
+  const rect = el.getBoundingClientRect();
+  if (rect.width === 0 && rect.height === 0) return false;
+
+  // 2. 检查 offsetParent（处理 display:none 或祖先元素隐藏的情况）
+  // 注意：body 和 html 元素的 offsetParent 为 null，但它们是可见的
+  if (
+    el.offsetParent === null &&
+    el !== document.body &&
+    el !== document.documentElement
+  ) {
+    return false;
+  }
+
+  return true;
+}
+
+/**
  * 获取初始高度
  */
-function getInitialHeight(getOtherHeight: () => number): number {
+function getInitialHeight(
+  getOtherHeight: () => number,
+  getTableCardPadding: () => number
+): number {
   try {
     const { dependencies } = usePageTemplateConfig();
     if (dependencies.calculateHeight) {
-      return Math.max(dependencies.calculateHeight(0, getOtherHeight()), 200);
+      const height = dependencies.calculateHeight(0, getOtherHeight());
+      // 减去 tableCard 的 padding 高度
+      const finalHeight = height - getTableCardPadding();
+      return Math.max(finalHeight, 200);
     }
   } catch {
     // 配置未就绪时使用默认值
@@ -113,8 +152,26 @@ export function useTableHeight(
   const getOtherHeight =
     typeof otherHeight === "function" ? otherHeight : () => otherHeight;
 
+  // 解析 tableCardPadding 配置
+  const tableCardPadding = options?.tableCardPadding ?? 0;
+  const getTableCardPadding = () => {
+    try {
+      const value =
+        typeof tableCardPadding === "function"
+          ? tableCardPadding()
+          : tableCardPadding;
+      // 确保负数时视为 0
+      return Math.max(value, 0);
+    } catch {
+      // 函数抛出异常时使用默认值 0
+      return 0;
+    }
+  };
+
   // 创建响应式状态
-  const tableHeight = ref<number>(getInitialHeight(getOtherHeight));
+  const tableHeight = ref<number>(
+    getInitialHeight(getOtherHeight, getTableCardPadding)
+  );
   const queryFormRef = ref<HTMLElement | null>(null);
   const showSearch = ref<boolean>(true);
   const isHeightReady = ref<boolean>(false);
@@ -129,37 +186,26 @@ export function useTableHeight(
   let isCalculating = false; // 防止并发计算
 
   /**
-   * 检查元素是否可见（用于 keep-alive 场景）
-   */
-  function isElementVisible(el: HTMLElement | null): boolean {
-    if (!el) return false;
-    // 检查元素及其父元素是否可见
-    const rect = el.getBoundingClientRect();
-    // 如果元素没有尺寸，说明不可见
-    if (rect.width === 0 && rect.height === 0) return false;
-    // 检查 offsetParent，如果为 null 且不是 body/html，说明不可见
-    if (el.offsetParent === null && el !== document.body) return false;
-    return true;
-  }
-
-  /**
    * 计算表格高度
-   * @param _force - 是否强制计算（保留参数用于 API 兼容性）
+   * @param force - 是否强制计算（忽略缓存和可见性检查）
    */
-  async function calculateTableHeight(_force: boolean = false): Promise<void> {
+  async function calculateTableHeight(force: boolean = false): Promise<void> {
     // 防止并发计算
     if (isCalculating) return;
 
     const refValue = queryFormRef.value;
-    const formHeight = refValue?.offsetHeight ?? 0;
+    const elementVisible = isElementVisible(refValue);
 
-    // 检查元素是否可见（keep-alive 场景）
-    if (refValue && !isElementVisible(refValue)) {
+    // 非强制计算时，如果元素存在但不可见则跳过
+    if (!force && refValue && !elementVisible) {
       return;
     }
 
-    // 如果表单高度没变，跳过计算（减少不必要的调用）
-    if (lastFormHeight === formHeight && isHeightReady.value) {
+    // 计算 formHeight：如果元素不可见（如 v-show 隐藏），formHeight 视为 0
+    const formHeight = elementVisible ? refValue?.offsetHeight ?? 0 : 0;
+
+    // 如果表单高度没变且非强制计算，跳过计算（减少不必要的调用）
+    if (!force && lastFormHeight === formHeight && isHeightReady.value) {
       return;
     }
 
@@ -173,7 +219,9 @@ export function useTableHeight(
 
     if (userCalculateHeight) {
       const height = userCalculateHeight(formHeight, getOtherHeight());
-      tableHeight.value = Math.max(height, 200);
+      // 减去 tableCard 的 padding 高度
+      const finalHeight = height - getTableCardPadding();
+      tableHeight.value = Math.max(finalHeight, 200);
       isHeightReady.value = true;
       lastFormHeight = formHeight;
     }
@@ -224,7 +272,9 @@ export function useTableHeight(
     const newFormHeight = currentFormHeight + extraFormHeight;
 
     const height = userCalculateHeight(newFormHeight, getOtherHeight());
-    tableHeight.value = Math.max(height, 200);
+    // 减去 tableCard 的 padding 高度
+    const finalHeight = height - getTableCardPadding();
+    tableHeight.value = Math.max(finalHeight, 200);
     lastFormHeight = newFormHeight;
 
     skipNextCalculation = true;

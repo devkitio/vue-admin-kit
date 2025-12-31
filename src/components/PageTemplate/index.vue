@@ -189,7 +189,10 @@ const { emitSetTableHeight } = useTableHeightEmitter(
 );
 
 // 表格高度状态（创建后 provide 给 Table 使用）
-const tableHeightState = useTableHeight();
+const tableHeightState = useTableHeight({
+  otherHeight: () => otherHeight.value,
+  tableCardPadding: () => tableCardPadding.value,
+});
 const { queryFormRef: sharedQueryFormRef, calculateTableHeight } =
   tableHeightState;
 provide("tableHeightState", tableHeightState);
@@ -239,6 +242,21 @@ const showSearchCard = computed(() => isCardShow(pageData.ui?.searchCard));
 
 // 是否显示表格区域卡片
 const showTableCard = computed(() => isCardShow(pageData.ui?.tableCard));
+
+// 计算 tableCard 额外高度（border 等）
+// el-card 的 border 和其他间距约 8px
+const tableCardPadding = computed(() => {
+  return showTableCard.value ? 8 : 0;
+});
+
+// 计算 otherHeight（从 tableOptions 获取）
+const otherHeight = computed(() => {
+  const value = pageData.tableOptions?.otherHeight;
+  if (typeof value === "function") {
+    return value();
+  }
+  return value ?? 0;
+});
 
 // 搜索配置处理
 const rawSearchConfig = computed(() => pageData?.searchConfig);

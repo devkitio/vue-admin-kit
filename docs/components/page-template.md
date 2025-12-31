@@ -284,6 +284,7 @@ const { data, getData, delData, resetSearchParams } = useState({
     tableOperationConfig: [...], // 工具栏按钮
     operateColumns: [...],       // 行操作按钮
     seqConfig: { startIndex: 0 }, // 序号配置
+    otherHeight: 0,              // 额外高度偏移（用于补偿 Tab 栏等元素）
   },
 
   // 分页配置

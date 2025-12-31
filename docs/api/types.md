@@ -251,6 +251,8 @@ interface OperateColumn {
 interface TableOptions {
   tableOperationConfig?: OperateColumn[];
   operateColumns?: OperateColumn[];
+  /** 其他高度偏移量（用于补偿额外的 UI 元素高度） */
+  otherHeight?: number | (() => number);
 }
 ```
 

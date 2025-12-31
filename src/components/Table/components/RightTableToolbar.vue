@@ -121,8 +121,9 @@ const sizeOptions = [
   { name: "小", value: "mini" },
 ];
 
-function toggleSearch() {
+async function toggleSearch() {
   pageData.showSearch = !pageData.showSearch;
+  await nextTick();
   emits("setTableHeight");
 }
 

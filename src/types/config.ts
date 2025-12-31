@@ -25,19 +25,20 @@ export type FormItemSizeType = SizeType;
 
 /**
  * 表格高度计算函数类型
- * @description 接收搜索表单高度，返回表格应有的高度
+ * @description 接收搜索表单高度和其他高度偏移量，返回表格应有的高度
  * @param formHeight - 搜索表单的高度（像素）
+ * @param otherHeight - 其他高度偏移量（像素），由 useTableHeight 的 otherHeight 选项传入
  * @returns 表格高度（像素）
  *
  * @example
  * ```ts
- * // 简单示例：视口高度减去固定元素高度
- * const calculateHeight = (formHeight: number) => {
- *   return window.innerHeight - formHeight - 200;
+ * // 简单示例：视口高度减去固定元素高度和其他偏移量
+ * const calculateHeight = (formHeight: number, otherHeight: number) => {
+ *   return window.innerHeight - formHeight - otherHeight - 200;
  * };
  *
  * // 复杂示例：考虑多种布局元素
- * const calculateHeight = (formHeight: number) => {
+ * const calculateHeight = (formHeight: number, otherHeight: number) => {
  *   const navbarHeight = 50;
  *   const tagsHeight = layout.tagsView.value ? 34 : 0;
  *   const padding = 16;
@@ -50,7 +51,8 @@ export type FormItemSizeType = SizeType;
  *     - padding
  *     - formHeight
  *     - cardHeaderHeight
- *     - paginationHeight;
+ *     - paginationHeight
+ *     - otherHeight;
  * };
  * ```
  */

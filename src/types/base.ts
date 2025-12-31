@@ -241,6 +241,11 @@ export interface TableOptions {
   columns: VxeGridProps<TableColumn>; // 列配置
   operateColumns?: OperateColumn[]; // 行内操作列按钮配置
   tableOperationConfig?: OperateColumn[]; // 表头工具栏左侧按钮配置
+  /**
+   * 其他高度偏移量（用于补偿额外的 UI 元素高度）
+   * 会传递给 calculateHeight 函数的第二个参数
+   */
+  otherHeight?: number | (() => number);
   [key: string]: any; // 其他自定义配置项
 }
 

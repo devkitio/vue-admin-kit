@@ -8,7 +8,7 @@
 setupPageTemplate({
   dependencies: {
     // formHeight: 搜索表单高度
-    // otherHeight: Table 组件传入的额外高度偏移（用于特殊页面布局）
+    // otherHeight: tableOptions 中配置的额外高度偏移（用于特殊页面布局）
     calculateHeight: (formHeight, otherHeight = 0) => {
       const navbarHeight = 50;
       const tagsHeight = 34;
@@ -29,22 +29,80 @@ setupPageTemplate({
 });
 ```
 
-## Table 组件 otherHeight 属性
+## tableOptions.otherHeight 配置
 
-当页面有额外的固定高度元素（如 Tab 栏、统计卡片等）时，可以通过 `otherHeight` 属性传入额外的高度偏移。
+当页面有额外的固定高度元素（如 Tab 栏、统计卡片等）时，可以通过 `tableOptions.otherHeight` 配置额外的高度偏移。
+
+### 基础用法
+
+```typescript
+import { useState } from "vue-admin-kit";
+
+useState({
+  api: { list: getList },
+  searchConfig: [...],
+  columnsConfig: [...],
+  tableOptions: {
+    // 传入额外高度偏移（数值）
+    otherHeight: 40,
+  },
+});
+```
+
+### 动态高度（函数形式）
+
+支持传入函数，实现响应式的高度计算：
+
+```typescript
+import { ref } from "vue";
+import { useState } from "vue-admin-kit";
+
+const tabHeight = ref(40);
+
+useState({
+  api: { list: getList },
+  tableOptions: {
+    // 传入函数，支持响应式
+    otherHeight: () => tabHeight.value,
+  },
+});
+```
+
+### 使用场景示例
 
 ```vue
 <template>
   <!-- 页面有额外的 Tab 栏，高度 40px -->
-  <div class="tab-bar" style="height: 40px">...</div>
+  <div class="tab-bar" style="height: 40px">
+    <el-tabs v-model="activeTab">
+      <el-tab-pane label="全部" name="all" />
+      <el-tab-pane label="待处理" name="pending" />
+    </el-tabs>
+  </div>
 
-  <PageTemplate>
+  <PageTemplate ref="pageTemplateRef">
     <template #table>
-      <!-- 传入额外高度偏移 -->
-      <Table :otherHeight="40" />
+      <Table />
     </template>
   </PageTemplate>
 </template>
+
+<script setup lang="ts">
+import { ref } from "vue";
+import { useState, PageTemplate, Table } from "vue-admin-kit";
+
+const activeTab = ref("all");
+
+useState({
+  api: { list: getList },
+  searchConfig: [...],
+  columnsConfig: [...],
+  tableOptions: {
+    // 补偿 Tab 栏的高度
+    otherHeight: 40,
+  },
+});
+</script>
 ```
 
 ## 高度事件发射器
@@ -100,6 +158,9 @@ heightState.debouncedCalculateHeight(200);
 interface UseTableHeightOptions {
   /** 其他高度偏移量 */
   otherHeight?: number | (() => number);
+
+  /** 表格区域 el-card 的 padding 高度 */
+  tableCardPadding?: number | (() => number);
 }
 ```
 
@@ -164,4 +225,18 @@ resetTableHeightState(instanceKey);
 resetAllTableHeightStates();
 
 // v1.0.3 - 这些函数已移除，不再需要手动重置状态
+```
+
+### otherHeight 配置方式变更
+
+```typescript
+// v1.0.2（旧写法）- 通过 Table 组件 prop 传入
+<Table :otherHeight="40" />
+
+// v1.0.3（新写法）- 通过 tableOptions 配置传入
+useState({
+  tableOptions: {
+    otherHeight: 40,
+  },
+});
 ```

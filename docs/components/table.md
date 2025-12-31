@@ -16,9 +16,7 @@
 
 ## Props
 
-| 属性          | 类型     | 默认值 | 说明                                       |
-| ------------- | -------- | ------ | ------------------------------------------ |
-| `otherHeight` | `number` | `0`    | 额外高度偏移，用于页面有其他固定高度元素时 |
+Table 组件不再接收 `otherHeight` prop，该配置已移至 `tableOptions.otherHeight`。
 
 ::: tip 关于多表格场景
 从 v1.0.3 开始，每个 PageTemplate 实例自动创建独立的高度状态，Table 组件通过 inject 获取状态，无需配置 `instanceKey`。
@@ -315,20 +313,23 @@ setupPageTemplate({
 
 ### 额外高度偏移
 
-当页面有额外的固定高度元素时，通过 `otherHeight` 传入偏移：
+当页面有额外的固定高度元素时，通过 `tableOptions.otherHeight` 配置偏移：
 
-```vue
-<template>
-  <!-- 页面有额外的 Tab 栏，高度 40px -->
-  <div class="tab-bar" style="height: 40px">...</div>
+```typescript
+import { useState } from "vue-admin-kit";
 
-  <PageTemplate>
-    <template #table>
-      <Table :otherHeight="40" />
-    </template>
-  </PageTemplate>
-</template>
+useState({
+  api: { list: getList },
+  tableOptions: {
+    // 补偿 Tab 栏等额外元素的高度
+    otherHeight: 40,
+    // 或使用函数形式（支持响应式）
+    // otherHeight: () => tabHeight.value,
+  },
+});
 ```
+
+详见 [表格高度管理](/guide/table-height) 文档。
 
 ### 多表格场景
 
@@ -554,6 +555,7 @@ useState({
   api: { list: getList },
   columnsConfig,
   tableOptions: {
+    otherHeight: 0, // 额外高度偏移
     operateColumns: defineOperateColumns([
       { title: "编辑", onClick: (row) => handleEdit(row) },
       {
@@ -572,7 +574,6 @@ useState({
     <template #table>
       <Table
         ref="tableRef"
-        :other-height="0"
         :row-config="{ isHover: true }"
         @checkbox="handleCheckbox"
       />
